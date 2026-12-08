@@ -3,7 +3,8 @@
 A self-contained static website that generates printable Punjab Board (BISE) pattern
 exam papers. It opens with a **Books** section (Grades 1–12 → that grade's subjects);
 question banks are ready for **Mathematics (Grades 9–12)**, **Physics
-(Grades 9–12)** and **Statistics (Grades 11–12)**, and every other subject
+(Grades 9–12)**, **Chemistry (Grades 9–12)** and **Statistics
+(Grades 11–12)**, and every other subject
 shows a "Question bank coming soon" state.
 
 **Use it:** open `index.html` in any browser (works fully offline), or host the whole
@@ -111,7 +112,11 @@ questions; long questions remain chapter-level (at least 3 per chapter).
 | Physics 10 | 9 | 9 | 183 | 79 | 27 |
 | Physics 11 | 12 | 12 | 244 | 92 | 36 |
 | Physics 12 | 9 | 9 | 180 | 64 | 27 |
-| **Total** | **105** | **254** | **6,781** | **1,063** | **335** |
+| Chemistry 9 | 13 | 13 | 260 | 92 | 39 |
+| Chemistry 10 | 8 | 8 | 171 | 76 | 24 |
+| Chemistry 11 | 16 | 16 | 336 | 153 | 48 |
+| Chemistry 12 | 17 | 17 | 340 | 124 | 51 |
+| **Total** | **159** | **308** | **7,888** | **1,508** | **497** |
 
 **Physics banks (added 2026-12-09, Batch 1 of the all-books bank build):**
 built directly from the official textbooks on file (PECTAA Physics 9
@@ -133,6 +138,35 @@ page images (its Ch 5 MCQ section sits on PDF p. 115 under a garbled
 heading). Physics 10's chapters are the book's Units 10–18. A handful of
 figure-based book MCQs were converted into equivalent text questions so
 every bank item works in plain text. Physics uses the generic patterns:
+SSC 75 marks for Grades 9/10, Intermediate 80 marks for Grades 11/12.
+
+**Chemistry banks (added 2026-12-09, Batch 2 of the all-books bank build):**
+built the same way from the official textbooks on file (PECTAA Chemistry 9
+2025-26; PCTB Chemistry 10; PECTAA Chemistry 11; PECTAA Chemistry 12, new
+2026-27). 463 of the 1,107 MCQs are the books' own end-of-chapter MCQs;
+every chapter was topped up to **at least 20 MCQs** with authored questions
+from the same chapter (NORMAL + LOGICAL mix; every numerical/chemical
+answer computed and verified in Python — molar masses, mole and Kc/pH
+calculations, IHD, balancing). The exception is **Chemistry 10, whose book
+contains no MCQ sections at all** (its exercises are Short + Extensive +
+Numericals only), so all 171 of its MCQs are authored from chapter content
+and the bank file says so in its header. Chemistry chapters have exactly
+**one exercise each**, so each chapter carries a single topic
+("Exercise N") in `data/exercises.js` under the book's own chapter number —
+Chemistry 10's chapters are the book's Units 9–16 and Chemistry 12's are
+Units 17–33 (the Class 12 book is the second half of the course). Shorts
+are harvested from the books' own exercise short questions (≥ 6 per
+chapter) and longs are (a)/(b) pairs from the books' comprehensive /
+constructed-response questions (3 per chapter). Flawed book items were
+corrected, never copied: e.g. Chemistry 12 Ch 29's IHD question offers no
+correct option (C₈H₈ → 5, options stop at 4) and its CH₃Cl mass-spectrum
+question gives the wrong isotope ratio (3:1, not 1:1); Chemistry 11 Ch 3's
+ICl₅ shape question omits the correct "square pyramidal" option and its
+[ICl₄]⁻ item mislabels the type AB₄E₂ as "AB6"; Chemistry 10's Ch 15 key
+points wrongly blame carbonates for permanent hardness (the book's own
+§15.3.1 says sulphates and chlorides) and its Ch 10 text wrongly calls
+Na₃PO₄ neutral (it is basic); Chemistry 9 Ch 6 calls CaCO₃ decomposition
+"exothermic" (it is endothermic). Chemistry uses the generic patterns:
 SSC 75 marks for Grades 9/10, Intermediate 80 marks for Grades 11/12.
 
 The authoritative exercise list (`data/exercises.js`) follows the textbooks:
@@ -231,7 +265,7 @@ cti.ac.pk (hosts the official PDFs).
 
 - **Hosting** — live at https://faisale1994-hub.github.io/Paper-Generator/
   (repo `faisale1994-hub/Paper-Generator`, `main` + `gh-pages` branches).
-- **More subjects** — Chemistry, Biology, English, Urdu, etc., added
+- **More subjects** — Biology, English, Urdu, etc., added
   subject by subject (bank writing is the slow part, as planned).
 - **Deeper banks** — the MCQ extraction is now complete (no cap) and every
   exercise has its own questions; next depth step is past-paper questions.
@@ -328,3 +362,13 @@ cti.ac.pk (hosts the official PDFs).
   single topic is its book exercise, with MCQs > 0 and ≥ 3 shorts, and
   chapter header counts equal topic sums. All earlier Maths/Statistics
   checks still pass unchanged.
+- Chemistry update (2026-12-09) re-verified in the DOM harness
+  (**111 + 2,627 checks, all passing** — the exercises suite now covers all
+  14 banks / 308 authoritative exercises): Chemistry badges read
+  "Bank ready" for Grades 9–12; Chemistry 9 generates a valid SSC paper
+  (Total Marks 75, 15 MCQs, full-bank pool of 260); Chemistry 11 generates
+  a valid Intermediate paper (Total Marks 80, 20 MCQs, pool of 336); every
+  Chemistry chapter's single topic is its book exercise (Chemistry 10 =
+  Units 9–16, Chemistry 12 = Units 17–33), with MCQs ≥ 20 and ≥ 3 shorts
+  per chapter, and chapter header counts equal topic sums. All earlier
+  Maths/Statistics/Physics checks still pass unchanged.

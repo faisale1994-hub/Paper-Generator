@@ -239,7 +239,7 @@
   <!-- ================= PAPER ================= -->
   <div id="paperArea"></div>
 
-  <div class="footer-note no-print">Paper Generator — Books flow: Grade → Subject → Paper Pattern → Paper. Question banks ready for Mathematics (Grades 9–12) and Statistics (Grades 11–12), seeded from the MathsGuru banks; more subjects are being added.</div>
+  <div class="footer-note no-print">Paper Generator — Books flow: Grade → Subject → Paper Pattern → Paper. Question banks ready for Mathematics, Physics and Chemistry (Grades 9–12) and Statistics (Grades 11–12); more subjects are being added.</div>
 </div>
 
 <script src="data/bank-maths-9.js"></script>
@@ -252,6 +252,10 @@
 <script src="data/bank-physics-10.js"></script>
 <script src="data/bank-physics-11.js"></script>
 <script src="data/bank-physics-12.js"></script>
+<script src="data/bank-chemistry-9.js"></script>
+<script src="data/bank-chemistry-10.js"></script>
+<script src="data/bank-chemistry-11.js"></script>
+<script src="data/bank-chemistry-12.js"></script>
 <script src="data/bank-maths-9-sl.js"></script>
 <script src="data/bank-maths-10-sl.js"></script>
 <script src="data/bank-maths-11-sl.js"></script>
@@ -262,6 +266,10 @@
 <script src="data/bank-physics-10-sl.js"></script>
 <script src="data/bank-physics-11-sl.js"></script>
 <script src="data/bank-physics-12-sl.js"></script>
+<script src="data/bank-chemistry-9-sl.js"></script>
+<script src="data/bank-chemistry-10-sl.js"></script>
+<script src="data/bank-chemistry-11-sl.js"></script>
+<script src="data/bank-chemistry-12-sl.js"></script>
 <script src="data/smart-syllabus.js"></script>
 <script src="data/exercises.js"></script>
 <script>
@@ -337,7 +345,7 @@
     return b;
   }
   function subjectsFor(cls){
-    var out = [{v:"maths", t:"Mathematics"}, {v:"physics", t:"Physics"}];
+    var out = [{v:"maths", t:"Mathematics"}, {v:"physics", t:"Physics"}, {v:"chemistry", t:"Chemistry"}];
     if (cls === "11" || cls === "12") out.push({v:"stats", t:"Statistics"});
     return out;
   }
@@ -735,7 +743,7 @@
     "11": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Islamiat"],
     "12": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Pakistan Studies"]
   };
-  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats", "Physics": "physics" };
+  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats", "Physics": "physics", "Chemistry": "chemistry" };
   var chosenGrade = null;
   function bankFor(grade, subjectName){
     var b = BANK_FOR[subjectName];
@@ -778,7 +786,7 @@
     if (!b){
       $("soonText").innerHTML = "The question bank for <b>" + esc(name) + "</b> (Grade " + esc(chosenGrade) + ") is not ready yet — it is <b>coming soon</b>. " +
         "The structure is in place; as soon as its bank is added, papers for this subject will generate here exactly like the ready subjects. " +
-        "Right now you can generate papers for <b>Mathematics (Grades 9–12)</b>, <b>Physics (Grades 9–12)</b> and <b>Statistics (Grades 11–12)</b>.";
+        "Right now you can generate papers for <b>Mathematics (Grades 9–12)</b>, <b>Physics (Grades 9–12)</b>, <b>Chemistry (Grades 9–12)</b> and <b>Statistics (Grades 11–12)</b>.";
       showOnly(["booksCard", "subjectsCard", "soonCard"]);
       $("soonCard").scrollIntoView({ behavior: "smooth" });
       return;
