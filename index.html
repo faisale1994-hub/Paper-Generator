@@ -25,6 +25,7 @@
   .chap input{ margin-top:2px; }
   .chap small{ display:block; color:var(--mut); font-size:11.5px; }
   .chap.disabled{ opacity:.45; pointer-events:none; }
+  .chap.out{ background:#fdf0ee; border-color:#e6b0aa; }
   .pattern-box{ background:#f2f8fc; border:1px dashed var(--brand2); border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.55; }
   .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
   button{ border:0; border-radius:8px; padding:11px 18px; font-size:14.5px; font-weight:600; cursor:pointer; }
@@ -148,6 +149,12 @@
       <label><input type="radio" name="ptype" value="chapter"> Chapter-wise Paper</label>
     </div>
 
+    <label class="lbl">Syllabus</label>
+    <div class="radio-row">
+      <label><input type="checkbox" id="smartChk" checked> Smart Syllabus — PECTAA (ALP) 2027, reduced syllabus only</label>
+    </div>
+    <div class="hint" id="smartHint"></div>
+
     <label class="lbl">Chapters <span style="font-weight:400;color:var(--mut)">(tick the chapters to include)</span></label>
     <div class="chapters" id="chapList"></div>
     <div class="hint" id="chapHint"></div>
@@ -187,6 +194,7 @@
 <script src="data/bank-maths-12-sl.js"></script>
 <script src="data/bank-stats-11-sl.js"></script>
 <script src="data/bank-stats-12-sl.js"></script>
+<script src="data/smart-syllabus.js"></script>
 <script>
 (function(){
   "use strict";
@@ -250,6 +258,34 @@
     return out;
   }
 
+  /* ---------- Smart Syllabus (PECTAA ALP 2027) ---------- */
+  function smartOn(){ var c = $("smartChk"); return !!(c && c.checked); }
+  function smartInfo(){ return (window.PG_SMART || {})[bankKey()] || null; }
+  // Per-chapter smart-syllabus entry for the current selection; null when the
+  // toggle is OFF or the subject has no verified smart syllabus (Statistics).
+  function smartEntry(ch){
+    if (!smartOn()) return null;
+    var info = smartInfo();
+    if (!info || info.status === "none") return null;
+    return (info.chapters || {})[String(ch.n)] || { s: "full", exOut: [] };
+  }
+  function isOut(ch){ var e = smartEntry(ch); return !!(e && e.s === "out"); }
+  // Effective MCQ pool of a chapter: with Smart Syllabus ON, MCQs whose
+  // exercise was deleted in full are filtered out.
+  function chMcqs(ch){
+    var e = smartEntry(ch);
+    if (!e || !e.exOut || !e.exOut.length) return ch.mcqs;
+    return ch.mcqs.filter(function(m){ return e.exOut.indexOf(m.e) < 0; });
+  }
+  function refreshSmartHint(){
+    var h = $("smartHint"); if (!h) return;
+    var info = smartInfo();
+    if (!smartOn()){ h.textContent = "Smart Syllabus is OFF — the full book question bank is available."; return; }
+    if (!info){ h.textContent = ""; return; }
+    if (info.status === "none"){ h.textContent = "Smart Syllabus is ON. Note: " + info.note; return; }
+    h.textContent = "Smart Syllabus is ON (" + info.notif + "). Chapters marked \u201CNot in Smart Syllabus\u201D are excluded; in partial chapters, MCQs from fully-removed exercises are filtered out.";
+  }
+
   /* ---------- UI: subjects & chapters ---------- */
   function refreshSubjects(){
     var cls = $("classSel").value, sel = $("subjSel"), cur = sel.value;
@@ -266,30 +302,39 @@
     if (!b){ host.innerHTML = "<div class='hint'>No bank loaded for this selection.</div>"; return; }
     b.chapters.forEach(function(ch, i){
       var lab = document.createElement("label");
-      lab.className = "chap" + (full ? " disabled" : "");
-      lab.innerHTML = "<input type='checkbox' data-ch='" + i + "'" + (full ? " checked" : "") + ">" +
+      var e = smartEntry(ch), out = isOut(ch);
+      lab.className = "chap" + (full || out ? " disabled" : "") + (out ? " out" : "");
+      var smartLine = "";
+      if (e && e.s === "out") smartLine = "<small style='color:#b03a2e'><b>Not in Smart Syllabus</b> — " + esc(e.note) + "</small>";
+      else if (e && e.s === "partial") smartLine = "<small style='color:#7a5b12'><b>Smart Syllabus: partial</b> — " + esc(e.note) + "</small>";
+      else if (e && e.s === "full") smartLine = "<small style='color:#1e8449'><b>Smart Syllabus: full chapter included</b> — " + esc(e.note) + "</small>";
+      lab.innerHTML = "<input type='checkbox' data-ch='" + i + "'" + ((full && !out) ? " checked" : "") + (out ? " disabled" : "") + ">" +
         "<span><b>Ch " + ch.n + ":</b> " + esc(ch.title) +
-        "<small>" + ch.mcqs.length + " MCQs • " + ch.short.length + " short • " + ch.long.length + " long</small></span>";
+        "<small>" + chMcqs(ch).length + " MCQs • " + ch.short.length + " short • " + ch.long.length + " long</small>" + smartLine + "</span>";
       host.appendChild(lab);
     });
+    refreshSmartHint();
     $("chapHint").textContent = full ? "Full Book: all chapters are included." : "Chapter-wise: tick at least one chapter.";
     refreshPattern();
   }
   function selectedChapters(){
     var b = getBank(); if (!b) return [];
     var full = document.querySelector('input[name=ptype]:checked').value === "full";
-    if (full) return b.chapters.slice();
     var out = [];
-    $("chapList").querySelectorAll("input[type=checkbox]").forEach(function(cb){
-      if (cb.checked) out.push(b.chapters[+cb.getAttribute("data-ch")]);
-    });
-    return out;
+    if (full) out = b.chapters.slice();
+    else {
+      $("chapList").querySelectorAll("input[type=checkbox]").forEach(function(cb){
+        if (cb.checked) out.push(b.chapters[+cb.getAttribute("data-ch")]);
+      });
+    }
+    // Smart Syllabus ON: chapters deleted in full never take part.
+    return out.filter(function(ch){ return !isOut(ch); });
   }
   function refreshPattern(){
     var cls = $("classSel").value, p = patternFor(cls);
     var chs = selectedChapters();
     var mcqPool = 0, shortPool = 0, longPool = 0;
-    chs.forEach(function(c){ mcqPool += c.mcqs.length; shortPool += c.short.length; longPool += c.long.length; });
+    chs.forEach(function(c){ mcqPool += chMcqs(c).length; shortPool += c.short.length; longPool += c.long.length; });
     var mcqN = Math.min(p.mcq, mcqPool);
     var groups = planShortGroups(chs, p);
     var longN = Math.min(p.longEach, longPool);
@@ -349,7 +394,7 @@
     }
     // Section A: MCQs (options shuffled, key tracked)
     var pool = [];
-    chs.forEach(function(c){ c.mcqs.forEach(function(m){ pool.push(m); }); });
+    chs.forEach(function(c){ chMcqs(c).forEach(function(m){ pool.push(m); }); });
     var mcqs = shuffle(pool).slice(0, Math.min(p.mcq, pool.length)).map(function(m){
       var order = shuffle(m.o.map(function(_, i){ return i; }));
       return { q: m.q, o: order.map(function(i){ return m.o[i]; }), a: order.indexOf(m.a) };
@@ -396,9 +441,24 @@
          "<td colspan='2'><b>Class:</b> " + esc(classLabel) + "</td>" +
          "<td colspan='2'><b>Time:</b> " + esc(time) + "</td>" +
          "<td colspan='3'><b>Date:</b> " + esc(dateTxt) + "</td></tr></table>";
-    if (exam) h += "<p class='examline'>" + esc(exam) + "</p>";
+    var smartApplied = smartOn() && !!smartInfo() && smartInfo().status !== "none";
+    var smartNone = smartOn() && !!smartInfo() && smartInfo().status === "none";
+    var examTxt = exam;
+    if (smartApplied) examTxt = examTxt ? examTxt + " — Smart Syllabus (ALP) 2027" : "Smart Syllabus (ALP) 2027";
+    if (examTxt) h += "<p class='examline'>" + esc(examTxt) + "</p>";
+    var instrExtra = "";
+    if (smartApplied){
+      var bAll = getBank(), outs = [], exs = [];
+      if (bAll) bAll.chapters.forEach(function(ch){ var e = smartEntry(ch); if (e && e.s === "out") outs.push("Ch " + ch.n + " (" + ch.title + ")"); });
+      selectedChapters().forEach(function(ch){ var e = smartEntry(ch); if (e && e.exOut) e.exOut.forEach(function(x){ if (exs.indexOf(x) < 0) exs.push(x); }); });
+      instrExtra = " <b>Smart Syllabus:</b> This paper follows the PECTAA Smart Syllabus (ALP) 2027" +
+        (outs.length ? "; chapter(s) removed in full — " + outs.join(", ") + " — are excluded" : "") +
+        (exs.length ? "; MCQs from the fully removed exercises (" + exs.map(function(x){ return "Ex " + x; }).join(", ") + ") are not used" : "") + ".";
+    } else if (smartNone){
+      instrExtra = " <b>Smart Syllabus:</b> PECTAA has not included this subject in its Smart Syllabus notifications, so this paper covers the full book.";
+    }
     h += "<div class='instr'><b>Instructions:</b> Attempt all questions of Section A. In Section B and Section C, attempt the number of questions stated with each question. " +
-         "All questions carry equal marks within their section. Write neat and to-the-point answers. Use of calculator is not allowed unless stated.</div>";
+         "All questions carry equal marks within their section. Write neat and to-the-point answers. Use of calculator is not allowed unless stated." + instrExtra + "</div>";
 
     /* Section A — the objective is Question 1, opened by the Urdu instruction
        line exactly as on the college paper; MCQs are its (i), (ii), … parts. */
@@ -454,6 +514,7 @@
   $("classSel").addEventListener("change", refreshSubjects);
   $("subjSel").addEventListener("change", refreshChapters);
   $("timeInp").addEventListener("input", refreshPattern);
+  $("smartChk").addEventListener("change", refreshChapters);
   document.querySelectorAll('input[name=ptype]').forEach(function(r){ r.addEventListener("change", refreshChapters); });
   $("chapList").addEventListener("change", refreshPattern);
   // Once the teacher edits a header field by hand, auto defaults stop overwriting it.

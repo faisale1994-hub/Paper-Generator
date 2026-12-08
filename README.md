@@ -66,14 +66,55 @@ Class 11 Maths Ch 1–3 and Class 11 Statistics Ch 1–3 carry the richest banks
 ### Bank file structure (`data/`)
 
 - `bank-<subject>-<class>.js` — MCQs. Sets `window.PG_BANKS['maths-11'] =
-  { subject, class, chapters: [{ n, title, mcqs: [{ q, o: [options], a: correctIndex }] }] }`
-  (max 40 MCQs per chapter in this demo seed).
+  { subject, class, chapters: [{ n, title, mcqs: [{ q, o: [options], a: correctIndex, e: "exercise no e.g. 2.4" }] }] }`
+  (max 40 MCQs per chapter in this demo seed). The `e` field is the textbook
+  exercise each MCQ belongs to (kept from the exercise-wise MathsGuru source);
+  the Smart Syllabus filter uses it.
 - `bank-<subject>-<class>-sl.js` — short & long questions. Sets
   `window.PG_SL['maths-11'] = { <chapterNumber>: { short: ["…", …], long: [{ a: "…", b: "…" }] } }`.
   The app merges these into the bank chapters at load (keyed by chapter number as a string).
 - `extract_mcqs.py` (project root) — the script that extracted the MCQs from
   `~/workspace/ts-spaces/maths-website/index.html` (`MCQ_BOOK*`, `STATS*_MCQ_BOOK`).
   Re-run it if the MathsGuru banks grow; raise `MAXQ` for more MCQs per chapter.
+- `smart-syllabus.js` — the PECTAA Smart Syllabus (ALP) 2027 chapter map
+  (see below). Sets `window.PG_SMART['maths-11'] = { notif, source,
+  chapters: { "<n>": { s: "full" | "partial" | "out", exOut: ["6.8", …], note } } }`.
+
+## Smart Syllabus (PECTAA ALP 2027)
+
+The setup form has a **Smart Syllabus** toggle, **ON by default**:
+
+- **ON** — the generator follows the PECTAA Smart Syllabus (Accelerated
+  Learning Programme) 2027 for the BISE Annual Examination 2027
+  (session 2026-27):
+  - Chapters deleted in full are greyed out in the chapter list with a
+    "Not in Smart Syllabus" note and can never be selected
+    (Maths 9 Ch 8 Logic; Maths 11 Ch 8 Mathematical Induction & Binomial Theorem).
+  - Partial chapters stay selectable; MCQs belonging to exercises deleted
+    **in full** are filtered out of the pool (matched via the `e` exercise
+    tag), and the chapter carries a note listing everything the notification
+    removed (topics and selected questions included, for the teacher's
+    information — question-level deletions inside kept exercises are listed
+    in the note but cannot be filtered, as the bank is exercise-tagged, not
+    question-tagged).
+  - Short/long questions are chapter-level (not exercise-tagged), so they are
+    not filtered; the chapter notes disclose the removed material.
+  - The printed paper states "Smart Syllabus (ALP) 2027" under the header and
+    explains the applied exclusions in the instructions block.
+- **OFF** — the full book bank is available exactly as before.
+- **Statistics 11/12:** the PECTAA Grade 11 notification (No. 2026/1239, seven
+  subjects) and Grade 12 notification (No. 2026/1258, eight subjects) do **not**
+  include Statistics, and no chapter-level Statistics smart syllabus could be
+  verified from an official/board source — so no exclusions are invented for
+  Statistics; the toggle leaves it on the full book and says so on screen and
+  on the printed paper.
+
+Sources: PECTAA Notifications No. 2026/1238 (Grade 9, 06-11-2026),
+No. 2026/1257 (Grade 10, 14-11-2026; re-issued No. 2026/1266, 20-11-2026),
+No. 2026/1239 (Grade 11, 06-11-2026) and No. 2026/1258 (Grade 12, 14-11-2026);
+chapter-wise deletion lists cross-checked at
+freebooks.pk/smart-syllabus-2027 (reproduces the official Annex-A lists) and
+cti.ac.pk (hosts the official PDFs).
 
 ### Adding a new subject or chapter
 
@@ -85,8 +126,8 @@ Class 11 Maths Ch 1–3 and Class 11 Statistics Ch 1–3 carry the richest banks
 
 ## What remains
 
-- **Hosting** — publish the folder (e.g. a GitHub Pages repo) when Sunny approves;
-  the demo currently lives only in `~/workspace/paper-generator/`.
+- **Hosting** — live at https://faisale1994-hub.github.io/Paper-Generator/
+  (repo `faisale1994-hub/Paper-Generator`, `main` + `gh-pages` branches).
 - **More subjects** — Physics, Chemistry, Biology, English, Urdu, etc., added
   subject by subject (bank writing is the slow part, as planned).
 - **Deeper banks** — raise the MCQ cap per chapter and add more short/long
@@ -111,3 +152,10 @@ Class 11 Maths Ch 1–3 and Class 11 Statistics Ch 1–3 carry the richest banks
   date in D-M-YYYY, and the Urdu Q.1 line with 20 MCQ parts (i)–(xx); Class 9
   totals are 75 with 15 MCQs; hand-edited Total Marks / subject line / class
   label survive class changes and print exactly as typed.
+- Smart Syllabus update re-verified in the DOM harness (55 checks): OFF pools
+  unchanged for all 6 banks (512/480/560/440/320/315 MCQs); ON pools match the
+  notification data computed independently from the bank files; 25 generated
+  papers per bank contain no MCQ from a fully-removed chapter or a
+  fully-removed exercise; Statistics is unchanged with the "not included"
+  note printed; chapter-wise selection of only a removed chapter warns
+  instead of generating.
