@@ -213,7 +213,7 @@
     <label class="lbl">Chapters &amp; Topics <span style="font-weight:400;color:var(--mut)">(tick the chapters to include — ticked chapters open their topics)</span></label>
     <div class="chapters" id="chapList"></div>
     <div class="hint" id="chapHint"></div>
-    <div class="hint" id="topicHint"><b>Topic filter:</b> MCQs are filtered exactly by exercise (topic). Short &amp; long questions are stored chapter-wise (not per exercise), so they are drawn from the whole chapter while at least one of its topics is ticked — untick <b>all</b> topics of a chapter to leave that chapter out completely.</div>
+    <div class="hint" id="topicHint"><b>Topic filter:</b> MCQs <b>and</b> short questions are filtered exactly by exercise (topic) — every exercise of every chapter is listed with its own questions. Long questions are stored chapter-wise, so they are drawn from the whole chapter while at least one of its topics is ticked — untick <b>all</b> topics of a chapter to leave that chapter out completely.</div>
 
     <div class="radio-row" style="margin-top:12px">
       <label><input type="checkbox" id="keyChk" checked> Include Answer Key (MCQs) — printed on a separate page</label>
@@ -248,6 +248,7 @@
 <script src="data/bank-stats-11-sl.js"></script>
 <script src="data/bank-stats-12-sl.js"></script>
 <script src="data/smart-syllabus.js"></script>
+<script src="data/exercises.js"></script>
 <script>
 (function(){
   "use strict";
@@ -351,7 +352,7 @@
     if (!smartOn()){ h.textContent = "Smart Syllabus is OFF — the full book question bank is available."; return; }
     if (!info){ h.textContent = ""; return; }
     if (info.status === "none"){ h.textContent = "Smart Syllabus is ON. Note: " + info.note; return; }
-    h.textContent = "Smart Syllabus is ON (" + info.notif + "). Chapters marked \u201CNot in Smart Syllabus\u201D are excluded; in partial chapters, MCQs from fully-removed exercises are filtered out.";
+    h.textContent = "Smart Syllabus is ON (" + info.notif + "). Chapters marked \u201CNot in Smart Syllabus\u201D are excluded; in partial chapters, questions from fully-removed exercises are filtered out.";
   }
 
   /* ---------- chapter & topic (exercise) selection state ----------
@@ -362,15 +363,30 @@
   var chapState = {};   // "bank|chN" -> true/false (chapter-wise mode tick)
   var topicState = {};  // "bank|chN" -> { exerciseTag: true/false }
   function stateKey(ch){ return bankKey() + "|" + ch.n; }
+  // The AUTHORITATIVE exercise list for this chapter (data/exercises.js):
+  // every exercise of the book's chapter, in book order — the topic list is
+  // exactly this list, never just the exercises that happen to have MCQs.
+  function exEntries(ch){
+    var all = window.PG_EXERCISES || {};
+    var per = all[bankKey()];
+    return (per && per[String(ch.n)]) || null;
+  }
   function chapterTopics(ch){
+    var ex = exEntries(ch);
+    if (ex) return ex.map(function(e){ return e.t; });
     var seen = [], map = {};
     ch.mcqs.forEach(function(m){ if (!map[m.e]){ map[m.e] = true; seen.push(m.e); } });
     return seen;
   }
   function topicLabel(ch, tag){
-    // A tag with a dot is an exercise number (Ex 6.1). A bare tag equal to the
-    // chapter number means the bank tags this chapter as a whole (Statistics),
-    // so the only honest topic is the complete chapter.
+    var ex = exEntries(ch);
+    if (ex){
+      for (var i = 0; i < ex.length; i++) if (ex[i].t === tag && ex[i].l) return ex[i].l;
+      // A dotted tag is an exercise number (Ex 6.1); a bare tag in the
+      // authoritative list is a whole-chapter exercise (Statistics: "Exercise 3").
+      if (String(tag).indexOf(".") >= 0) return "Ex " + tag;
+      return "Exercise " + tag;
+    }
     if (String(tag).indexOf(".") >= 0) return "Ex " + tag;
     return "Complete chapter";
   }
@@ -381,6 +397,10 @@
   }
   function topicOn(ch, tag){
     if (topicRemoved(ch, tag)) return false;
+    // A tag that is not in the chapter's authoritative exercise list never
+    // takes part (guards against stale tags from another printing).
+    var ex = exEntries(ch);
+    if (ex && !ex.some(function(e){ return e.t === tag; })) return false;
     var st = topicState[stateKey(ch)];
     return !(st && st[tag] === false);
   }
@@ -389,6 +409,16 @@
   // then the teacher's topic ticks — exact, exercise-tag based.
   function effMcqs(ch){
     return chMcqs(ch).filter(function(m){ return topicOn(ch, m.e); });
+  }
+  // Short questions are exercise-tagged objects {q, e} and follow the same
+  // topic ticks as MCQs. (A legacy plain-string short, if one ever appears,
+  // counts as chapter-level and is always on.)
+  function shortText(s){ return (s && typeof s === "object") ? s.q : String(s); }
+  function effShorts(ch){
+    return (ch.short || []).filter(function(s){
+      if (!s || typeof s !== "object") return true;
+      return topicOn(ch, s.e);
+    });
   }
   function chapterOn(ch, full){
     if (full) return true;
@@ -422,18 +452,19 @@
       else if (e && e.s === "full") smartLine = "<small style='color:#1e8449'><b>Smart Syllabus: full chapter included</b> — " + esc(e.note) + "</small>";
       var html = "<label class='chap-head'><input type='checkbox' data-ch='" + i + "'" + (on ? " checked" : "") + ((full || out) ? " disabled" : "") + ">" +
         "<span><b>Ch " + ch.n + ":</b> " + esc(ch.title) +
-        "<small id='chapCnt" + i + "'>" + effMcqs(ch).length + " MCQs • " + ch.short.length + " short • " + ch.long.length + " long</small>" + smartLine + "</span></label>";
+        "<small id='chapCnt" + i + "'>" + effMcqs(ch).length + " MCQs • " + effShorts(ch).length + " short • " + ch.long.length + " long</small>" + smartLine + "</span></label>";
       if (on){
         html += "<div class='topics'><span class='topics-title'>Topics (exercises)</span>";
         chapterTopics(ch).forEach(function(tag){
           var removed = topicRemoved(ch, tag);
           var cnt = ch.mcqs.filter(function(m){ return m.e === tag; }).length;
+          var scnt = (ch.short || []).filter(function(s){ return s && typeof s === "object" && s.e === tag; }).length;
           if (removed){
             html += "<label class='topic removed'><input type='checkbox' data-tch='" + i + "' data-topic='" + esc(tag) + "' disabled> " + esc(topicLabel(ch, tag)) +
               " <small>— removed by Smart Syllabus</small></label>";
           } else {
             html += "<label class='topic'><input type='checkbox' data-tch='" + i + "' data-topic='" + esc(tag) + "'" + (topicOn(ch, tag) ? " checked" : "") + "> " + esc(topicLabel(ch, tag)) +
-              " <small>(" + cnt + " MCQs)</small></label>";
+              " <small>(" + cnt + " MCQs • " + scnt + " short)</small></label>";
           }
         });
         html += "</div>";
@@ -458,7 +489,7 @@
     var cls = $("classSel").value, p = patternFor(cls, $("subjSel").value);
     var chs = selectedChapters();
     var mcqPool = 0, shortPool = 0, longPool = 0;
-    chs.forEach(function(c){ mcqPool += effMcqs(c).length; shortPool += c.short.length; longPool += c.long.length; });
+    chs.forEach(function(c){ mcqPool += effMcqs(c).length; shortPool += effShorts(c).length; longPool += c.long.length; });
     var mcqN = Math.min(p.mcq, mcqPool);
     var groups = planShortGroups(chs, p);
     var longN = Math.min(p.longEach, longPool);
@@ -486,17 +517,17 @@
     var specs = p.shortSpecs, pools = [], i;
     for (i = 0; i < specs.length; i++) pools.push([]);
     chs.forEach(function(ch, idx){
-      ch.short.forEach(function(q){ pools[idx % specs.length].push(q); });
+      effShorts(ch).forEach(function(q){ pools[idx % specs.length].push(q); });
     });
     var groups = [], used = {};
     pools.forEach(function(pool, gi){
       var items = shuffle(pool).slice(0, specs[gi].each);
-      items.forEach(function(q){ used[q] = true; });
+      items.forEach(function(q){ used[shortText(q)] = true; });
       groups.push({ items: items, spec: specs[gi] });
     });
     // top-up short groups from any unused shorts of the selected chapters
     var leftovers = [];
-    chs.forEach(function(ch){ ch.short.forEach(function(q){ if (!used[q]) leftovers.push(q); }); });
+    chs.forEach(function(ch){ effShorts(ch).forEach(function(q){ if (!used[shortText(q)]) leftovers.push(q); }); });
     leftovers = shuffle(leftovers);
     groups.forEach(function(g){
       while (g.items.length < g.spec.each && leftovers.length){ g.items.push(leftovers.pop()); }
@@ -578,7 +609,7 @@
       selectedChapters().forEach(function(ch){ var e = smartEntry(ch); if (e && e.exOut) e.exOut.forEach(function(x){ if (exs.indexOf(x) < 0) exs.push(x); }); });
       instrExtra = " <b>Smart Syllabus:</b> This paper follows the PECTAA Smart Syllabus (ALP) 2027" +
         (outs.length ? "; chapter(s) removed in full — " + outs.join(", ") + " — are excluded" : "") +
-        (exs.length ? "; MCQs from the fully removed exercises (" + exs.map(function(x){ return "Ex " + x; }).join(", ") + ") are not used" : "") + ".";
+        (exs.length ? "; questions from the fully removed exercises (" + exs.map(function(x){ return "Ex " + x; }).join(", ") + ") are not used" : "") + ".";
     } else if (smartNone){
       instrExtra = " <b>Smart Syllabus:</b> PECTAA has not included this subject in its Smart Syllabus notifications, so this paper covers the full book.";
     }
@@ -602,7 +633,7 @@
       h += "<p class='grp'>Q." + (gi + 2) + " <span class='marks'>(" + (g.attempt * p.shortMarks) + ")</span></p>";
       h += "<p class='secnote' style='text-align:left'>Attempt any " + g.attempt + " questions out of " + g.items.length + ". Each question carries " + p.shortMarks + " marks.</p>";
       g.items.forEach(function(q, i){
-        h += "<p class='sub'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(q) + "</p>";
+        h += "<p class='sub'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(shortText(q)) + "</p>";
       });
     });
 
@@ -650,7 +681,7 @@
       topicState[keyT] = topicState[keyT] || {};
       topicState[keyT][t.getAttribute("data-topic")] = t.checked;
       var cntEl = $("chapCnt" + t.getAttribute("data-tch"));
-      if (cntEl) cntEl.textContent = effMcqs(chT).length + " MCQs • " + chT.short.length + " short • " + chT.long.length + " long";
+      if (cntEl) cntEl.textContent = effMcqs(chT).length + " MCQs • " + effShorts(chT).length + " short • " + chT.long.length + " long";
       refreshPattern();
     } else if (t.hasAttribute("data-ch")){
       chapState[stateKey(b.chapters[+t.getAttribute("data-ch")])] = t.checked;
