@@ -58,7 +58,7 @@ for (subj, cls), var in BOOKS.items():
         for ex in unit.get("exercises", []):
             for q in ex.get("qs", []):
                 if len(q.get("o", [])) >= 2 and "q" in q and "a" in q:
-                    qs.append({"q": q["q"], "o": q["o"], "a": q["a"]})
+                    qs.append({"q": q["q"], "o": q["o"], "a": q["a"], "e": ex.get("ex", "")})
         qs = qs[:MAXQ]
         total += len(qs)
         chapters.append({"n": unit.get("unit"), "title": unit.get("name", ""), "mcqs": qs})
