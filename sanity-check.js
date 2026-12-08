@@ -104,10 +104,12 @@ function runAll() {
   gradeBtn(9).click();
   eq(doc.querySelectorAll("#subjGrid .subj-btn").length, 9, "Grade 9 subject list (9 subjects)");
   ok(subjBtn("Mathematics").querySelector(".badge").textContent === "Bank ready", "Grade 9 Mathematics badge: Bank ready");
-  ok(subjBtn("Physics").querySelector(".badge").textContent === "Coming soon", "Grade 9 Physics badge: Coming soon");
+  ok(subjBtn("Physics").querySelector(".badge").textContent === "Bank ready", "Grade 9 Physics badge: Bank ready");
   subjBtn("Physics").click();
-  ok(vis("soonCard") && $("soonText").textContent.indexOf("Physics") >= 0, "Grade 9 Physics → coming-soon state");
-  $("backSubjectsBtn").click();
+  ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 9 Physics opens setup + pattern steps");
+  eq($("subjSel").value, "physics", "subject select set to physics by the flow");
+  $("changeFlowBtn").click();
+  gradeBtn(9).click();
 
   gradeBtn(11).click();
   ok(!!subjBtn("Statistics") && subjBtn("Statistics").querySelector(".badge").textContent === "Bank ready", "Grade 11 Statistics present, Bank ready");
@@ -270,6 +272,39 @@ function runAll() {
   $("genBtn").click();
   ok(paperEl().innerHTML.indexOf("Total Marks: 75") >= 0, "Maths 9 paper header: Total Marks 75");
   eq(paperEl().querySelectorAll(".opts").length, 15, "Maths 9 paper has 15 MCQs");
+
+  /* ================= Physics 9 & 11 (new banks) ================= */
+  console.log("— Physics 9 (SSC 75) & Physics 11 (Intermediate 80) —");
+  gradeBtn(9).click();
+  subjBtn("Physics").click();
+  ok($("patternBox").textContent.indexOf("Total Marks: 75") >= 0, "Physics 9 pattern: Total Marks 75");
+  const poolP9 = win.PG_BANKS["physics-9"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolP9, "Physics 9 available pool = full bank (" + poolP9 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 75") >= 0, "Physics 9 paper header: Total Marks 75");
+  eq(paperEl().querySelectorAll(".opts").length, 15, "Physics 9 paper has 15 MCQs");
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let pcards = doc.querySelectorAll("#chapList .chap");
+  eq(pcards.length, win.PG_BANKS["physics-9"].chapters.length, "Physics 9 chapter-wise: one card per chapter");
+  pcards[0].querySelector("input[data-ch]").click();
+  pcards = doc.querySelectorAll("#chapList .chap");
+  const ptopics = pcards[0].querySelectorAll("input[data-topic]");
+  eq(ptopics.length, 1, "Physics 9 Ch 1 has a single topic (the book has one exercise per chapter)");
+  ok(pcards[0].textContent.indexOf("Exercise 1") >= 0, "Physics 9 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+
+  gradeBtn(11).click();
+  ok(subjBtn("Physics").querySelector(".badge").textContent === "Bank ready", "Grade 11 Physics badge: Bank ready");
+  subjBtn("Physics").click();
+  ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, "Physics 11 pattern: Total Marks 80 (generic Intermediate)");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, "Physics 11 paper header: Total Marks 80");
+  eq(paperEl().querySelectorAll(".opts").length, 20, "Physics 11 paper has 20 MCQs");
+
+  gradeBtn(12).click();
+  ok(subjBtn("Physics").querySelector(".badge").textContent === "Bank ready", "Grade 12 Physics badge: Bank ready");
+  gradeBtn(10).click();
+  ok(subjBtn("Physics").querySelector(".badge").textContent === "Bank ready", "Grade 10 Physics badge: Bank ready");
 
   /* ================= Editable overrides still work ================= */
   console.log("— Editable overrides —");
