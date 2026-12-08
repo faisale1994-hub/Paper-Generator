@@ -21,11 +21,28 @@
   .radio-row{ display:flex; gap:18px; flex-wrap:wrap; margin-top:4px; font-size:14px; }
   .radio-row label{ display:flex; gap:6px; align-items:center; cursor:pointer; }
   .chapters{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:8px; margin-top:6px; }
-  .chap{ display:flex; gap:8px; align-items:flex-start; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13.5px; cursor:pointer; background:#fbfdff; }
-  .chap input{ margin-top:2px; }
+  .chap{ border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13.5px; background:#fbfdff; }
+  .chap-head{ display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
+  .chap.locked .chap-head{ cursor:default; }
+  .chap-head input{ margin-top:2px; }
   .chap small{ display:block; color:var(--mut); font-size:11.5px; }
-  .chap.disabled{ opacity:.45; pointer-events:none; }
   .chap.out{ background:#fdf0ee; border-color:#e6b0aa; }
+  .topics{ margin:8px 0 2px 24px; display:flex; flex-direction:column; gap:4px; border-top:1px dashed var(--line); padding-top:7px; }
+  .topics .topics-title{ font-size:11.5px; font-weight:700; color:var(--brand); text-transform:uppercase; letter-spacing:.4px; }
+  .topic{ display:flex; gap:6px; align-items:center; font-size:12.5px; cursor:pointer; }
+  .topic input{ margin:0; }
+  .topic small{ display:inline; font-size:11px; }
+  .topic.removed{ color:#b03a2e; cursor:not-allowed; }
+  /* ---------- Books flow (grades & subjects) ---------- */
+  .grades{ display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:10px; margin-top:4px; }
+  .grade-btn{ background:#f2f8fc; border:1.5px solid var(--brand2); color:var(--brand); border-radius:10px; padding:14px 6px; font-size:15px; font-weight:700; cursor:pointer; }
+  .grade-btn:hover{ background:var(--brand); color:#fff; }
+  .subjgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(205px,1fr)); gap:10px; margin-top:4px; }
+  .subj-btn{ position:relative; text-align:left; background:#fbfdff; border:1.5px solid var(--line); border-radius:10px; padding:12px 12px; cursor:pointer; font-size:14.5px; font-weight:600; color:var(--ink); }
+  .subj-btn:hover{ border-color:var(--brand2); background:#f2f8fc; }
+  .subj-btn .badge{ float:right; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; margin-left:8px; }
+  .badge.ready{ background:#e8f6ee; color:#1e8449; border:1px solid #a9dfbf; }
+  .badge.soon{ background:#fdf3e3; color:#7a5b12; border:1px solid #f0d9a8; }
   .pattern-box{ background:#f2f8fc; border:1px dashed var(--brand2); border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.55; }
   .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
   button{ border:0; border-radius:8px; padding:11px 18px; font-size:14.5px; font-weight:600; cursor:pointer; }
@@ -85,13 +102,39 @@
 <body>
 <header class="top">
   <h1>📄 Paper Generator</h1>
-  <p>Punjab Board (BISE) Pattern — MCQs • Short Questions • Long Questions</p>
+  <p>Punjab Board (BISE) Pattern — Books → Grade → Subject → Paper Pattern → Paper</p>
 </header>
 
 <div class="wrap">
+  <!-- ================= BOOKS: GRADE ================= -->
+  <div class="card no-print" id="booksCard">
+    <h2>1. Books — Choose a Grade</h2>
+    <div class="grades" id="gradeGrid"></div>
+    <div class="hint">Pick a grade to see its subjects, then check the paper pattern and generate the paper. Question banks are ready for <b>Mathematics (Grades 9–12)</b> and <b>Statistics (Grades 11–12)</b>; banks for the other subjects are coming soon.</div>
+  </div>
+
+  <!-- ================= BOOKS: SUBJECTS ================= -->
+  <div class="card no-print" id="subjectsCard" style="display:none">
+    <h2 id="subjectsTitle">2. Subjects</h2>
+    <div class="subjgrid" id="subjGrid"></div>
+    <div class="btns">
+      <button type="button" class="btn-ghost" id="backGradesBtn">← Back to Grades</button>
+    </div>
+  </div>
+
+  <!-- ================= COMING SOON ================= -->
+  <div class="card no-print" id="soonCard" style="display:none">
+    <h2>📚 Question Bank Coming Soon</h2>
+    <p id="soonText" style="font-size:14.5px;line-height:1.6;margin:0"></p>
+    <div class="btns">
+      <button type="button" class="btn-ghost" id="backSubjectsBtn">← Back to Subjects</button>
+      <button type="button" class="btn-ghost" id="backGradesBtn2">← All Grades</button>
+    </div>
+  </div>
+
   <!-- ================= SETUP ================= -->
-  <div class="card no-print">
-    <h2>1. Paper Setup</h2>
+  <div class="card no-print" id="setupCard" style="display:none">
+    <h2>3. Paper Setup</h2>
     <div class="row">
       <div>
         <label class="lbl" for="instName">Institute / School Name (printed on the paper)</label>
@@ -143,6 +186,18 @@
       </div>
     </div>
 
+    <div class="btns">
+      <button type="button" class="btn-ghost" id="changeFlowBtn">← Change Grade / Subject</button>
+    </div>
+  </div>
+
+  <!-- ================= PAPER PATTERN ================= -->
+  <div class="card no-print" id="patternCard" style="display:none">
+    <h2 id="patternTitle">4. Paper Pattern</h2>
+
+    <label class="lbl">Pattern (auto — Punjab Board / BISE)</label>
+    <div class="pattern-box" id="patternBox"></div>
+
     <label class="lbl">Paper Type</label>
     <div class="radio-row">
       <label><input type="radio" name="ptype" value="full" checked> Full Book Paper</label>
@@ -155,12 +210,10 @@
     </div>
     <div class="hint" id="smartHint"></div>
 
-    <label class="lbl">Chapters <span style="font-weight:400;color:var(--mut)">(tick the chapters to include)</span></label>
+    <label class="lbl">Chapters &amp; Topics <span style="font-weight:400;color:var(--mut)">(tick the chapters to include — ticked chapters open their topics)</span></label>
     <div class="chapters" id="chapList"></div>
     <div class="hint" id="chapHint"></div>
-
-    <label class="lbl">Pattern (auto — Punjab Board / BISE)</label>
-    <div class="pattern-box" id="patternBox"></div>
+    <div class="hint" id="topicHint"><b>Topic filter:</b> MCQs are filtered exactly by exercise (topic). Short &amp; long questions are stored chapter-wise (not per exercise), so they are drawn from the whole chapter while at least one of its topics is ticked — untick <b>all</b> topics of a chapter to leave that chapter out completely.</div>
 
     <div class="radio-row" style="margin-top:12px">
       <label><input type="checkbox" id="keyChk" checked> Include Answer Key (MCQs) — printed on a separate page</label>
@@ -179,7 +232,7 @@
   <!-- ================= PAPER ================= -->
   <div id="paperArea"></div>
 
-  <div class="footer-note no-print">Paper Generator (demo) — question bank seeded from the MathsGuru Maths &amp; Statistics banks. More subjects and chapters will be added.</div>
+  <div class="footer-note no-print">Paper Generator — Books flow: Grade → Subject → Paper Pattern → Paper. Question banks ready for Mathematics (Grades 9–12) and Statistics (Grades 11–12), seeded from the MathsGuru banks; more subjects are being added.</div>
 </div>
 
 <script src="data/bank-maths-9.js"></script>
@@ -200,12 +253,27 @@
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
 
-  /* ---------- patterns ---------- */
-  function patternFor(cls){
+  /* ---------- patterns ----------
+     shortSpecs: one entry per short-question group (Q.2, Q.3, …) with the
+     number of questions offered (`each`) and how many must be attempted.
+     Class 11/12 MATHEMATICS follows the BISE (Punjab boards) FSc scheme:
+     20 MCQs × 1 = 20; Q.2 any 8 of 12 × 2 = 16; Q.3 any 8 of 12 × 2 = 16;
+     Q.4 any 9 of 13 × 2 = 18 (short total 50); long questions any 3 of 5
+     × 10 marks (parts a/b of 5 + 5) = 30 — total exactly 100. */
+  function patternFor(cls, subj){
     if (cls === "9" || cls === "10") {
-      return { name:"Punjab Board (BISE) SSC Pattern", mcq:15, shortGroups:3, shortEach:9, shortAttempt:6, longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:8 };
+      return { name:"Punjab Board (BISE) SSC Pattern", mcq:15,
+        shortSpecs:[{each:9, attempt:6}, {each:9, attempt:6}, {each:9, attempt:6}],
+        longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:8, longSplit:"4 + 4" };
     }
-    return { name:"Punjab Board (BISE) Intermediate Pattern", mcq:20, shortGroups:3, shortEach:9, shortAttempt:6, longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:8 };
+    if (subj === "maths") {
+      return { name:"Punjab Board (BISE) Intermediate Pattern — Mathematics (100 marks)", mcq:20,
+        shortSpecs:[{each:12, attempt:8}, {each:12, attempt:8}, {each:13, attempt:9}],
+        longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:10, longSplit:"5 + 5" };
+    }
+    return { name:"Punjab Board (BISE) Intermediate Pattern", mcq:20,
+      shortSpecs:[{each:9, attempt:6}, {each:9, attempt:6}, {each:9, attempt:6}],
+      longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:8, longSplit:"4 + 4" };
   }
   function totalMarks(p, mcqN, groups, longAttempt){
     var s = 0; groups.forEach(function(g){ s += g.attempt * p.shortMarks; });
@@ -286,6 +354,47 @@
     h.textContent = "Smart Syllabus is ON (" + info.notif + "). Chapters marked \u201CNot in Smart Syllabus\u201D are excluded; in partial chapters, MCQs from fully-removed exercises are filtered out.";
   }
 
+  /* ---------- chapter & topic (exercise) selection state ----------
+     Selections are kept in maps keyed by bank + chapter so they survive
+     re-renders of the chapter list (Smart Syllabus toggle, paper type, …).
+     A chapter's topics are the exercises its MCQs are tagged with (`e`).
+     Default: every topic of a chapter is ticked. */
+  var chapState = {};   // "bank|chN" -> true/false (chapter-wise mode tick)
+  var topicState = {};  // "bank|chN" -> { exerciseTag: true/false }
+  function stateKey(ch){ return bankKey() + "|" + ch.n; }
+  function chapterTopics(ch){
+    var seen = [], map = {};
+    ch.mcqs.forEach(function(m){ if (!map[m.e]){ map[m.e] = true; seen.push(m.e); } });
+    return seen;
+  }
+  function topicLabel(ch, tag){
+    // A tag with a dot is an exercise number (Ex 6.1). A bare tag equal to the
+    // chapter number means the bank tags this chapter as a whole (Statistics),
+    // so the only honest topic is the complete chapter.
+    if (String(tag).indexOf(".") >= 0) return "Ex " + tag;
+    return "Complete chapter";
+  }
+  // True when the Smart Syllabus removed this exercise in full (toggle ON).
+  function topicRemoved(ch, tag){
+    var e = smartEntry(ch);
+    return !!(e && e.exOut && e.exOut.indexOf(tag) >= 0);
+  }
+  function topicOn(ch, tag){
+    if (topicRemoved(ch, tag)) return false;
+    var st = topicState[stateKey(ch)];
+    return !(st && st[tag] === false);
+  }
+  function anyTopicOn(ch){ return chapterTopics(ch).some(function(t){ return topicOn(ch, t); }); }
+  // Effective MCQ pool of a chapter: Smart Syllabus filter first (chMcqs),
+  // then the teacher's topic ticks — exact, exercise-tag based.
+  function effMcqs(ch){
+    return chMcqs(ch).filter(function(m){ return topicOn(ch, m.e); });
+  }
+  function chapterOn(ch, full){
+    if (full) return true;
+    return chapState[stateKey(ch)] === true;
+  }
+
   /* ---------- UI: subjects & chapters ---------- */
   function refreshSubjects(){
     var cls = $("classSel").value, sel = $("subjSel"), cur = sel.value;
@@ -299,42 +408,57 @@
   function refreshChapters(){
     var b = getBank(), host = $("chapList"); host.innerHTML = "";
     var full = document.querySelector('input[name=ptype]:checked').value === "full";
-    if (!b){ host.innerHTML = "<div class='hint'>No bank loaded for this selection.</div>"; return; }
+    var pt = $("patternTitle");
+    if (pt) pt.textContent = "4. Paper Pattern — " + currentSubjName() + ", Class " + $("classSel").value;
+    if (!b){ host.innerHTML = "<div class='hint'>No bank loaded for this selection.</div>"; refreshPattern(); return; }
     b.chapters.forEach(function(ch, i){
-      var lab = document.createElement("label");
       var e = smartEntry(ch), out = isOut(ch);
-      lab.className = "chap" + (full || out ? " disabled" : "") + (out ? " out" : "");
+      var on = chapterOn(ch, full) && !out;
+      var card = document.createElement("div");
+      card.className = "chap" + (full ? " locked" : "") + (out ? " out" : "");
       var smartLine = "";
       if (e && e.s === "out") smartLine = "<small style='color:#b03a2e'><b>Not in Smart Syllabus</b> — " + esc(e.note) + "</small>";
       else if (e && e.s === "partial") smartLine = "<small style='color:#7a5b12'><b>Smart Syllabus: partial</b> — " + esc(e.note) + "</small>";
       else if (e && e.s === "full") smartLine = "<small style='color:#1e8449'><b>Smart Syllabus: full chapter included</b> — " + esc(e.note) + "</small>";
-      lab.innerHTML = "<input type='checkbox' data-ch='" + i + "'" + ((full && !out) ? " checked" : "") + (out ? " disabled" : "") + ">" +
+      var html = "<label class='chap-head'><input type='checkbox' data-ch='" + i + "'" + (on ? " checked" : "") + ((full || out) ? " disabled" : "") + ">" +
         "<span><b>Ch " + ch.n + ":</b> " + esc(ch.title) +
-        "<small>" + chMcqs(ch).length + " MCQs • " + ch.short.length + " short • " + ch.long.length + " long</small>" + smartLine + "</span>";
-      host.appendChild(lab);
+        "<small id='chapCnt" + i + "'>" + effMcqs(ch).length + " MCQs • " + ch.short.length + " short • " + ch.long.length + " long</small>" + smartLine + "</span></label>";
+      if (on){
+        html += "<div class='topics'><span class='topics-title'>Topics (exercises)</span>";
+        chapterTopics(ch).forEach(function(tag){
+          var removed = topicRemoved(ch, tag);
+          var cnt = ch.mcqs.filter(function(m){ return m.e === tag; }).length;
+          if (removed){
+            html += "<label class='topic removed'><input type='checkbox' data-tch='" + i + "' data-topic='" + esc(tag) + "' disabled> " + esc(topicLabel(ch, tag)) +
+              " <small>— removed by Smart Syllabus</small></label>";
+          } else {
+            html += "<label class='topic'><input type='checkbox' data-tch='" + i + "' data-topic='" + esc(tag) + "'" + (topicOn(ch, tag) ? " checked" : "") + "> " + esc(topicLabel(ch, tag)) +
+              " <small>(" + cnt + " MCQs)</small></label>";
+          }
+        });
+        html += "</div>";
+      }
+      card.innerHTML = html;
+      host.appendChild(card);
     });
     refreshSmartHint();
-    $("chapHint").textContent = full ? "Full Book: all chapters are included." : "Chapter-wise: tick at least one chapter.";
+    $("chapHint").textContent = full ? "Full Book: all chapters are included — you can still untick individual topics." : "Chapter-wise: tick at least one chapter, and at least one topic in it.";
     refreshPattern();
   }
   function selectedChapters(){
     var b = getBank(); if (!b) return [];
     var full = document.querySelector('input[name=ptype]:checked').value === "full";
-    var out = [];
-    if (full) out = b.chapters.slice();
-    else {
-      $("chapList").querySelectorAll("input[type=checkbox]").forEach(function(cb){
-        if (cb.checked) out.push(b.chapters[+cb.getAttribute("data-ch")]);
-      });
-    }
-    // Smart Syllabus ON: chapters deleted in full never take part.
-    return out.filter(function(ch){ return !isOut(ch); });
+    // A chapter takes part when it is ticked (or Full Book), is not removed by
+    // the Smart Syllabus, and at least one of its topics is ticked.
+    return b.chapters.filter(function(ch){
+      return chapterOn(ch, full) && !isOut(ch) && anyTopicOn(ch);
+    });
   }
   function refreshPattern(){
-    var cls = $("classSel").value, p = patternFor(cls);
+    var cls = $("classSel").value, p = patternFor(cls, $("subjSel").value);
     var chs = selectedChapters();
     var mcqPool = 0, shortPool = 0, longPool = 0;
-    chs.forEach(function(c){ mcqPool += chMcqs(c).length; shortPool += c.short.length; longPool += c.long.length; });
+    chs.forEach(function(c){ mcqPool += effMcqs(c).length; shortPool += c.short.length; longPool += c.long.length; });
     var mcqN = Math.min(p.mcq, mcqPool);
     var groups = planShortGroups(chs, p);
     var longN = Math.min(p.longEach, longPool);
@@ -343,11 +467,10 @@
     $("patternBox").innerHTML =
       "<b>" + p.name + "</b> — Class " + cls + "<br>" +
       "Section A (Objective): <b>" + mcqN + "</b> MCQs × " + p.mcqMarks + " = <b>" + (mcqN * p.mcqMarks) + "</b> marks<br>" +
-      "Section B (Short): " + groups.map(function(g){ return "attempt any " + g.attempt + " of " + g.items.length; }).join(" • ") +
-        " × " + p.shortMarks + " marks each<br>" +
-      "Section C (Long): attempt any <b>" + longAttempt + "</b> of " + longN + " × " + p.longMarks + " marks (4 + 4 parts)<br>" +
+      "Section B (Short Questions): " + (groups.length ? groups.map(function(g, gi){ return "Q." + (gi + 2) + " — attempt any " + g.attempt + " of " + g.items.length + " (" + (g.attempt * p.shortMarks) + " marks)"; }).join(" • ") : "—") + "<br>" +
+      "Section C (Long Questions): attempt any <b>" + longAttempt + "</b> of " + longN + " × " + p.longMarks + " marks (" + p.longSplit + " parts) = <b>" + (longAttempt * p.longMarks) + "</b> marks<br>" +
       "<b>Total Marks: " + tot + "</b> &nbsp;|&nbsp; Time Allowed: " + esc($("timeInp").value || "3 Hours") +
-      "<br><span style='color:#666'>Available in selected chapters: " + mcqPool + " MCQs, " + shortPool + " short, " + longPool + " long questions.</span>";
+      "<br><span style='color:#666'>Available in selected chapters &amp; topics: " + mcqPool + " MCQs, " + shortPool + " short, " + longPool + " long questions.</span>";
     syncHeaderDefaults();
     if (!headerDirty.marks) $("marksInp").value = tot;
   }
@@ -355,46 +478,48 @@
   /* ---------- generation ---------- */
   function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-  // Split selected chapters into up to `p.shortGroups` pools (round-robin by chapter order),
-  // then take up to p.shortEach shorts per group, topping up from leftovers if a group is short.
+  // Split selected chapters into one pool per short-question group (round-robin
+  // by chapter order), then take up to spec.each shorts per group, topping up
+  // from leftovers if a group is short. Groups may differ in size (BISE Maths
+  // 11/12: Q.2/Q.3 offer 12, Q.4 offers 13).
   function planShortGroups(chs, p){
-    var pools = [], i;
-    for (i = 0; i < p.shortGroups; i++) pools.push([]);
+    var specs = p.shortSpecs, pools = [], i;
+    for (i = 0; i < specs.length; i++) pools.push([]);
     chs.forEach(function(ch, idx){
-      ch.short.forEach(function(q){ pools[idx % p.shortGroups].push(q); });
+      ch.short.forEach(function(q){ pools[idx % specs.length].push(q); });
     });
     var groups = [], used = {};
-    pools.forEach(function(pool){
-      var items = shuffle(pool).slice(0, p.shortEach);
+    pools.forEach(function(pool, gi){
+      var items = shuffle(pool).slice(0, specs[gi].each);
       items.forEach(function(q){ used[q] = true; });
-      groups.push({ items: items });
+      groups.push({ items: items, spec: specs[gi] });
     });
     // top-up short groups from any unused shorts of the selected chapters
     var leftovers = [];
     chs.forEach(function(ch){ ch.short.forEach(function(q){ if (!used[q]) leftovers.push(q); }); });
     leftovers = shuffle(leftovers);
     groups.forEach(function(g){
-      while (g.items.length < p.shortEach && leftovers.length){ g.items.push(leftovers.pop()); }
+      while (g.items.length < g.spec.each && leftovers.length){ g.items.push(leftovers.pop()); }
     });
     groups = groups.filter(function(g){ return g.items.length > 0; });
     groups.forEach(function(g){
-      g.attempt = g.items.length >= p.shortEach ? p.shortAttempt : Math.max(1, Math.ceil(g.items.length * 2 / 3));
+      g.attempt = g.items.length >= g.spec.each ? g.spec.attempt : Math.max(1, Math.min(g.items.length, Math.ceil(g.items.length * g.spec.attempt / g.spec.each)));
     });
     return groups;
   }
 
   function generate(){
-    var cls = $("classSel").value, p = patternFor(cls);
+    var cls = $("classSel").value, p = patternFor(cls, $("subjSel").value);
     var chs = selectedChapters();
     var warn = $("warnBox"); warn.style.display = "none"; warn.textContent = "";
     if (!chs.length){
       warn.style.display = "block";
-      warn.textContent = "Please select at least one chapter (or choose Full Book).";
+      warn.textContent = "Please select at least one chapter with at least one topic ticked (or choose Full Book).";
       return;
     }
-    // Section A: MCQs (options shuffled, key tracked)
+    // Section A: MCQs from the selected chapters AND topics (options shuffled, key tracked)
     var pool = [];
-    chs.forEach(function(c){ chMcqs(c).forEach(function(m){ pool.push(m); }); });
+    chs.forEach(function(c){ effMcqs(c).forEach(function(m){ pool.push(m); }); });
     var mcqs = shuffle(pool).slice(0, Math.min(p.mcq, pool.length)).map(function(m){
       var order = shuffle(m.o.map(function(_, i){ return i; }));
       return { q: m.q, o: order.map(function(i){ return m.o[i]; }), a: order.indexOf(m.a) };
@@ -484,7 +609,7 @@
     /* Section C */
     var firstLongQ = groups.length + 2;
     h += "<h3 class='sec'>SECTION C — LONG QUESTIONS</h3>";
-    h += "<p class='secnote'>Attempt any " + longAttempt + " questions out of " + longs.length + ". Each question carries " + p.longMarks + " marks (4 + 4).</p>";
+    h += "<p class='secnote'>Attempt any " + longAttempt + " questions out of " + longs.length + ". Each question carries " + p.longMarks + " marks (" + p.longSplit + ").</p>";
     longs.forEach(function(l, i){
       h += "<p class='grp'>Q." + (firstLongQ + i) + " <span class='marks'>(" + p.longMarks + ")</span></p>";
       h += "<p class='sub'><span class='sno'>(a)</span> " + esc(l.a) + "</p>";
@@ -516,7 +641,22 @@
   $("timeInp").addEventListener("input", refreshPattern);
   $("smartChk").addEventListener("change", refreshChapters);
   document.querySelectorAll('input[name=ptype]').forEach(function(r){ r.addEventListener("change", refreshChapters); });
-  $("chapList").addEventListener("change", refreshPattern);
+  // Chapter ticks and topic (exercise) ticks update the saved selection state.
+  $("chapList").addEventListener("change", function(ev){
+    var t = ev.target, b = getBank(); if (!b || !t.hasAttribute) return;
+    if (t.hasAttribute("data-topic")){
+      var chT = b.chapters[+t.getAttribute("data-tch")];
+      var keyT = stateKey(chT);
+      topicState[keyT] = topicState[keyT] || {};
+      topicState[keyT][t.getAttribute("data-topic")] = t.checked;
+      var cntEl = $("chapCnt" + t.getAttribute("data-tch"));
+      if (cntEl) cntEl.textContent = effMcqs(chT).length + " MCQs • " + chT.short.length + " short • " + chT.long.length + " long";
+      refreshPattern();
+    } else if (t.hasAttribute("data-ch")){
+      chapState[stateKey(b.chapters[+t.getAttribute("data-ch")])] = t.checked;
+      refreshChapters();
+    }
+  });
   // Once the teacher edits a header field by hand, auto defaults stop overwriting it.
   $("subjLineInp").addEventListener("input", function(){ headerDirty.subjLine = true; });
   $("classLabelInp").addEventListener("input", function(){ headerDirty.classLabel = true; });
@@ -534,6 +674,83 @@
     $(id).addEventListener("input", function(){ localStorage.setItem("pg_" + id, $(id).value); });
   });
 
+  /* ---------- Books flow: Grade → Subject → Paper Pattern → Paper ---------- */
+  var GRADE_SUBJECTS = {
+    "1": ["Urdu", "English", "Mathematics", "General Science", "Islamiat"],
+    "2": ["Urdu", "English", "Mathematics", "General Science", "Islamiat"],
+    "3": ["Urdu", "English", "Mathematics", "General Science", "Islamiat", "Social Studies", "Computer"],
+    "4": ["Urdu", "English", "Mathematics", "General Science", "Islamiat", "Social Studies", "Computer"],
+    "5": ["Urdu", "English", "Mathematics", "General Science", "Islamiat", "Social Studies", "Computer"],
+    "6": ["Urdu", "English", "Mathematics", "General Science", "Islamiat", "Social Studies", "Computer Science"],
+    "7": ["Urdu", "English", "Mathematics", "General Science", "Islamiat", "Social Studies", "Computer Science"],
+    "8": ["Urdu", "English", "Mathematics", "General Science", "Islamiat", "Social Studies", "Computer Science"],
+    "9": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Islamiat", "Pakistan Studies"],
+    "10": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Islamiat", "Pakistan Studies"],
+    "11": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Islamiat"],
+    "12": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Pakistan Studies"]
+  };
+  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats" };
+  var chosenGrade = null;
+  function bankFor(grade, subjectName){
+    var b = BANK_FOR[subjectName];
+    if (!b || !grade) return null;
+    return (window.PG_BANKS || {})[b + "-" + grade] ? b : null;
+  }
+  function showOnly(ids){
+    ["booksCard", "subjectsCard", "soonCard", "setupCard", "patternCard"].forEach(function(id){
+      $(id).style.display = ids.indexOf(id) >= 0 ? "block" : "none";
+    });
+  }
+  function buildGrades(){
+    var grid = $("gradeGrid"); grid.innerHTML = "";
+    for (var g = 1; g <= 12; g++){
+      (function(grade){
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.className = "grade-btn"; btn.textContent = "Grade " + grade;
+        btn.addEventListener("click", function(){ chooseGrade(String(grade)); });
+        grid.appendChild(btn);
+      })(g);
+    }
+  }
+  function chooseGrade(grade){
+    chosenGrade = grade;
+    $("subjectsTitle").textContent = "2. Subjects — Grade " + grade;
+    var grid = $("subjGrid"); grid.innerHTML = "";
+    (GRADE_SUBJECTS[grade] || []).forEach(function(name){
+      var b = bankFor(grade, name);
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "subj-btn";
+      btn.innerHTML = esc(name) + "<span class='badge " + (b ? "ready" : "soon") + "'>" + (b ? "Bank ready" : "Coming soon") + "</span>";
+      btn.addEventListener("click", function(){ chooseSubject(name); });
+      grid.appendChild(btn);
+    });
+    showOnly(["booksCard", "subjectsCard"]);
+    $("subjectsCard").scrollIntoView({ behavior: "smooth" });
+  }
+  function chooseSubject(name){
+    var b = bankFor(chosenGrade, name);
+    if (!b){
+      $("soonText").innerHTML = "The question bank for <b>" + esc(name) + "</b> (Grade " + esc(chosenGrade) + ") is not ready yet — it is <b>coming soon</b>. " +
+        "The structure is in place; as soon as its bank is added, papers for this subject will generate here exactly like the ready subjects. " +
+        "Right now you can generate papers for <b>Mathematics (Grades 9–12)</b> and <b>Statistics (Grades 11–12)</b>.";
+      showOnly(["booksCard", "subjectsCard", "soonCard"]);
+      $("soonCard").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    $("classSel").value = chosenGrade;
+    refreshSubjects();
+    $("subjSel").value = b;
+    refreshChapters();
+    showOnly(["booksCard", "subjectsCard", "setupCard", "patternCard"]);
+    $("setupCard").scrollIntoView({ behavior: "smooth" });
+  }
+  function goGrades(){ showOnly(["booksCard"]); $("booksCard").scrollIntoView({ behavior: "smooth" }); }
+  $("backGradesBtn").addEventListener("click", goGrades);
+  $("backGradesBtn2").addEventListener("click", goGrades);
+  $("backSubjectsBtn").addEventListener("click", function(){ showOnly(["booksCard", "subjectsCard"]); $("subjectsCard").scrollIntoView({ behavior: "smooth" }); });
+  $("changeFlowBtn").addEventListener("click", function(){ showOnly(["booksCard", "subjectsCard"]); $("booksCard").scrollIntoView({ behavior: "smooth" }); });
+
+  buildGrades();
   refreshSubjects();
 })();
 </script>

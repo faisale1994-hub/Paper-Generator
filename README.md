@@ -1,19 +1,30 @@
-# Paper Generator — Punjab Board Pattern (Demo v1)
+# Paper Generator — Punjab Board Pattern
 
 A self-contained static website that generates printable Punjab Board (BISE) pattern
-exam papers for **Mathematics** and **Statistics**, Classes **9–12**.
+exam papers. It opens with a **Books** section (Grades 1–12 → that grade's subjects);
+question banks are ready for **Mathematics (Grades 9–12)** and **Statistics
+(Grades 11–12)**, and every other subject shows a "Question bank coming soon" state.
 
 **Use it:** open `index.html` in any browser (works fully offline), or host the whole
-folder on GitHub Pages later — no build step, no server code.
+folder on GitHub Pages — no build step, no server code. Live at
+https://faisale1994-hub.github.io/Paper-Generator/
 
-## What it does
+## The flow
 
-1. **Paper setup form** — institute name (printed on the paper, remembered in the
+1. **Books — Choose a Grade (1–12).**
+2. **Subjects** — the chosen grade's Punjab-curriculum subjects appear, each badged
+   **Bank ready** or **Coming soon**. Subjects without a bank open a clear
+   coming-soon page (structure in place, nothing broken).
+3. **Paper Setup** — institute name (printed on the paper, remembered in the
    browser; default "Lakes International College for Boys & Girls Multan"),
-   examination/session line, Class (9/10/11/12), Subject (Maths for all
-   classes; Statistics for 11/12), time allowed, and **Full Book** or
-   **Chapter-wise** paper type with a chapter multi-select showing how many
-   questions each chapter holds.
+   examination/session line, class, subject, time allowed, and the editable
+   printed-header fields (below).
+4. **Paper Pattern** — the BISE pattern for that grade + subject is displayed
+   (total marks, MCQs × marks, each short-question group with its attempt-any
+   rule, the long-question rule) **before** anything is generated, together with
+   the Full Book / Chapter-wise choice, the Smart Syllabus toggle, the
+   chapter + topic selection and the answer-key option. **Generate** then
+   produces the paper: Section A (MCQs), Section B (Short), Section C (Long).
    **Every line of the printed header is editable in the form:** institute name,
    subject line (auto-filled as e.g. "Mathematics — T. Q ______ B ______"),
    class label (auto "2nd Year" / "1st Year" / "10th" / "9th"), time, date
@@ -21,17 +32,48 @@ folder on GitHub Pages later — no build step, no server code.
    manually overridable). Once a field is edited by hand, the auto defaults
    stop overwriting it. Roll No stays a blank box on the printed paper for
    students to fill in.
-2. **Punjab Board pattern (auto-computed and labelled on screen):**
-   - Class 9/10 (SSC): 15 MCQs — total **75 marks**
-   - Class 11/12 (Intermediate): 20 MCQs — total **80 marks**
+2. **Punjab Board pattern (auto-computed, displayed at the Paper Pattern step,
+   and labelled on screen):**
+   - Class 9/10 (SSC): 15 MCQs — total **75 marks** (shorts 3 × any 6 of 9 × 2 = 36;
+     long any 3 of 5 × 8 (4 + 4) = 24)
+   - Class 11/12 **Mathematics**: 20 MCQs — total **100 marks**, the official BISE
+     (Punjab boards) FSc scheme: Section A 20 MCQs × 1 = 20; Section B —
+     Q.2 attempt any **8 of 12** × 2 = 16, Q.3 attempt any **8 of 12** × 2 = 16,
+     Q.4 attempt any **9 of 13** × 2 = 18 (short total 50); Section C — long
+     questions, attempt any **3 of 5** × **10 marks** with parts (a)/(b) of
+     **5 + 5** = 30. 20 + 50 + 30 = **100** exactly.
+     *Sources:* the BISE Lahore Class 12 Mathematics paper-pattern breakdown
+     (taleemzone.pk, "100 (20 Objective + 80 Subjective)": Q.2 8/12 = 16,
+     Q.3 8/12 = 16, Q.4 9/13 = 18; five long questions Q.5–Q.9, parts of 5 marks
+     each, attempt any 3 = 30) and the Punjab-boards pairing schemes
+     (freebooks.pk 1st Year Maths Pairing Scheme: "Total Theory Marks: 100
+     (MCQs 20 + Short 50 + Long 30)", Q.2/Q.3 any 8 of 12, Q.4 any 9 of 13;
+     PECTAA 2027 Class 11 paper-preparation instructions, via ilmroshan.com:
+     same numbers, each detailed question 10 marks, 5 per part). All sources
+     agree; this is the standard scheme used by all Punjab BISE boards.
+   - Class 11/12 Statistics (unchanged): 20 MCQs — total **80 marks**
+     (shorts 3 × any 6 of 9 × 2 = 36; long any 3 of 5 × 8 (4 + 4) = 24)
    - Section A — Objective: MCQs × 1 mark (options are shuffled; correct answers tracked)
-   - Section B — Short Questions: Q.2–Q.4, each "Attempt any 6 out of 9" × 2 marks,
-     drawn chapter-wise (chapters are split across the three questions like board papers)
-   - Section C — Long Questions: "Attempt any 3 out of 5" × 8 marks (4 + 4 parts a/b)
-   - If a chapter-wise selection has a smaller bank, group sizes and attempt counts
+   - Section B — Short Questions: Q.2–Q.4 (groups as per the pattern above),
+     drawn chapter-wise (chapters are split across the questions like board papers)
+   - Section C — Long Questions: "Attempt any 3 out of 5" (parts a/b)
+   - If a chapter/topic selection has a smaller bank, group sizes and attempt counts
      shrink proportionally so a valid paper is always produced, and the on-screen
      pattern box + paper header always show the true totals.
-3. **Printable paper** — the header is a bordered table matching the Lakes
+3. **Chapters & Topics** — in the Paper Pattern step, ticking a chapter opens its
+   **topics**: the exercises its MCQs are tagged with (Ex 1.1, Ex 1.2, …), each
+   with its own tick box; all topics are ticked by default. The generated paper's
+   MCQs are drawn **only** from the ticked topics (exact, exercise-tag based).
+   *Honest limitation:* short & long questions are stored chapter-wise (not per
+   exercise), so they are drawn from the whole chapter while at least one of its
+   topics is ticked; unticking **all** topics of a chapter leaves the chapter out
+   completely. This is disclosed in the UI next to the chapter list. For
+   Statistics the bank is tagged chapter-wise only, so a chapter's single topic
+   is honestly labelled "Complete chapter". Topic selection composes with the
+   Smart Syllabus toggle: an exercise the Smart Syllabus removed in full appears
+   as a disabled, marked topic and can never enter the pool while the toggle
+   is ON. Chapter/topic ticks survive Smart Syllabus and paper-type toggles.
+4. **Printable paper** — the header is a bordered table matching the Lakes
    International College paper: a circular "LIC" logo placeholder at the left,
    a blank box + **Roll No:** box on the top row, the institute name centred
    with **Total Marks** at the right, then a bottom row of
@@ -121,7 +163,10 @@ cti.ac.pk (hosts the official PDFs).
 1. Create `data/bank-<subject>-<class>.js` + `data/bank-<subject>-<class>-sl.js`
    in the formats above.
 2. Add two `<script src="data/…">` tags in `index.html` (before the main script).
-3. Add the subject to `subjectsFor()` in `index.html` for the relevant classes.
+3. Add the subject to `subjectsFor()` in `index.html` for the relevant classes
+   (the setup form's subject list), and map its display name to the bank key in
+   `BANK_FOR` (the Books flow) — the subject's badge then flips to "Bank ready"
+   automatically wherever it appears in `GRADE_SUBJECTS`.
    No other changes are needed — patterns, generation and printing are generic.
 
 ## What remains
@@ -159,3 +204,35 @@ cti.ac.pk (hosts the official PDFs).
   fully-removed exercise; Statistics is unchanged with the "not included"
   note printed; chapter-wise selection of only a removed chapter warns
   instead of generating.
+- Books flow + BISE Maths 100-mark pattern + Topics update (2026-12-08)
+  re-verified in the DOM harness (**80 checks, all passing**):
+  - Flow: 12 grade buttons; per-grade subject lists (primary/middle/9–10/11–12
+    as in `GRADE_SUBJECTS`); bank badges correct (Mathematics 9–12 and
+    Statistics 11–12 "Bank ready", everything else "Coming soon"); a
+    no-bank subject opens the coming-soon state naming subject + grade;
+    back navigation works; a bank subject opens Paper Setup + Paper Pattern
+    with class/subject pre-set.
+  - Pattern step (shown before Generate): Maths 11 and Maths 12 display
+    20 MCQs = 20, Q.2 any 8 of 12 (16), Q.3 any 8 of 12 (16), Q.4 any 9 of 13
+    (18), long any 3 of 5 × 10 (5 + 5) = 30, **Total Marks: 100**, and the
+    Total Marks field defaults to 100 (still manually overridable — a
+    hand-entered 55 prints as 55). Generated Maths 11/12 papers carry
+    "Total Marks: 100", 20 MCQs, 37 short questions (12 + 12 + 13) and
+    5 long questions with the (5 + 5) note. Statistics 11 stays at 80
+    (long × 8, 4 + 4) and Maths 9 stays at 75 with 15 MCQs.
+  - Topics: ticking a chapter opens its exercise topics, all ticked by
+    default; unticking Ex 1.2 (Maths 11 Ch 1) shrinks the pool to the
+    Ex 1.1 count and a generated paper's MCQs all verify against the
+    Ex 1.1 question set; unticking every topic warns instead of generating;
+    ticks survive Smart Syllabus / paper-type toggles; in Full Book mode
+    topics stay editable and unticking all of a chapter's topics removes
+    that chapter from the pool. Composition with Smart Syllabus: a topic
+    injected into the notification's removed-exercise list renders
+    disabled/marked and stays out of the pool even while ticked.
+    Statistics chapters show their single topic as "Complete chapter".
+  - Corrected Smart-ON pool figures (recomputed from the bank + notification
+    data): Maths 11 = **501** (560 − 40 for Ch 8 removed in full − 19 for
+    Ex 11.2 removed in full); Maths 12 = **440** (the removed exercises
+    8.4 / 11.3 are not present in the seeded bank, so no MCQs are filtered).
+    Earlier drafts of this README quoted 480 / 400 — those were arithmetic
+    slips, the app behaviour was and is the computed one above.
