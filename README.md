@@ -61,18 +61,20 @@ https://faisale1994-hub.github.io/Paper-Generator/
      shrink proportionally so a valid paper is always produced, and the on-screen
      pattern box + paper header always show the true totals.
 3. **Chapters & Topics** — in the Paper Pattern step, ticking a chapter opens its
-   **topics**: the exercises its MCQs are tagged with (Ex 1.1, Ex 1.2, …), each
-   with its own tick box; all topics are ticked by default. The generated paper's
-   MCQs are drawn **only** from the ticked topics (exact, exercise-tag based).
-   *Honest limitation:* short & long questions are stored chapter-wise (not per
-   exercise), so they are drawn from the whole chapter while at least one of its
-   topics is ticked; unticking **all** topics of a chapter leaves the chapter out
-   completely. This is disclosed in the UI next to the chapter list. For
-   Statistics the bank is tagged chapter-wise only, so a chapter's single topic
-   is honestly labelled "Complete chapter". Topic selection composes with the
-   Smart Syllabus toggle: an exercise the Smart Syllabus removed in full appears
-   as a disabled, marked topic and can never enter the pool while the toggle
-   is ON. Chapter/topic ticks survive Smart Syllabus and paper-type toggles.
+   **topics**: **every exercise of the chapter** from the authoritative exercise
+   list (`data/exercises.js` — the book's own structure, see "Question bank"
+   below), each with its own tick box and its real counts (MCQs • short);
+   all topics are ticked by default. The generated paper's MCQs **and short
+   questions** are drawn **only** from the ticked topics (exact, exercise-tag
+   based); long questions are stored chapter-wise, so they are drawn from the
+   whole chapter while at least one of its topics is ticked; unticking **all**
+   topics of a chapter leaves the chapter out completely. This is disclosed in
+   the UI next to the chapter list. Topic selection composes with the Smart
+   Syllabus toggle: an exercise the Smart Syllabus removed in full stays in
+   the list as a disabled, marked topic and can never enter the pool while the
+   toggle is ON. Chapter/topic ticks survive Smart Syllabus and paper-type
+   toggles. The chapter header count always equals the sum of its topic
+   counts.
 4. **Printable paper** — the header is a bordered table matching the Lakes
    International College paper: a circular "LIC" logo placeholder at the left,
    a blank box + **Roll No:** box on the top row, the institute name centred
@@ -88,36 +90,64 @@ https://faisale1994-hub.github.io/Paper-Generator/
 
 ## Question bank
 
-Seeded 2026-12-08 from the MathsGuru website's own banks (the same exercise-wise
-MCQs students practise on MathsGuru), plus hand-written short/long questions
-written from the same chapters:
+Built from the MathsGuru website's own banks (the same exercise-wise MCQs
+students practise on MathsGuru) — since 2026-12-08 the extraction is
+**complete, with no per-chapter cap** — plus short/long questions written from
+the same chapters. **Every exercise of every chapter has real questions:**
+each of the 215 exercises carries its own MCQs (at least 20 in Statistics 12,
+where sets were topped up by hand) and at least 3 exercise-tagged short
+questions; long questions remain chapter-level (at least 3 per chapter).
 
-| Bank | Chapters | MCQs | Short | Long |
-|---|---|---|---|---|
-| Maths 9 | 13 | 512 | 78 | 39 |
-| Maths 10 | 12 | 480 | 72 | 36 |
-| Maths 11 | 14 | 560 | 114 | 53 |
-| Maths 12 | 11 | 440 | 66 | 33 |
-| Statistics 11 | 8 | 320 | 66 | 33 |
-| Statistics 12 | 8 | 315 | 48 | 24 |
-| **Total** | **66** | **2,627** | **444** | **218** |
+| Bank | Chapters | Exercises | MCQs | Short | Long |
+|---|---|---|---|---|---|
+| Maths 9 | 13 | 38 | 902 | 125 | 39 |
+| Maths 10 | 12 | 43 | 946 | 132 | 36 |
+| Maths 11 | 14 | 52 | 1,255 | 194 | 53 |
+| Maths 12 | 11 | 42 | 1,534 | 141 | 33 |
+| Statistics 11 | 8 | 9 | 595 | 68 | 33 |
+| Statistics 12 | 8 | 31 | 762 | 105 | 24 |
+| **Total** | **66** | **215** | **5,994** | **765** | **218** |
 
-Class 11 Maths Ch 1–3 and Class 11 Statistics Ch 1–3 carry the richest banks
-(12 short + 6 long each); every other chapter has at least 6 short + 3 long.
+The authoritative exercise list (`data/exercises.js`) follows the textbooks:
+Maths 9–11 from the PECTAA books / MathsGuru structure (Maths 10 Ch 3 really
+has 6 exercises — Ex 3.6 is confirmed by the site data and the smart-syllabus
+note); Maths 12 from **Sunny's current printing** (Ch 1 = Ex 1.1–1.5,
+Ch 2 = Ex 2.1–2.6 — his printing has **no Ex 2.7**, so the older site's 35
+Ex 2.7 MCQs are deliberately excluded by the extractor); Statistics 11 has
+exactly one exercise per chapter ("Exercise 1"–"Exercise 9"; the bank merges
+Ch 7 & 8 into one chapter holding Exercises 7 and 8, split by content);
+Statistics 12 was verified page-by-page in the PCTB book — most chapters end
+with an "Objective Questions" exercise (Ex 10.3, 11.5, 12.6, 13.7, 14.2, 15.4,
+16.2, 17.2), Ch 13 has seven exercises (13.6 tests the difference of two
+proportions; some web contents lists miss it), and Ch 15 has four
+(15.3 = rank correlation, 15.4 = Objective). The one exercise the MathsGuru
+data had no MCQs for — **Maths 12 Ex 8.4** (applications of the bisection,
+Regula-Falsi and Newton-Raphson methods) — was written by hand: 24 MCQs with
+every numeric answer verified by actually running the iterations.
 
 ### Bank file structure (`data/`)
 
 - `bank-<subject>-<class>.js` — MCQs. Sets `window.PG_BANKS['maths-11'] =
-  { subject, class, chapters: [{ n, title, mcqs: [{ q, o: [options], a: correctIndex, e: "exercise no e.g. 2.4" }] }] }`
-  (max 40 MCQs per chapter in this demo seed). The `e` field is the textbook
-  exercise each MCQ belongs to (kept from the exercise-wise MathsGuru source);
-  the Smart Syllabus filter uses it.
+  { subject, class, chapters: [{ n, title, mcqs: [{ q, o: [options], a: correctIndex, e: "exercise no e.g. 2.4" }] }] }`.
+  The `e` field is the textbook exercise each MCQ belongs to (kept from the
+  exercise-wise MathsGuru source); the topic filter and the Smart Syllabus
+  filter both use it.
 - `bank-<subject>-<class>-sl.js` — short & long questions. Sets
-  `window.PG_SL['maths-11'] = { <chapterNumber>: { short: ["…", …], long: [{ a: "…", b: "…" }] } }`.
-  The app merges these into the bank chapters at load (keyed by chapter number as a string).
-- `extract_mcqs.py` (project root) — the script that extracted the MCQs from
+  `window.PG_SL['maths-11'] = { <chapterNumber>: { short: [{ q: "…", e: "2.4" }, …], long: [{ a: "…", b: "…" }] } }`.
+  Shorts are exercise-tagged objects (filtered by the same topic ticks as the
+  MCQs); longs stay chapter-level. The app merges these into the bank chapters
+  at load (keyed by chapter number as a string).
+- `exercises.js` — `window.PG_EXERCISES`: the authoritative exercise list per
+  chapter (in book order, with display labels for the Statistics "Objective"
+  exercises). The topic list shown for a chapter is exactly this list; a bank
+  tag that is not in the list never takes part.
+- `extract_mcqs.py` (project root) — the script that extracts the MCQs from
   `~/workspace/ts-spaces/maths-website/index.html` (`MCQ_BOOK*`, `STATS*_MCQ_BOOK`).
-  Re-run it if the MathsGuru banks grow; raise `MAXQ` for more MCQs per chapter.
+  It now takes the **complete** exercise-wise sets (no cap) and deliberately
+  skips Maths 12 Ex 2.7 (absent from Sunny's current printing — see above).
+  Statistics MCQs come out of the site chapter-tagged; their exercise-wise
+  split in `bank-stats-*.js` was done by content against the textbooks (for
+  Statistics 11, the site tags already are the exercise numbers).
 - `smart-syllabus.js` — the PECTAA Smart Syllabus (ALP) 2027 chapter map
   (see below). Sets `window.PG_SMART['maths-11'] = { notif, source,
   chapters: { "<n>": { s: "full" | "partial" | "out", exOut: ["6.8", …], note } } }`.
@@ -139,8 +169,9 @@ The setup form has a **Smart Syllabus** toggle, **ON by default**:
     information — question-level deletions inside kept exercises are listed
     in the note but cannot be filtered, as the bank is exercise-tagged, not
     question-tagged).
-  - Short/long questions are chapter-level (not exercise-tagged), so they are
-    not filtered; the chapter notes disclose the removed material.
+  - Short questions are exercise-tagged and are filtered with the MCQs;
+    long questions are chapter-level, so they are not filtered; the chapter
+    notes disclose the removed material.
   - The printed paper states "Smart Syllabus (ALP) 2027" under the header and
     explains the applied exclusions in the instructions block.
 - **OFF** — the full book bank is available exactly as before.
@@ -175,8 +206,8 @@ cti.ac.pk (hosts the official PDFs).
   (repo `faisale1994-hub/Paper-Generator`, `main` + `gh-pages` branches).
 - **More subjects** — Physics, Chemistry, Biology, English, Urdu, etc., added
   subject by subject (bank writing is the slow part, as planned).
-- **Deeper banks** — raise the MCQ cap per chapter and add more short/long
-  questions per chapter; add past-paper questions.
+- **Deeper banks** — the MCQ extraction is now complete (no cap) and every
+  exercise has its own questions; next depth step is past-paper questions.
 - **Nice-to-haves for later** — Urdu-medium subjects, date/session presets,
   replace the "LIC" placeholder circle with the real college logo image,
   save/load paper sets, PDF export button (browser print-to-PDF already works).
@@ -229,10 +260,34 @@ cti.ac.pk (hosts the official PDFs).
     that chapter from the pool. Composition with Smart Syllabus: a topic
     injected into the notification's removed-exercise list renders
     disabled/marked and stays out of the pool even while ticked.
-    Statistics chapters show their single topic as "Complete chapter".
+    Statistics chapters showed their single topic as "Complete chapter"
+    (superseded by the exercise-completion update below: Statistics topics
+    are now the books' real exercises).
   - Corrected Smart-ON pool figures (recomputed from the bank + notification
     data): Maths 11 = **501** (560 − 40 for Ch 8 removed in full − 19 for
     Ex 11.2 removed in full); Maths 12 = **440** (the removed exercises
     8.4 / 11.3 are not present in the seeded bank, so no MCQs are filtered).
     Earlier drafts of this README quoted 480 / 400 — those were arithmetic
     slips, the app behaviour was and is the computed one above.
+
+- Exercise-completion update (2026-12-08) re-verified in the DOM harness
+  (**80 + 1,504 checks, all passing** — `sanity-check.js` +
+  `sanity-check-exercises.js` in the project root, run with jsdom):
+  - The topic list displayed for **every chapter of every bank equals the
+    authoritative exercise list** in `data/exercises.js` (215 exercises);
+    every exercise has **MCQs > 0** and **≥ 3 short questions**; no bank tag
+    exists outside the list; every chapter's header count equals the sum of
+    its topic counts; no "bank coming" placeholder text appears anywhere.
+  - Full re-extraction (no 40-per-chapter cap) filled the Maths banks from
+    the site data (902 / 946 / 1,255 / 1,510); the only gap, Maths 12
+    Ex 8.4, was hand-written (24 MCQs, iteration-verified). Statistics MCQs
+    were redistributed exercise-wise by content (Statistics 11's merged
+    Ch 7 & 8 split 40 / 38) and thin Statistics 12 exercises were topped up
+    to ≥ 20 MCQs each (254 hand-written, answers computed in Python).
+  - All 444 original short questions were kept verbatim and re-tagged to
+    their exercises; 321 new exercise-tagged shorts were written so every
+    exercise has ≥ 3. Un-ticking one topic now shrinks the short pool as
+    well as the MCQ pool (spot-checked on Maths 12 Ex 3.1).
+  - Smart Syllabus composition: removed exercises (e.g. Maths 12 Ex 8.4 and
+    Ex 11.3) stay listed, marked removed and disabled while the toggle is ON,
+    with their questions kept in the bank for when it is OFF.

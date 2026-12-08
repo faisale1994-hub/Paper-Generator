@@ -5,18 +5,18 @@ window.PG_SL = window.PG_SL || {};
 window.PG_SL['stats-11'] = {
 1: { /* Introduction to Statistics */
   short: [
-    "Define statistics in the singular sense.",
-    "Define statistics in the plural sense.",
-    "What is a variable? Give two examples of a discrete variable.",
-    "Distinguish between a population and a sample.",
-    "What is meant by primary data? Give one example.",
-    "What is secondary data? Name two sources of secondary data.",
-    "Define a continuous variable with an example.",
-    "What is meant by statistical investigation? Name its main stages.",
-    "State any two limitations of statistics.",
-    "Distinguish between quantitative and qualitative data.",
-    "What is a statistical unit? Give an example.",
-    "Why is statistics called a science of averages?"
+    {"q": "Define statistics in the singular sense.", "e": "1"},
+    {"q": "Define statistics in the plural sense.", "e": "1"},
+    {"q": "What is a variable? Give two examples of a discrete variable.", "e": "1"},
+    {"q": "Distinguish between a population and a sample.", "e": "1"},
+    {"q": "What is meant by primary data? Give one example.", "e": "1"},
+    {"q": "What is secondary data? Name two sources of secondary data.", "e": "1"},
+    {"q": "Define a continuous variable with an example.", "e": "1"},
+    {"q": "What is meant by statistical investigation? Name its main stages.", "e": "1"},
+    {"q": "State any two limitations of statistics.", "e": "1"},
+    {"q": "Distinguish between quantitative and qualitative data.", "e": "1"},
+    {"q": "What is a statistical unit? Give an example.", "e": "1"},
+    {"q": "Why is statistics called a science of averages?", "e": "1"}
   ],
   long: [
     { a: "Define statistics and explain any four of its characteristics.", b: "Explain the importance of statistics in economics and business (any four points)." },
@@ -29,18 +29,18 @@ window.PG_SL['stats-11'] = {
 },
 2: { /* Presentation of Data */
   short: [
-    "What is meant by classification of data?",
-    "Define a frequency distribution.",
-    "What is a class interval? Give an example of an inclusive class interval.",
-    "Convert the inclusive classes 10–19, 20–29, 30–39 into true (exclusive) class limits.",
-    "What is the difference between a bar diagram and a histogram?",
-    "Define a frequency polygon and state how it is drawn.",
-    "What is an ogive? Name its two types.",
-    "For the data 4, 8, 6, 5, 3, 7, prepare a simple frequency table of individual values (discrete series).",
-    "State any two rules for forming a frequency distribution.",
-    "What is a pie diagram? When is it most suitable?",
-    "Define relative frequency and cumulative frequency.",
-    "The marks of 20 students are grouped in classes 0–10, 10–20, …, 40–50 with frequencies 3, 5, 7, 4, 1. Write the cumulative frequency (less than type) table."
+    {"q": "What is meant by classification of data?", "e": "2"},
+    {"q": "Define a frequency distribution.", "e": "2"},
+    {"q": "What is a class interval? Give an example of an inclusive class interval.", "e": "2"},
+    {"q": "Convert the inclusive classes 10–19, 20–29, 30–39 into true (exclusive) class limits.", "e": "2"},
+    {"q": "What is the difference between a bar diagram and a histogram?", "e": "2"},
+    {"q": "Define a frequency polygon and state how it is drawn.", "e": "2"},
+    {"q": "What is an ogive? Name its two types.", "e": "2"},
+    {"q": "For the data 4, 8, 6, 5, 3, 7, prepare a simple frequency table of individual values (discrete series).", "e": "2"},
+    {"q": "State any two rules for forming a frequency distribution.", "e": "2"},
+    {"q": "What is a pie diagram? When is it most suitable?", "e": "2"},
+    {"q": "Define relative frequency and cumulative frequency.", "e": "2"},
+    {"q": "The marks of 20 students are grouped in classes 0–10, 10–20, …, 40–50 with frequencies 3, 5, 7, 4, 1. Write the cumulative frequency (less than type) table.", "e": "2"}
   ],
   long: [
     { a: "The following are the marks of 30 students: 25, 40, 32, 18, 45, 28, 35, 22, 48, 30, 38, 26, 42, 20, 33, 44, 27, 36, 24, 39, 31, 29, 41, 23, 34, 46, 21, 37, 43, 19. Construct a frequency distribution with classes 15–20, 20–25, …, 45–50.", b: "From the table in (a), draw a histogram." },
@@ -53,18 +53,18 @@ window.PG_SL['stats-11'] = {
 },
 3: { /* Measures of Location */
   short: [
-    "Find the arithmetic mean of 12, 15, 20, 18, 25.",
-    "The mean of 5 numbers is 14. If four of them are 10, 12, 16, 18, find the fifth number.",
-    "Find the median of 7, 3, 9, 5, 11, 8, 4.",
-    "Find the mode of 4, 6, 4, 8, 4, 9, 6, 4.",
-    "For the data 2, 4, 6, 8, 10, find the mean, median and mode (if any).",
-    "Find the geometric mean of 4 and 16.",
-    "Find the harmonic mean of 2, 4 and 8 (correct to 2 decimal places).",
-    "The mean of 10 observations is 25. If each observation is increased by 3, what is the new mean?",
-    "Find the median of the first 8 prime numbers.",
-    "If Σx = 360 and n = 12, find the mean. Also find the new mean if one value 30 was wrongly recorded instead of 36.",
-    "State the empirical relation between mean, median and mode.",
-    "Find the first and third quartiles of 5, 8, 10, 12, 15, 18, 20."
+    {"q": "Find the arithmetic mean of 12, 15, 20, 18, 25.", "e": "3"},
+    {"q": "The mean of 5 numbers is 14. If four of them are 10, 12, 16, 18, find the fifth number.", "e": "3"},
+    {"q": "Find the median of 7, 3, 9, 5, 11, 8, 4.", "e": "3"},
+    {"q": "Find the mode of 4, 6, 4, 8, 4, 9, 6, 4.", "e": "3"},
+    {"q": "For the data 2, 4, 6, 8, 10, find the mean, median and mode (if any).", "e": "3"},
+    {"q": "Find the geometric mean of 4 and 16.", "e": "3"},
+    {"q": "Find the harmonic mean of 2, 4 and 8 (correct to 2 decimal places).", "e": "3"},
+    {"q": "The mean of 10 observations is 25. If each observation is increased by 3, what is the new mean?", "e": "3"},
+    {"q": "Find the median of the first 8 prime numbers.", "e": "3"},
+    {"q": "If Σx = 360 and n = 12, find the mean. Also find the new mean if one value 30 was wrongly recorded instead of 36.", "e": "3"},
+    {"q": "State the empirical relation between mean, median and mode.", "e": "3"},
+    {"q": "Find the first and third quartiles of 5, 8, 10, 12, 15, 18, 20.", "e": "3"}
   ],
   long: [
     { a: "Calculate the arithmetic mean of the following distribution: x: 10, 20, 30, 40, 50; f: 4, 6, 10, 6, 4.", b: "Find the median of the same distribution." },
@@ -77,12 +77,12 @@ window.PG_SL['stats-11'] = {
 },
 4: { /* Measures of Dispersion */
   short: [
-    "Find the range and coefficient of range of 15, 22, 9, 30, 18, 25.",
-    "Find the mean deviation from the mean for 4, 6, 8, 10, 12.",
-    "Find the variance of the first five natural numbers.",
-    "If the variance is 25, find the standard deviation and the coefficient of variation when the mean is 40.",
-    "Find the quartile deviation for 10, 14, 18, 22, 26, 30.",
-    "State two merits of standard deviation over range."
+    {"q": "Find the range and coefficient of range of 15, 22, 9, 30, 18, 25.", "e": "4"},
+    {"q": "Find the mean deviation from the mean for 4, 6, 8, 10, 12.", "e": "4"},
+    {"q": "Find the variance of the first five natural numbers.", "e": "4"},
+    {"q": "If the variance is 25, find the standard deviation and the coefficient of variation when the mean is 40.", "e": "4"},
+    {"q": "Find the quartile deviation for 10, 14, 18, 22, 26, 30.", "e": "4"},
+    {"q": "State two merits of standard deviation over range.", "e": "4"}
   ],
   long: [
     { a: "Calculate the standard deviation of the following distribution: x: 5, 10, 15, 20, 25; f: 3, 5, 8, 5, 4.", b: "Find the coefficient of variation and comment on the consistency of the data." },
@@ -92,12 +92,12 @@ window.PG_SL['stats-11'] = {
 },
 5: { /* Index Numbers */
   short: [
-    "Define an index number.",
-    "Calculate the price index for the current year if Σp₁q₀ = 550 and Σp₀q₀ = 500 (Laspeyre's, base quantities).",
-    "State the formula of Fisher's ideal index number.",
-    "If the cost of living index is 150 with base year price level 100, what does it indicate?",
-    "Distinguish between price index and quantity index.",
-    "What is a base year? State two qualities of a good base year."
+    {"q": "Define an index number.", "e": "5"},
+    {"q": "Calculate the price index for the current year if Σp₁q₀ = 550 and Σp₀q₀ = 500 (Laspeyre's, base quantities).", "e": "5"},
+    {"q": "State the formula of Fisher's ideal index number.", "e": "5"},
+    {"q": "If the cost of living index is 150 with base year price level 100, what does it indicate?", "e": "5"},
+    {"q": "Distinguish between price index and quantity index.", "e": "5"},
+    {"q": "What is a base year? State two qualities of a good base year.", "e": "5"}
   ],
   long: [
     { a: "From the following data calculate Laspeyre's and Paasche's price indices: Commodity A: p₀ = 2, q₀ = 10, p₁ = 3, q₁ = 8; Commodity B: p₀ = 5, q₀ = 4, p₁ = 6, q₁ = 5.", b: "Hence compute Fisher's ideal index number." },
@@ -107,12 +107,12 @@ window.PG_SL['stats-11'] = {
 },
 6: { /* Probability */
   short: [
-    "A die is thrown once. Find the probability of getting a number greater than 4.",
-    "Two coins are tossed. Find the probability of getting exactly one head.",
-    "A bag contains 4 red and 6 black balls. One ball is drawn at random; find the probability that it is red.",
-    "From a pack of 52 cards, one card is drawn. Find the probability that it is a king or a queen.",
-    "If P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2, find P(A ∪ B).",
-    "Two dice are thrown. Find the probability that the sum of the numbers is 7."
+    {"q": "A die is thrown once. Find the probability of getting a number greater than 4.", "e": "6"},
+    {"q": "Two coins are tossed. Find the probability of getting exactly one head.", "e": "6"},
+    {"q": "A bag contains 4 red and 6 black balls. One ball is drawn at random; find the probability that it is red.", "e": "6"},
+    {"q": "From a pack of 52 cards, one card is drawn. Find the probability that it is a king or a queen.", "e": "6"},
+    {"q": "If P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2, find P(A ∪ B).", "e": "6"},
+    {"q": "Two dice are thrown. Find the probability that the sum of the numbers is 7.", "e": "6"}
   ],
   long: [
     { a: "A bag contains 5 white and 7 black balls. Two balls are drawn at random one after the other without replacement. Find the probability that both are black.", b: "Find the probability that the first is white and the second is black." },
@@ -122,12 +122,14 @@ window.PG_SL['stats-11'] = {
 },
 "7 & 8": { /* Random Variables & Probability Distributions */
   short: [
-    "Define a random variable with an example.",
-    "A random variable X takes values 1, 2, 3 with probabilities 0.2, 0.5, 0.3. Find E(X).",
-    "For the distribution in which P(X = x) = kx for x = 1, 2, 3, find the value of k.",
-    "If E(X) = 5 and E(X²) = 30, find Var(X).",
-    "Distinguish between discrete and continuous random variables (two points).",
-    "If X is a random variable with Var(X) = 4, find Var(3X + 2)."
+    {"q": "Define a random variable with an example.", "e": "7"},
+    {"q": "A random variable X takes values 1, 2, 3 with probabilities 0.2, 0.5, 0.3. Find E(X).", "e": "8"},
+    {"q": "For the distribution in which P(X = x) = kx for x = 1, 2, 3, find the value of k.", "e": "7"},
+    {"q": "If E(X) = 5 and E(X²) = 30, find Var(X).", "e": "8"},
+    {"q": "Distinguish between discrete and continuous random variables (two points).", "e": "7"},
+    {"q": "If X is a random variable with Var(X) = 4, find Var(3X + 2).", "e": "8"},
+    {"q": "State any two properties of the distribution function F(x) of a random variable.", "e": "7"},
+    {"q": "In a game, a player wins Rs. 100 with probability 0.3 and loses Rs. 50 with probability 0.7. Find the expected gain of the player.", "e": "8"}
   ],
   long: [
     { a: "The probability distribution of X is: X: 0, 1, 2, 3; P(X): 0.1, 0.3, 0.4, 0.2. Find E(X) and E(X²).", b: "Hence find the variance and standard deviation of X." },
@@ -137,12 +139,12 @@ window.PG_SL['stats-11'] = {
 },
 9: { /* Binomial and Hypergeometric Distributions */
   short: [
-    "State the conditions for a binomial distribution.",
-    "If n = 10 and p = 0.5, find the mean and variance of the binomial distribution.",
-    "A coin is tossed 4 times. Find the probability of getting exactly 2 heads.",
-    "Write the probability function of the binomial distribution and define each symbol.",
-    "If the mean of a binomial distribution is 6 and n = 12, find p and the variance.",
-    "State the probability function of the hypergeometric distribution (symbols defined)."
+    {"q": "State the conditions for a binomial distribution.", "e": "9"},
+    {"q": "If n = 10 and p = 0.5, find the mean and variance of the binomial distribution.", "e": "9"},
+    {"q": "A coin is tossed 4 times. Find the probability of getting exactly 2 heads.", "e": "9"},
+    {"q": "Write the probability function of the binomial distribution and define each symbol.", "e": "9"},
+    {"q": "If the mean of a binomial distribution is 6 and n = 12, find p and the variance.", "e": "9"},
+    {"q": "State the probability function of the hypergeometric distribution (symbols defined).", "e": "9"}
   ],
   long: [
     { a: "Five coins are tossed. Find the probability of getting (i) exactly 3 heads, (ii) at least 4 heads.", b: "Find the mean and standard deviation of the number of heads." },

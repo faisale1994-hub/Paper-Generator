@@ -1,0 +1,285 @@
+/* DOM harness for the Paper Generator — Books flow, BISE Maths 11/12 100-mark
+   pattern, chapter + topic (exercise) selection, Smart Syllabus composition. */
+const fs = require("fs");
+const { JSDOM } = require("jsdom");
+
+const HTML = fs.readFileSync(require("path").join(__dirname, "index.html"), "utf8");
+let pass = 0, fail = 0;
+function ok(cond, name) {
+  if (cond) { pass++; console.log("  PASS  " + name); }
+  else { fail++; console.log("  FAIL  " + name); }
+}
+function eq(a, b, name) { ok(a === b, name + "  [got: " + JSON.stringify(a) + ", want: " + JSON.stringify(b) + "]"); }
+
+const dom = new JSDOM(HTML, {
+  url: "file://" + require("path").join(__dirname, "index.html"),
+  runScripts: "dangerously",
+  resources: "usable",
+  pretendToBeVisual: true,
+  beforeParse(window) {
+    const store = {};
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: k => (k in store ? store[k] : null),
+        setItem: (k, v) => { store[k] = String(v); },
+        removeItem: k => { delete store[k]; }
+      }
+    });
+    window.HTMLElement.prototype.scrollIntoView = function () {};
+  }
+});
+const win = dom.window;
+const doc = win.document;
+const $ = id => doc.getElementById(id);
+const vis = id => $(id).style.display !== "none";
+const availMcqs = () => {
+  const m = /Available in selected chapters & topics: (\d+) MCQs/.exec($("patternBox").textContent);
+  return m ? +m[1] : null;
+};
+function subjBtn(name) {
+  return [...doc.querySelectorAll("#subjGrid .subj-btn")].find(b => b.textContent.indexOf(name) === 0);
+}
+function gradeBtn(g) {
+  return [...doc.querySelectorAll("#gradeGrid .grade-btn")].find(b => b.textContent === "Grade " + g);
+}
+function smartFilteredMcqs(bankKeyName, ch) {
+  const info = win.PG_SMART[bankKeyName];
+  let mcqs = ch.mcqs;
+  if (info && info.status !== "none") {
+    const e = (info.chapters || {})[String(ch.n)];
+    if (e && e.s === "out") return [];
+    if (e && e.exOut) mcqs = mcqs.filter(m => e.exOut.indexOf(m.e) < 0);
+  }
+  return mcqs;
+}
+function paperEl() { return $("paperArea").querySelector(".paper"); }
+function sectionSubTexts(h3text) {
+  // collect .sub texts of the section whose h3 contains h3text
+  const kids = [...paperEl().children];
+  let inSec = false, out = [];
+  for (const el of kids) {
+    if (el.tagName === "H3") { inSec = el.textContent.indexOf(h3text) >= 0; continue; }
+    if (inSec && el.classList.contains("sub")) out.push(el.textContent.replace(/^\([ivx]+\)\s*/, "").replace(/^\([ab]\)\s*/, ""));
+  }
+  return out;
+}
+
+win.addEventListener("load", () => setTimeout(run, 300));
+
+function run() {
+  try { runAll(); }
+  catch (e) { fail++; console.log("  EXCEPTION: " + (e && e.stack || e)); }
+  console.log("\n==== " + pass + " passed, " + fail + " failed ====");
+  process.exit(fail ? 1 : 0);
+}
+
+function runAll() {
+  /* ================= Books flow ================= */
+  console.log("— Books flow —");
+  eq(doc.querySelectorAll("#gradeGrid .grade-btn").length, 12, "grade grid has 12 grade buttons");
+  ok(vis("booksCard") && !vis("subjectsCard") && !vis("setupCard") && !vis("patternCard") && !vis("soonCard"),
+    "initially only the Books card is visible");
+
+  gradeBtn(5).click();
+  ok(vis("subjectsCard"), "Grade 5 shows the subjects card");
+  eq([...doc.querySelectorAll("#subjGrid .subj-btn")].map(b => b.textContent.replace(/Coming soon|Bank ready/g, "").trim()).join("|"),
+    "Urdu|English|Mathematics|General Science|Islamiat|Social Studies|Computer", "Grade 5 subject list (primary)");
+  ok([...doc.querySelectorAll("#subjGrid .badge")].every(b => b.textContent === "Coming soon"), "Grade 5: every subject marked Coming soon");
+
+  subjBtn("Mathematics").click();
+  ok(vis("soonCard") && !vis("setupCard"), "Grade 5 Mathematics → coming-soon state, no setup form");
+  ok($("soonText").textContent.indexOf("Mathematics") >= 0 && $("soonText").textContent.indexOf("Grade 5") >= 0,
+    "coming-soon text names the subject and grade");
+  $("backSubjectsBtn").click();
+  ok(vis("subjectsCard") && !vis("soonCard"), "Back to Subjects returns to the subject list");
+
+  gradeBtn(1).click();
+  eq(doc.querySelectorAll("#subjGrid .subj-btn").length, 5, "Grade 1 subject list (5 primary subjects)");
+  gradeBtn(3).click();
+  ok(!!subjBtn("Computer"), "Grade 3 includes Computer");
+  gradeBtn(6).click();
+  ok(!!subjBtn("Computer Science") && !!subjBtn("Social Studies"), "Grade 6 (middle) includes Computer Science & Social Studies");
+
+  gradeBtn(9).click();
+  eq(doc.querySelectorAll("#subjGrid .subj-btn").length, 9, "Grade 9 subject list (9 subjects)");
+  ok(subjBtn("Mathematics").querySelector(".badge").textContent === "Bank ready", "Grade 9 Mathematics badge: Bank ready");
+  ok(subjBtn("Physics").querySelector(".badge").textContent === "Coming soon", "Grade 9 Physics badge: Coming soon");
+  subjBtn("Physics").click();
+  ok(vis("soonCard") && $("soonText").textContent.indexOf("Physics") >= 0, "Grade 9 Physics → coming-soon state");
+  $("backSubjectsBtn").click();
+
+  gradeBtn(11).click();
+  ok(!!subjBtn("Statistics") && subjBtn("Statistics").querySelector(".badge").textContent === "Bank ready", "Grade 11 Statistics present, Bank ready");
+  ok(!!subjBtn("Islamiat") && !subjBtn("Pakistan Studies"), "Grade 11 has Islamiat (not Pakistan Studies)");
+  gradeBtn(12).click();
+  ok(!!subjBtn("Pakistan Studies") && !subjBtn("Islamiat"), "Grade 12 has Pakistan Studies (not Islamiat)");
+
+  /* ================= Maths 11: pattern step ================= */
+  console.log("— Maths 11 pattern (BISE 100 marks) —");
+  gradeBtn(11).click();
+  subjBtn("Mathematics").click();
+  ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Maths 11 opens setup + pattern steps");
+  eq($("classSel").value, "11", "class select set to 11 by the flow");
+  eq($("subjSel").value, "maths", "subject select set to maths by the flow");
+  ok($("patternTitle").textContent.indexOf("Mathematics") >= 0 && $("patternTitle").textContent.indexOf("Class 11") >= 0,
+    "pattern step heading names subject + class");
+  const pb = $("patternBox").textContent;
+  ok(pb.indexOf("Total Marks: 100") >= 0, "Maths 11 pattern box: Total Marks 100");
+  eq($("marksInp").value, "100", "Total Marks field defaults to 100 (overridable)");
+  ok(/20<\/b> MCQs|20 MCQs/.test(pb) && pb.indexOf("= 20") >= 0 || pb.indexOf("MCQs × 1 = ") >= 0, "pattern box shows 20 MCQs × 1");
+  ok(pb.indexOf("Q.2 — attempt any 8 of 12 (16 marks)") >= 0, "pattern box: Q.2 any 8 of 12 = 16");
+  ok(pb.indexOf("Q.3 — attempt any 8 of 12 (16 marks)") >= 0, "pattern box: Q.3 any 8 of 12 = 16");
+  ok(pb.indexOf("Q.4 — attempt any 9 of 13 (18 marks)") >= 0, "pattern box: Q.4 any 9 of 13 = 18");
+  ok(pb.indexOf("× 10 marks (5 + 5 parts) = 30") >= 0, "pattern box: long any 3 of 5 × 10 (5+5) = 30");
+  const bank11All = win.PG_BANKS["maths-11"];
+  const pool11Smart = bank11All.chapters.reduce((s, c) => s + smartFilteredMcqs("maths-11", c).length, 0);
+  eq(availMcqs(), pool11Smart, "Maths 11 Smart-ON available MCQ pool matches independent computation (" + pool11Smart + ")");
+
+  /* ================= Maths 11: generated paper ================= */
+  console.log("— Maths 11 generated paper —");
+  $("genBtn").click();
+  ok(vis("paperArea") || $("paperArea").style.display === "block", "paper area shown after Generate");
+  const paper = paperEl();
+  ok(paper.innerHTML.indexOf("Total Marks: 100") >= 0, "paper header shows Total Marks: 100");
+  ok(paper.innerHTML.indexOf("LIC") >= 0 && paper.innerHTML.indexOf("Roll No:") >= 0, "Lakes header (LIC circle + Roll No) intact");
+  ok(paper.textContent.indexOf("1st Year") >= 0, "paper class label is 1st Year");
+  ok(paper.textContent.indexOf("سوال نمبر 1") >= 0, "Urdu Q.1 line present");
+  eq(paper.querySelectorAll(".opts").length, 20, "paper has 20 MCQs");
+  const shortTexts = sectionSubTexts("SECTION B");
+  eq(shortTexts.length, 37, "paper Section B holds 12 + 12 + 13 = 37 short questions");
+  ok(paper.textContent.indexOf("Attempt any 8 questions out of 12") >= 0, "paper Q.2/Q.3 note: any 8 of 12");
+  ok(paper.textContent.indexOf("Attempt any 9 questions out of 13") >= 0, "paper Q.4 note: any 9 of 13");
+  const longNote = [...paper.querySelectorAll(".secnote")].map(e => e.textContent).join(" ");
+  ok(longNote.indexOf("(5 + 5)") >= 0, "paper Section C note shows (5 + 5) split");
+  eq(sectionSubTexts("SECTION C").length, 10, "paper Section C holds 5 long questions × (a)/(b)");
+  ok(paper.textContent.indexOf("Smart Syllabus (ALP) 2027") >= 0, "paper states Smart Syllabus (ALP) 2027");
+
+  /* ================= Topics (exercises) ================= */
+  console.log("— Topic (exercise) selection —");
+  const bank11 = win.PG_BANKS["maths-11"];
+  const ch1 = bank11.chapters[0], ch2 = bank11.chapters[1];
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let cards = doc.querySelectorAll("#chapList .chap");
+  eq(cards.length, 14, "chapter-wise: 14 chapter cards for Maths 11");
+  ok(!cards[0].querySelector("input[data-topic]"), "unticked chapter shows no topics");
+  const ch1box = cards[0].querySelector("input[data-ch]");
+  ch1box.click();
+  cards = doc.querySelectorAll("#chapList .chap");
+  const topicBoxes = cards[0].querySelectorAll("input[data-topic]");
+  eq(topicBoxes.length, 5, "ticked Ch 1 opens all 5 topics (Ex 1.1–1.5, authoritative list)");
+  ok([...topicBoxes].every(b => b.checked), "topics default to all ticked");
+  ok(cards[0].textContent.indexOf("Ex 1.1") >= 0 && cards[0].textContent.indexOf("Ex 1.5") >= 0, "topics labelled Ex 1.1 … Ex 1.5");
+  const ch1Smart = smartFilteredMcqs("maths-11", ch1).length;
+  eq(availMcqs(), ch1Smart, "chapter-wise Ch 1 only: available pool = smart-filtered Ch 1 MCQs (" + ch1Smart + ")");
+
+  const ex11 = ch1.mcqs.filter(m => m.e === "1.1");
+  const ex11Smart = smartFilteredMcqs("maths-11", ch1).filter(m => m.e === "1.1").length;
+  [...cards[0].querySelectorAll('input[data-topic]')].forEach(b => { if (b.checked && b.getAttribute("data-topic") !== "1.1") b.click(); });
+  eq(availMcqs(), ex11Smart, "unticking every topic except Ex 1.1 shrinks the pool to Ex 1.1 only (" + ex11Smart + ")");
+  ok($("chapCnt0").textContent.indexOf(ex11Smart + " MCQs") === 0, "chapter card count updates after topic untick");
+
+  $("genBtn").click();
+  const mcqTexts = sectionSubTexts("SECTION A");
+  eq(mcqTexts.length, Math.min(20, ex11Smart), "topic-filtered paper draws " + Math.min(20, ex11Smart) + " MCQs");
+  const ex11Set = new Set(ex11.map(m => m.q));
+  ok(mcqTexts.every(t => ex11Set.has(t)), "every MCQ in the paper belongs to Ex 1.1 (exact topic filter)");
+
+  cards = doc.querySelectorAll("#chapList .chap");
+  cards[0].querySelector('input[data-topic="1.1"]').click();
+  $("genBtn").click();
+  ok($("warnBox").style.display === "block" && $("warnBox").textContent.indexOf("topic") >= 0,
+    "all topics unticked → warning, no paper generated");
+  cards = doc.querySelectorAll("#chapList .chap");
+  cards[0].querySelector('input[data-topic="1.1"]').click(); // re-tick 1.1 (1.2 stays off)
+
+  /* state survives Smart Syllabus toggles */
+  $("smartChk").click(); // OFF
+  eq(availMcqs(), ex11.length, "Smart OFF: pool = full Ex 1.1 count (" + ex11.length + "), topic tick preserved");
+  cards = doc.querySelectorAll("#chapList .chap");
+  ok(cards[0].querySelector("input[data-ch]").checked, "chapter tick survives Smart toggle");
+  ok(cards[0].querySelector('input[data-topic="1.1"]').checked && !cards[0].querySelector('input[data-topic="1.2"]').checked,
+    "topic ticks survive Smart toggle");
+  $("smartChk").click(); // ON again
+  eq(availMcqs(), ex11Smart, "Smart ON again: pool back to smart-filtered Ex 1.1");
+
+  /* Smart Syllabus removes a topic: it stays unavailable even if ticked */
+  cards = doc.querySelectorAll("#chapList .chap");
+  [...cards[0].querySelectorAll('input[data-topic]')].forEach(b => { if (!b.checked && !b.disabled) b.click(); }); // re-tick all topics
+  eq(availMcqs(), ch1Smart, "all topics re-ticked: pool back to full smart-filtered Ch 1");
+  const ex12SmartPre = smartFilteredMcqs("maths-11", ch1).filter(m => m.e === "1.2").length;
+  const smEntry = win.PG_SMART["maths-11"].chapters["1"] || (win.PG_SMART["maths-11"].chapters["1"] = { s: "partial", exOut: [] });
+  const hadExOut = smEntry.exOut.slice();
+  if (smEntry.exOut.indexOf("1.2") < 0) smEntry.exOut.push("1.2");
+  if (smEntry.s === "full") smEntry.s = "partial";
+  $("smartChk").click(); $("smartChk").click(); // refresh with smart ON
+  cards = doc.querySelectorAll("#chapList .chap");
+  const removedBox = cards[0].querySelector('input[data-topic="1.2"]');
+  ok(removedBox.disabled && removedBox.closest("label").className.indexOf("removed") >= 0,
+    "Smart-removed topic (Ex 1.2) renders disabled/marked removed");
+  eq(availMcqs(), ch1Smart - ex12SmartPre, "Smart-removed topic (Ex 1.2 = " + ex12SmartPre + ") stays out of the pool even though it was ticked");
+  smEntry.exOut = hadExOut; // restore
+  $("smartChk").click(); $("smartChk").click();
+  eq(availMcqs(), ch1Smart, "after restoring smart data, pool is the full smart-filtered Ch 1 again");
+
+  /* Full-book mode: topics still selectable */
+  doc.querySelector('input[name=ptype][value=full]').click();
+  cards = doc.querySelectorAll("#chapList .chap");
+  ok(!!cards[1].querySelector("input[data-topic]"), "Full Book mode: topics are shown/editable");
+  const ch2Smart = smartFilteredMcqs("maths-11", ch2).length;
+  [...cards[1].querySelectorAll("input[data-topic]")].forEach(b => { if (b.checked) b.click(); });
+  eq(availMcqs(), pool11Smart - ch2Smart, "Full Book: unticking all Ch 2 topics removes Ch 2 from the pool");
+  [...doc.querySelectorAll("#chapList .chap")[1].querySelectorAll("input[data-topic]")].forEach(b => { if (!b.checked) b.click(); });
+  eq(availMcqs(), pool11Smart, "Full Book: re-ticking Ch 2 topics restores the pool");
+
+  /* ================= Maths 12 ================= */
+  console.log("— Maths 12 pattern —");
+  gradeBtn(12).click();
+  subjBtn("Mathematics").click();
+  ok($("patternBox").textContent.indexOf("Total Marks: 100") >= 0, "Maths 12 pattern box: Total Marks 100");
+  eq($("marksInp").value, "100", "Maths 12 Total Marks field defaults to 100");
+  const pool12Smart = win.PG_BANKS["maths-12"].chapters.reduce((s, c) => s + smartFilteredMcqs("maths-12", c).length, 0);
+  eq(availMcqs(), pool12Smart, "Maths 12 Smart-ON available pool matches independent computation (" + pool12Smart + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 100") >= 0, "Maths 12 paper header: Total Marks 100");
+  eq(paperEl().querySelectorAll(".opts").length, 20, "Maths 12 paper has 20 MCQs");
+  ok(paperEl().textContent.indexOf("2nd Year") >= 0, "Maths 12 paper class label is 2nd Year");
+
+  /* ================= Statistics 11 (unchanged 80) ================= */
+  console.log("— Statistics 11 (unchanged) —");
+  gradeBtn(11).click();
+  subjBtn("Statistics").click();
+  ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, "Stats 11 pattern stays Total Marks 80");
+  ok($("patternBox").textContent.indexOf("× 8 marks (4 + 4 parts) = 24") >= 0, "Stats 11 long section stays 8 marks (4 + 4)");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, "Stats 11 paper header: Total Marks 80");
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let scards = doc.querySelectorAll("#chapList .chap");
+  scards[0].querySelector("input[data-ch]").click();
+  scards = doc.querySelectorAll("#chapList .chap");
+  const stopics = scards[0].querySelectorAll("input[data-topic]");
+  eq(stopics.length, 1, "Stats 11 Ch 1 has a single topic entry (the book has one exercise per chapter)");
+  ok(scards[0].textContent.indexOf("Exercise 1") >= 0, "Stats 11 Ch 1 topic is its real single exercise, labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+
+  /* ================= Maths 9 (unchanged 75) ================= */
+  console.log("— Maths 9 (unchanged) —");
+  gradeBtn(9).click();
+  subjBtn("Mathematics").click();
+  ok($("patternBox").textContent.indexOf("Total Marks: 75") >= 0, "Maths 9 pattern stays Total Marks 75");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 75") >= 0, "Maths 9 paper header: Total Marks 75");
+  eq(paperEl().querySelectorAll(".opts").length, 15, "Maths 9 paper has 15 MCQs");
+
+  /* ================= Editable overrides still work ================= */
+  console.log("— Editable overrides —");
+  gradeBtn(11).click();
+  subjBtn("Mathematics").click();
+  $("marksInp").value = "55";
+  $("marksInp").dispatchEvent(new win.Event("input", { bubbles: true }));
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 55") >= 0, "hand-edited Total Marks (55) overrides the pattern on the paper");
+
+  $("changeFlowBtn").click();
+  ok(vis("booksCard") && !vis("setupCard") && !vis("patternCard"), "Change Grade/Subject returns to the Books step");
+}
