@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paper Generator — Punjab Board Pattern | MathsGuru</title>
+<style>
+  :root{ --brand:#1a5276; --brand2:#2e86c1; --ink:#1b1b1b; --mut:#666; --line:#c9d4dd; --bg:#eef3f7; --card:#fff; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:'Segoe UI', Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header.top{ background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff; padding:18px 16px; text-align:center; }
+  header.top h1{ margin:0; font-size:24px; letter-spacing:.5px; }
+  header.top p{ margin:4px 0 0; font-size:13px; opacity:.9; }
+  .wrap{ max-width:980px; margin:0 auto; padding:16px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .card h2{ margin:0 0 12px; font-size:17px; color:var(--brand); }
+  label.lbl{ display:block; font-size:13px; font-weight:600; margin:10px 0 5px; color:#333; }
+  input[type=text], input[type=date], select{ width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; background:#fff; }
+  .row{ display:flex; gap:12px; flex-wrap:wrap; }
+  .row > div{ flex:1 1 200px; }
+  .radio-row{ display:flex; gap:18px; flex-wrap:wrap; margin-top:4px; font-size:14px; }
+  .radio-row label{ display:flex; gap:6px; align-items:center; cursor:pointer; }
+  .chapters{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:8px; margin-top:6px; }
+  .chap{ display:flex; gap:8px; align-items:flex-start; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13.5px; cursor:pointer; background:#fbfdff; }
+  .chap input{ margin-top:2px; }
+  .chap small{ display:block; color:var(--mut); font-size:11.5px; }
+  .chap.disabled{ opacity:.45; pointer-events:none; }
+  .pattern-box{ background:#f2f8fc; border:1px dashed var(--brand2); border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.55; }
+  .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  button{ border:0; border-radius:8px; padding:11px 18px; font-size:14.5px; font-weight:600; cursor:pointer; }
+  .btn-main{ background:var(--brand); color:#fff; }
+  .btn-main:hover{ background:var(--brand2); }
+  .btn-ghost{ background:#e8eff5; color:var(--brand); }
+  .btn-print{ background:#1e8449; color:#fff; }
+  .hint{ font-size:12.5px; color:var(--mut); margin-top:8px; }
+  .warn{ background:#fdf3e3; border:1px solid #f0d9a8; color:#7a5b12; border-radius:8px; padding:9px 12px; font-size:13px; margin-top:10px; display:none; }
+
+  /* ---------- the paper ---------- */
+  #paperArea{ display:none; }
+  .paper{ background:#fff; border:1px solid var(--line); border-radius:6px; padding:28px 34px; font-family:'Times New Roman', Times, serif; color:#000; }
+  .paper .inst{ text-align:center; font-size:22px; font-weight:bold; margin:0; letter-spacing:.4px; }
+  .paper .examline{ text-align:center; font-size:15px; margin:2px 0 0; font-style:italic; }
+  .paper .meta{ display:flex; justify-content:space-between; border-top:2.5px solid #000; border-bottom:1.2px solid #000; padding:5px 2px; margin-top:10px; font-size:15px; font-weight:bold; }
+  .paper .student{ display:flex; justify-content:space-between; gap:20px; margin-top:10px; font-size:14.5px; }
+  .paper .student span{ border-bottom:1px dotted #555; flex:1; min-height:16px; }
+  .paper .student b{ white-space:nowrap; margin-right:6px; }
+  .paper table.hdr{ width:100%; border-collapse:collapse; margin:0; }
+  .paper table.hdr td{ border:1.6px solid #000; padding:5px 8px; font-size:14.5px; vertical-align:middle; }
+  .paper table.hdr td.logocell{ width:88px; text-align:center; }
+  .paper .logo-circle{ width:64px; height:64px; border:2px solid #000; border-radius:50%; margin:0 auto; text-align:center; line-height:64px; font-weight:bold; font-size:17px; letter-spacing:1px; }
+  .paper table.hdr td.instname{ text-align:center; font-size:19.5px; font-weight:bold; letter-spacing:.3px; }
+  .paper table.hdr td.rollno{ font-weight:bold; font-size:15px; }
+  .paper table.hdr td.tmarks{ font-weight:bold; font-size:15px; }
+  .paper .urdu{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; font-size:17px; margin:12px 0 4px; }
+  .paper .instr{ border:1px solid #000; padding:8px 12px; font-size:13.5px; margin-top:12px; line-height:1.5; }
+  .paper .instr b{ text-transform:uppercase; }
+  .paper h3.sec{ text-align:center; font-size:17px; margin:20px 0 4px; text-decoration:underline; }
+  .paper .secnote{ text-align:center; font-size:13.5px; font-style:italic; margin:0 0 10px; }
+  .paper .q{ margin:0 0 9px; font-size:15px; line-height:1.45; }
+  .paper .q .qno{ font-weight:bold; }
+  .paper .opts{ margin:2px 0 0 26px; font-size:14.5px; }
+  .paper .opts span{ margin-right:22px; white-space:nowrap; }
+  .paper .grp{ font-weight:bold; font-size:15.5px; margin:14px 0 6px; }
+  .paper .sub{ margin:0 0 7px 22px; font-size:15px; line-height:1.45; }
+  .paper .sub .sno{ font-weight:bold; }
+  .paper .parts{ margin-left:22px; }
+  .paper .marks{ float:right; font-weight:bold; }
+  .paper .endline{ text-align:center; margin-top:22px; font-size:14px; letter-spacing:2px; }
+  .keypage{ page-break-before:always; }
+  .keygrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:5px 14px; font-size:14.5px; margin-top:10px; }
+  .footer-note{ text-align:center; color:var(--mut); font-size:12px; padding:10px; }
+
+  @media (max-width:640px){ .paper{ padding:18px 14px; } .paper .opts span{ display:block; margin:2px 0; } }
+  @media print{
+    body{ background:#fff; }
+    header.top, .no-print{ display:none !important; }
+    .wrap{ max-width:none; padding:0; }
+    #paperArea{ display:block !important; }
+    .paper{ border:none; border-radius:0; padding:6mm 8mm; }
+    @page{ size:A4; margin:12mm; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>📄 Paper Generator</h1>
+  <p>Punjab Board (BISE) Pattern — MCQs • Short Questions • Long Questions</p>
+</header>
+
+<div class="wrap">
+  <!-- ================= SETUP ================= -->
+  <div class="card no-print">
+    <h2>1. Paper Setup</h2>
+    <div class="row">
+      <div>
+        <label class="lbl" for="instName">Institute / School Name (printed on the paper)</label>
+        <input type="text" id="instName" value="Lakes International College for Boys &amp; Girls Multan" placeholder="Institute name printed on the paper">
+      </div>
+      <div>
+        <label class="lbl" for="examName">Examination / Session</label>
+        <input type="text" id="examName" placeholder="e.g. Monthly Test — December 2026">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label class="lbl" for="classSel">Class</label>
+        <select id="classSel">
+          <option value="9">Class 9</option>
+          <option value="10">Class 10</option>
+          <option value="11" selected>Class 11</option>
+          <option value="12">Class 12</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl" for="subjSel">Subject</label>
+        <select id="subjSel"></select>
+      </div>
+      <div>
+        <label class="lbl" for="timeInp">Time Allowed</label>
+        <input type="text" id="timeInp" value="3 Hours">
+      </div>
+    </div>
+
+    <div class="row">
+      <div style="flex:2 1 320px">
+        <label class="lbl" for="subjLineInp">Subject Line (printed after “Subject:” — edit freely, incl. the T. Q / B blanks)</label>
+        <input type="text" id="subjLineInp">
+      </div>
+      <div>
+        <label class="lbl" for="classLabelInp">Class Label (printed on the paper)</label>
+        <input type="text" id="classLabelInp">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label class="lbl" for="dateInp">Date (printed on the paper)</label>
+        <input type="date" id="dateInp">
+      </div>
+      <div>
+        <label class="lbl" for="marksInp">Total Marks (auto from the pattern — edit to override)</label>
+        <input type="text" id="marksInp" inputmode="numeric">
+      </div>
+    </div>
+
+    <label class="lbl">Paper Type</label>
+    <div class="radio-row">
+      <label><input type="radio" name="ptype" value="full" checked> Full Book Paper</label>
+      <label><input type="radio" name="ptype" value="chapter"> Chapter-wise Paper</label>
+    </div>
+
+    <label class="lbl">Chapters <span style="font-weight:400;color:var(--mut)">(tick the chapters to include)</span></label>
+    <div class="chapters" id="chapList"></div>
+    <div class="hint" id="chapHint"></div>
+
+    <label class="lbl">Pattern (auto — Punjab Board / BISE)</label>
+    <div class="pattern-box" id="patternBox"></div>
+
+    <div class="radio-row" style="margin-top:12px">
+      <label><input type="checkbox" id="keyChk" checked> Include Answer Key (MCQs) — printed on a separate page</label>
+    </div>
+
+    <div class="warn" id="warnBox"></div>
+
+    <div class="btns">
+      <button class="btn-main" id="genBtn">🎲 Generate Paper</button>
+      <button class="btn-ghost" id="reBtn">🔀 Regenerate (reshuffle)</button>
+      <button class="btn-print" id="printBtn">🖨️ Print Paper</button>
+    </div>
+    <div class="hint">Tip: “Regenerate” picks a fresh set of questions every time. In the print dialog, the setup form is hidden automatically — only the paper (and the answer key, if ticked) prints.</div>
+  </div>
+
+  <!-- ================= PAPER ================= -->
+  <div id="paperArea"></div>
+
+  <div class="footer-note no-print">Paper Generator (demo) — question bank seeded from the MathsGuru Maths &amp; Statistics banks. More subjects and chapters will be added.</div>
+</div>
+
+<script src="data/bank-maths-9.js"></script>
+<script src="data/bank-maths-10.js"></script>
+<script src="data/bank-maths-11.js"></script>
+<script src="data/bank-maths-12.js"></script>
+<script src="data/bank-stats-11.js"></script>
+<script src="data/bank-stats-12.js"></script>
+<script src="data/bank-maths-9-sl.js"></script>
+<script src="data/bank-maths-10-sl.js"></script>
+<script src="data/bank-maths-11-sl.js"></script>
+<script src="data/bank-maths-12-sl.js"></script>
+<script src="data/bank-stats-11-sl.js"></script>
+<script src="data/bank-stats-12-sl.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- patterns ---------- */
+  function patternFor(cls){
+    if (cls === "9" || cls === "10") {
+      return { name:"Punjab Board (BISE) SSC Pattern", mcq:15, shortGroups:3, shortEach:9, shortAttempt:6, longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:8 };
+    }
+    return { name:"Punjab Board (BISE) Intermediate Pattern", mcq:20, shortGroups:3, shortEach:9, shortAttempt:6, longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:8 };
+  }
+  function totalMarks(p, mcqN, groups, longAttempt){
+    var s = 0; groups.forEach(function(g){ s += g.attempt * p.shortMarks; });
+    return mcqN * p.mcqMarks + s + longAttempt * p.longMarks;
+  }
+
+  /* ---------- printable-header fields (every line editable in the form) ---------- */
+  var DEFAULT_INST = "Lakes International College for Boys & Girls Multan";
+  var headerDirty = { subjLine:false, classLabel:false, marks:false };
+  function classLabelFor(cls){
+    return cls === "12" ? "2nd Year" : cls === "11" ? "1st Year" : cls === "10" ? "10th" : "9th";
+  }
+  function currentSubjName(){
+    var s = $("subjSel");
+    return (s && s.selectedIndex >= 0 && s.options[s.selectedIndex]) ? s.options[s.selectedIndex].textContent : "";
+  }
+  function autoSubjLine(){ return currentSubjName() + " — T. Q ______ B ______"; }
+  function todayValue(){
+    var d = new Date();
+    function z(n){ return ("0" + n).slice(-2); }
+    return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+  }
+  function fmtDate(v){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+    if (!m) return v || "";
+    return parseInt(m[3], 10) + "-" + parseInt(m[2], 10) + "-" + m[1];
+  }
+  // Refresh the auto defaults, but never overwrite a field the teacher has edited.
+  function syncHeaderDefaults(){
+    if (!headerDirty.classLabel) $("classLabelInp").value = classLabelFor($("classSel").value);
+    if (!headerDirty.subjLine) $("subjLineInp").value = autoSubjLine();
+  }
+
+  /* ---------- bank helpers ---------- */
+  function bankKey(){ return $("subjSel").value + "-" + $("classSel").value; }
+  function getBank(){
+    var k = bankKey(), b = (window.PG_BANKS || {})[k];
+    if (!b) return null;
+    var sl = (window.PG_SL || {})[k] || {};
+    b.chapters.forEach(function(ch){
+      var s = sl[String(ch.n)];
+      ch.short = s ? s.short : [];
+      ch.long  = s ? s.long  : [];
+    });
+    return b;
+  }
+  function subjectsFor(cls){
+    var out = [{v:"maths", t:"Mathematics"}];
+    if (cls === "11" || cls === "12") out.push({v:"stats", t:"Statistics"});
+    return out;
+  }
+
+  /* ---------- UI: subjects & chapters ---------- */
+  function refreshSubjects(){
+    var cls = $("classSel").value, sel = $("subjSel"), cur = sel.value;
+    sel.innerHTML = "";
+    subjectsFor(cls).forEach(function(s){
+      var o = document.createElement("option"); o.value = s.v; o.textContent = s.t; sel.appendChild(o);
+    });
+    if ([].some.call(sel.options, function(o){ return o.value === cur; })) sel.value = cur;
+    refreshChapters();
+  }
+  function refreshChapters(){
+    var b = getBank(), host = $("chapList"); host.innerHTML = "";
+    var full = document.querySelector('input[name=ptype]:checked').value === "full";
+    if (!b){ host.innerHTML = "<div class='hint'>No bank loaded for this selection.</div>"; return; }
+    b.chapters.forEach(function(ch, i){
+      var lab = document.createElement("label");
+      lab.className = "chap" + (full ? " disabled" : "");
+      lab.innerHTML = "<input type='checkbox' data-ch='" + i + "'" + (full ? " checked" : "") + ">" +
+        "<span><b>Ch " + ch.n + ":</b> " + esc(ch.title) +
+        "<small>" + ch.mcqs.length + " MCQs • " + ch.short.length + " short • " + ch.long.length + " long</small></span>";
+      host.appendChild(lab);
+    });
+    $("chapHint").textContent = full ? "Full Book: all chapters are included." : "Chapter-wise: tick at least one chapter.";
+    refreshPattern();
+  }
+  function selectedChapters(){
+    var b = getBank(); if (!b) return [];
+    var full = document.querySelector('input[name=ptype]:checked').value === "full";
+    if (full) return b.chapters.slice();
+    var out = [];
+    $("chapList").querySelectorAll("input[type=checkbox]").forEach(function(cb){
+      if (cb.checked) out.push(b.chapters[+cb.getAttribute("data-ch")]);
+    });
+    return out;
+  }
+  function refreshPattern(){
+    var cls = $("classSel").value, p = patternFor(cls);
+    var chs = selectedChapters();
+    var mcqPool = 0, shortPool = 0, longPool = 0;
+    chs.forEach(function(c){ mcqPool += c.mcqs.length; shortPool += c.short.length; longPool += c.long.length; });
+    var mcqN = Math.min(p.mcq, mcqPool);
+    var groups = planShortGroups(chs, p);
+    var longN = Math.min(p.longEach, longPool);
+    var longAttempt = longN >= 4 ? p.longAttempt : Math.max(1, longN - 1);
+    var tot = totalMarks(p, mcqN, groups, longAttempt);
+    $("patternBox").innerHTML =
+      "<b>" + p.name + "</b> — Class " + cls + "<br>" +
+      "Section A (Objective): <b>" + mcqN + "</b> MCQs × " + p.mcqMarks + " = <b>" + (mcqN * p.mcqMarks) + "</b> marks<br>" +
+      "Section B (Short): " + groups.map(function(g){ return "attempt any " + g.attempt + " of " + g.items.length; }).join(" • ") +
+        " × " + p.shortMarks + " marks each<br>" +
+      "Section C (Long): attempt any <b>" + longAttempt + "</b> of " + longN + " × " + p.longMarks + " marks (4 + 4 parts)<br>" +
+      "<b>Total Marks: " + tot + "</b> &nbsp;|&nbsp; Time Allowed: " + esc($("timeInp").value || "3 Hours") +
+      "<br><span style='color:#666'>Available in selected chapters: " + mcqPool + " MCQs, " + shortPool + " short, " + longPool + " long questions.</span>";
+    syncHeaderDefaults();
+    if (!headerDirty.marks) $("marksInp").value = tot;
+  }
+
+  /* ---------- generation ---------- */
+  function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  // Split selected chapters into up to `p.shortGroups` pools (round-robin by chapter order),
+  // then take up to p.shortEach shorts per group, topping up from leftovers if a group is short.
+  function planShortGroups(chs, p){
+    var pools = [], i;
+    for (i = 0; i < p.shortGroups; i++) pools.push([]);
+    chs.forEach(function(ch, idx){
+      ch.short.forEach(function(q){ pools[idx % p.shortGroups].push(q); });
+    });
+    var groups = [], used = {};
+    pools.forEach(function(pool){
+      var items = shuffle(pool).slice(0, p.shortEach);
+      items.forEach(function(q){ used[q] = true; });
+      groups.push({ items: items });
+    });
+    // top-up short groups from any unused shorts of the selected chapters
+    var leftovers = [];
+    chs.forEach(function(ch){ ch.short.forEach(function(q){ if (!used[q]) leftovers.push(q); }); });
+    leftovers = shuffle(leftovers);
+    groups.forEach(function(g){
+      while (g.items.length < p.shortEach && leftovers.length){ g.items.push(leftovers.pop()); }
+    });
+    groups = groups.filter(function(g){ return g.items.length > 0; });
+    groups.forEach(function(g){
+      g.attempt = g.items.length >= p.shortEach ? p.shortAttempt : Math.max(1, Math.ceil(g.items.length * 2 / 3));
+    });
+    return groups;
+  }
+
+  function generate(){
+    var cls = $("classSel").value, p = patternFor(cls);
+    var chs = selectedChapters();
+    var warn = $("warnBox"); warn.style.display = "none"; warn.textContent = "";
+    if (!chs.length){
+      warn.style.display = "block";
+      warn.textContent = "Please select at least one chapter (or choose Full Book).";
+      return;
+    }
+    // Section A: MCQs (options shuffled, key tracked)
+    var pool = [];
+    chs.forEach(function(c){ c.mcqs.forEach(function(m){ pool.push(m); }); });
+    var mcqs = shuffle(pool).slice(0, Math.min(p.mcq, pool.length)).map(function(m){
+      var order = shuffle(m.o.map(function(_, i){ return i; }));
+      return { q: m.q, o: order.map(function(i){ return m.o[i]; }), a: order.indexOf(m.a) };
+    });
+    // Section B
+    var groups = planShortGroups(chs, p);
+    // Section C
+    var longPool = [];
+    chs.forEach(function(c){ c.long.forEach(function(l){ longPool.push(l); }); });
+    var longs = shuffle(longPool).slice(0, Math.min(p.longEach, longPool.length));
+    var longAttempt = longs.length >= 4 ? p.longAttempt : Math.max(1, longs.length - 1);
+    var tot = totalMarks(p, mcqs.length, groups, longAttempt);
+    var marksOverride = parseInt($("marksInp").value, 10);
+    if (isFinite(marksOverride) && marksOverride > 0) tot = marksOverride;
+    render(mcqs, groups, longs, longAttempt, tot, p);
+  }
+
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  var LET = ["A","B","C","D","E","F"];
+
+  function render(mcqs, groups, longs, longAttempt, tot, p){
+    var cls = $("classSel").value;
+    var subjName = $("subjSel").options[$("subjSel").selectedIndex].textContent;
+    var inst = $("instName").value.trim() || DEFAULT_INST;
+    var classLabel = $("classLabelInp").value.trim() || classLabelFor(cls);
+    var subjLine = $("subjLineInp").value.trim() || autoSubjLine();
+    var dateTxt = fmtDate($("dateInp").value) || fmtDate(todayValue());
+    var exam = $("examName").value.trim();
+    var time = $("timeInp").value.trim() || "3 Hours";
+    var full = document.querySelector('input[name=ptype]:checked').value === "full";
+    var chNames = selectedChapters().map(function(c){ return "Ch " + c.n; }).join(", ");
+    var h = "";
+    h += "<div class='paper'>";
+    /* Header: bordered table matching the Lakes International College paper —
+       logo circle at the left, Roll No box top-right, institute name + Total Marks,
+       then Subject | Class | Time | Date. */
+    h += "<table class='hdr'><tr>" +
+         "<td class='logocell' rowspan='3'><div class='logo-circle'>LIC</div></td>" +
+         "<td colspan='7'></td>" +
+         "<td class='rollno' colspan='4'>Roll No:</td></tr>" +
+         "<tr><td class='instname' colspan='7'>" + esc(inst) + "</td>" +
+         "<td class='tmarks' colspan='4'>Total Marks: " + tot + "</td></tr>" +
+         "<tr><td colspan='4'><b>Subject:</b> " + esc(subjLine) + "</td>" +
+         "<td colspan='2'><b>Class:</b> " + esc(classLabel) + "</td>" +
+         "<td colspan='2'><b>Time:</b> " + esc(time) + "</td>" +
+         "<td colspan='3'><b>Date:</b> " + esc(dateTxt) + "</td></tr></table>";
+    if (exam) h += "<p class='examline'>" + esc(exam) + "</p>";
+    h += "<div class='instr'><b>Instructions:</b> Attempt all questions of Section A. In Section B and Section C, attempt the number of questions stated with each question. " +
+         "All questions carry equal marks within their section. Write neat and to-the-point answers. Use of calculator is not allowed unless stated.</div>";
+
+    /* Section A — the objective is Question 1, opened by the Urdu instruction
+       line exactly as on the college paper; MCQs are its (i), (ii), … parts. */
+    h += "<h3 class='sec'>SECTION A — OBJECTIVE</h3>";
+    h += "<p class='urdu' dir='rtl' lang='ur'>سوال نمبر 1: درست جواب پر دائرہ لگائیں</p>";
+    h += "<p class='grp'>Q.1 <span class='marks'>(" + (mcqs.length * p.mcqMarks) + ")</span></p>";
+    h += "<p class='secnote' style='text-align:left'>Choose the correct option. Attempt all " + mcqs.length + " parts. Each part carries " + p.mcqMarks + " mark.</p>";
+    mcqs.forEach(function(m, i){
+      h += "<p class='sub'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(m.q) + "</p>";
+      h += "<p class='opts'>" + m.o.map(function(o, j){ return "<span>(" + LET[j] + ") " + esc(o) + "</span>"; }).join("") + "</p>";
+    });
+
+    /* Section B */
+    h += "<h3 class='sec'>SECTION B — SHORT QUESTIONS</h3>";
+    groups.forEach(function(g, gi){
+      h += "<p class='grp'>Q." + (gi + 2) + " <span class='marks'>(" + (g.attempt * p.shortMarks) + ")</span></p>";
+      h += "<p class='secnote' style='text-align:left'>Attempt any " + g.attempt + " questions out of " + g.items.length + ". Each question carries " + p.shortMarks + " marks.</p>";
+      g.items.forEach(function(q, i){
+        h += "<p class='sub'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(q) + "</p>";
+      });
+    });
+
+    /* Section C */
+    var firstLongQ = groups.length + 2;
+    h += "<h3 class='sec'>SECTION C — LONG QUESTIONS</h3>";
+    h += "<p class='secnote'>Attempt any " + longAttempt + " questions out of " + longs.length + ". Each question carries " + p.longMarks + " marks (4 + 4).</p>";
+    longs.forEach(function(l, i){
+      h += "<p class='grp'>Q." + (firstLongQ + i) + " <span class='marks'>(" + p.longMarks + ")</span></p>";
+      h += "<p class='sub'><span class='sno'>(a)</span> " + esc(l.a) + "</p>";
+      h += "<p class='sub'><span class='sno'>(b)</span> " + esc(l.b) + "</p>";
+    });
+    h += "<p class='endline'>————— ✂ ————— END OF PAPER ————— ✂ —————</p>";
+    h += "</div>";
+
+    /* Answer key */
+    if ($("keyChk").checked){
+      h += "<div class='paper keypage'>";
+      h += "<p class='inst'>" + esc(inst) + "</p>";
+      h += "<div class='meta'><span>ANSWER KEY — Class: " + esc(classLabel) + " | Subject: " + esc(subjName) + "</span><span>Teacher's Copy</span></div>";
+      h += "<h3 class='sec'>SECTION A — CORRECT OPTIONS</h3>";
+      h += "<div class='keygrid'>" + mcqs.map(function(m, i){ return "<span><b>Q.1 (" + roman(i + 1) + "):</b> (" + LET[m.a] + ") " + esc(m.o[m.a]) + "</span>"; }).join("") + "</div>";
+      h += "<h3 class='sec'>SECTIONS B &amp; C</h3>";
+      h += "<p style='font-size:14.5px'>Short and long questions are reproduced in the paper itself; mark them from the textbook / marking scheme. Questions in this paper were drawn from chapters: " + esc(chNames) + ".</p>";
+      h += "</div>";
+    }
+    $("paperArea").innerHTML = h;
+    $("paperArea").style.display = "block";
+    $("paperArea").scrollIntoView({ behavior:"smooth" });
+  }
+  function roman(n){ var r = ["i","ii","iii","iv","v","vi","vii","viii","ix","x","xi","xii","xiii","xiv","xv","xvi","xvii","xviii","xix","xx"]; return r[n - 1] || ("" + n); }
+
+  /* ---------- events ---------- */
+  $("classSel").addEventListener("change", refreshSubjects);
+  $("subjSel").addEventListener("change", refreshChapters);
+  $("timeInp").addEventListener("input", refreshPattern);
+  document.querySelectorAll('input[name=ptype]').forEach(function(r){ r.addEventListener("change", refreshChapters); });
+  $("chapList").addEventListener("change", refreshPattern);
+  // Once the teacher edits a header field by hand, auto defaults stop overwriting it.
+  $("subjLineInp").addEventListener("input", function(){ headerDirty.subjLine = true; });
+  $("classLabelInp").addEventListener("input", function(){ headerDirty.classLabel = true; });
+  $("marksInp").addEventListener("input", function(){ headerDirty.marks = true; });
+  if (!$("dateInp").value) $("dateInp").value = todayValue();
+  $("genBtn").addEventListener("click", generate);
+  $("reBtn").addEventListener("click", generate);
+  $("printBtn").addEventListener("click", function(){
+    if ($("paperArea").style.display !== "block") generate();
+    setTimeout(function(){ window.print(); }, 60);
+  });
+  // remember institute / exam names
+  ["instName","examName"].forEach(function(id){
+    var v = localStorage.getItem("pg_" + id); if (v) $(id).value = v;
+    $(id).addEventListener("input", function(){ localStorage.setItem("pg_" + id, $(id).value); });
+  });
+
+  refreshSubjects();
+})();
+</script>
+</body>
+</html>
