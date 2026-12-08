@@ -1,0 +1,14 @@
+# Paper Generator — MathsGuru
+
+> Free Punjab Board (BISE) exam-paper generator by MathsGuru for Grades 1–12: choose a grade, subject and chapters/topics to generate board-pattern papers with MCQs, short and long questions, a full answer key, Smart Syllabus (ALP) 2027 support, and a print-ready paper with the Lakes International College header.
+
+## Links
+
+- [Paper Generator](https://paper.mathsgurupk.com/): Generate Punjab Board exam papers for Grades 1–12 — pick a grade, subject and chapters/topics, then print or save the paper together with its answer key.
+- [MathsGuru](https://mathsgurupk.com/): Free Maths and Statistics lectures, notes, worked examples and MCQs for Classes 9–12, by the makers of Paper Generator.
+
+## How it works
+
+- Select a grade (1–12), then a subject, then the chapters and topics to include.
+- Papers follow the BISE board pattern: MCQs, short questions and long questions, plus a complete answer key.
+- A Smart Syllabus (ALP) 2027 toggle excludes the chapters and exercises removed under the smart syllabus when switched on.
