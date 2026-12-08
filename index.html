@@ -241,12 +241,20 @@
 <script src="data/bank-maths-12.js"></script>
 <script src="data/bank-stats-11.js"></script>
 <script src="data/bank-stats-12.js"></script>
+<script src="data/bank-physics-9.js"></script>
+<script src="data/bank-physics-10.js"></script>
+<script src="data/bank-physics-11.js"></script>
+<script src="data/bank-physics-12.js"></script>
 <script src="data/bank-maths-9-sl.js"></script>
 <script src="data/bank-maths-10-sl.js"></script>
 <script src="data/bank-maths-11-sl.js"></script>
 <script src="data/bank-maths-12-sl.js"></script>
 <script src="data/bank-stats-11-sl.js"></script>
 <script src="data/bank-stats-12-sl.js"></script>
+<script src="data/bank-physics-9-sl.js"></script>
+<script src="data/bank-physics-10-sl.js"></script>
+<script src="data/bank-physics-11-sl.js"></script>
+<script src="data/bank-physics-12-sl.js"></script>
 <script src="data/smart-syllabus.js"></script>
 <script src="data/exercises.js"></script>
 <script>
@@ -322,7 +330,7 @@
     return b;
   }
   function subjectsFor(cls){
-    var out = [{v:"maths", t:"Mathematics"}];
+    var out = [{v:"maths", t:"Mathematics"}, {v:"physics", t:"Physics"}];
     if (cls === "11" || cls === "12") out.push({v:"stats", t:"Statistics"});
     return out;
   }
@@ -720,7 +728,7 @@
     "11": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Islamiat"],
     "12": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Pakistan Studies"]
   };
-  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats" };
+  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats", "Physics": "physics" };
   var chosenGrade = null;
   function bankFor(grade, subjectName){
     var b = BANK_FOR[subjectName];
@@ -763,7 +771,7 @@
     if (!b){
       $("soonText").innerHTML = "The question bank for <b>" + esc(name) + "</b> (Grade " + esc(chosenGrade) + ") is not ready yet — it is <b>coming soon</b>. " +
         "The structure is in place; as soon as its bank is added, papers for this subject will generate here exactly like the ready subjects. " +
-        "Right now you can generate papers for <b>Mathematics (Grades 9–12)</b> and <b>Statistics (Grades 11–12)</b>.";
+        "Right now you can generate papers for <b>Mathematics (Grades 9–12)</b>, <b>Physics (Grades 9–12)</b> and <b>Statistics (Grades 11–12)</b>.";
       showOnly(["booksCard", "subjectsCard", "soonCard"]);
       $("soonCard").scrollIntoView({ behavior: "smooth" });
       return;

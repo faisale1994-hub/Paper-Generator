@@ -35,7 +35,7 @@ const $ = id => doc.getElementById(id);
 win.addEventListener("load", () => setTimeout(run, 300));
 
 function run() {
-  console.log("== data-level completeness (all 6 banks) ==");
+  console.log("== data-level completeness (all banks) ==");
   const banks = win.PG_BANKS, sl = win.PG_SL, ex = win.PG_EXERCISES;
   ok(!!ex, "PG_EXERCISES loaded");
   let totalEx = 0;

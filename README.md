@@ -2,8 +2,9 @@
 
 A self-contained static website that generates printable Punjab Board (BISE) pattern
 exam papers. It opens with a **Books** section (Grades 1–12 → that grade's subjects);
-question banks are ready for **Mathematics (Grades 9–12)** and **Statistics
-(Grades 11–12)**, and every other subject shows a "Question bank coming soon" state.
+question banks are ready for **Mathematics (Grades 9–12)**, **Physics
+(Grades 9–12)** and **Statistics (Grades 11–12)**, and every other subject
+shows a "Question bank coming soon" state.
 
 **Use it:** open `index.html` in any browser (works fully offline), or host the whole
 folder on GitHub Pages — no build step, no server code. Live at
@@ -106,7 +107,33 @@ questions; long questions remain chapter-level (at least 3 per chapter).
 | Maths 12 | 11 | 42 | 1,534 | 141 | 33 |
 | Statistics 11 | 8 | 9 | 595 | 68 | 33 |
 | Statistics 12 | 8 | 31 | 762 | 105 | 24 |
-| **Total** | **66** | **215** | **5,994** | **765** | **218** |
+| Physics 9 | 9 | 9 | 180 | 63 | 27 |
+| Physics 10 | 9 | 9 | 183 | 79 | 27 |
+| Physics 11 | 12 | 12 | 244 | 92 | 36 |
+| Physics 12 | 9 | 9 | 180 | 64 | 27 |
+| **Total** | **105** | **254** | **6,781** | **1,063** | **335** |
+
+**Physics banks (added 2026-12-09, Batch 1 of the all-books bank build):**
+built directly from the official textbooks on file (PECTAA Physics 9
+2025-26 and Physics 11; PCTB Physics 10; PECTAA Physics 12, new 2026-27).
+Each chapter's **own end-of-chapter Multiple Choice Questions were harvested
+first** (386 of the 787 MCQs are the books' own) and every chapter was then
+topped up to **at least 20 MCQs** with authored questions drawn strictly
+from that chapter's own content (NORMAL direct + LOGICAL conceptual /
+numerical-reasoning mix; every numerical answer computed and verified in
+Python). Physics chapters have exactly **one exercise each**, so — exactly
+like Statistics 11 — each chapter carries a single topic ("Exercise N")
+in `data/exercises.js`; short questions are harvested from the books' own
+exercise short/review questions (≥ 3 per chapter, 6+ in practice) and long
+questions are (a)/(b) pairs adapted from the books' comprehensive /
+constructed-response questions. The Physics 9 and 11 books are scans, so
+their exercises were read from rendered page images; the Physics 12 text
+layer is watermark-garbled, so its book MCQs were also transcribed from
+page images (its Ch 5 MCQ section sits on PDF p. 115 under a garbled
+heading). Physics 10's chapters are the book's Units 10–18. A handful of
+figure-based book MCQs were converted into equivalent text questions so
+every bank item works in plain text. Physics uses the generic patterns:
+SSC 75 marks for Grades 9/10, Intermediate 80 marks for Grades 11/12.
 
 The authoritative exercise list (`data/exercises.js`) follows the textbooks:
 Maths 9–11 from the PECTAA books / MathsGuru structure (Maths 10 Ch 3 really
@@ -204,7 +231,7 @@ cti.ac.pk (hosts the official PDFs).
 
 - **Hosting** — live at https://faisale1994-hub.github.io/Paper-Generator/
   (repo `faisale1994-hub/Paper-Generator`, `main` + `gh-pages` branches).
-- **More subjects** — Physics, Chemistry, Biology, English, Urdu, etc., added
+- **More subjects** — Chemistry, Biology, English, Urdu, etc., added
   subject by subject (bank writing is the slow part, as planned).
 - **Deeper banks** — the MCQ extraction is now complete (no cap) and every
   exercise has its own questions; next depth step is past-paper questions.
@@ -291,3 +318,13 @@ cti.ac.pk (hosts the official PDFs).
   - Smart Syllabus composition: removed exercises (e.g. Maths 12 Ex 8.4 and
     Ex 11.3) stay listed, marked removed and disabled while the toggle is ON,
     with their questions kept in the bank for when it is OFF.
+
+- Physics update (2026-12-09) re-verified in the DOM harness
+  (**94 + 1,962 checks, all passing** — the exercises suite now covers all
+  10 banks / 254 authoritative exercises): Physics badges read "Bank ready"
+  for Grades 9–12; Physics 9 generates a valid SSC paper (Total Marks 75,
+  15 MCQs, full-bank pool of 180); Physics 11 generates a valid
+  Intermediate paper (Total Marks 80, 20 MCQs); every Physics chapter's
+  single topic is its book exercise, with MCQs > 0 and ≥ 3 shorts, and
+  chapter header counts equal topic sums. All earlier Maths/Statistics
+  checks still pass unchanged.
