@@ -7,7 +7,7 @@ question banks are ready for **Mathematics (Grades 9–12)**, **Physics
 **Computer Science (Grades 9–12)**, **English (Grades 9–12)**, **Urdu
 (Grades 9–12)**, **Statistics
 (Grades 11–12)**, **Islamiat (Grades 9–11)** and **Pakistan Studies
-(Grade 12)**, and every other subject
+(Grades 9, 10, 12)**, and every other subject
 shows a "Question bank coming soon" state.
 
 **Use it:** open `index.html` in any browser (works fully offline), or host the whole
@@ -99,38 +99,37 @@ Built from the MathsGuru website's own banks (the same exercise-wise MCQs
 students practise on MathsGuru) — since 2026-12-08 the extraction is
 **complete, with no per-chapter cap** — plus short/long questions written from
 the same chapters. **Every exercise of every chapter has real questions:**
-each of the 215 exercises carries its own MCQs (at least 20 in Statistics 12,
-where sets were topped up by hand) and exercise-tagged short
-questions; long questions remain chapter-level (at least 3 per chapter).
+each of the 567 exercises carries its own MCQs (at least 20 per exercise)
+and exercise-tagged short questions; long questions remain chapter-level (at least 3 per chapter).
 
 | Bank | Chapters | Exercises | MCQs | Short | Long |
 |---|---|---|---|---|---|
-| Maths 9 | 13 | 485 | 902 | 125 | 39 |
-| Maths 10 | 12 | 429 | 946 | 132 | 36 |
-| Maths 11 | 14 | 52 | 645 | 194 | 53 |
-| Maths 12 | 11 | 42 | 604 | 141 | 33 |
-| Statistics 11 | 8 | 393 | 595 | 68 | 33 |
-| Statistics 12 | 8 | 578 | 762 | 105 | 24 |
-| Physics 9 | 9 | 116 | 180 | 63 | 27 |
-| Physics 10 | 9 | 236 | 183 | 79 | 27 |
-| Physics 11 | 12 | 150 | 244 | 92 | 36 |
-| Physics 12 | 9 | 100 | 180 | 64 | 27 |
-| Chemistry 9 | 13 | 134 | 260 | 92 | 39 |
-| Chemistry 10 | 8 | 154 | 171 | 76 | 24 |
-| Chemistry 11 | 16 | 245 | 336 | 153 | 48 |
-| Chemistry 12 | 17 | 210 | 340 | 124 | 51 |
-| Biology 9 | 11 | 170 | 220 | 96 | 33 |
-| Biology 10 | 9 | 88 | 192 | 60 | 27 |
-| Biology 11 | 12 | 236 | 240 | 110 | 36 |
-| Biology 12 | 13 | 272 | 260 | 96 | 39 |
-| Computer Science 9 | 12 | 158 | 240 | 120 | 36 |
-| Computer Science 10 | 5 | 60 | 100 | 41 | 15 |
-| Computer Science 11 | 9 | 89 | 190 | 58 | 27 |
-| Computer Science 12 | 9 | 132 | 202 | 72 | 27 |
-| English 9 | 11 | 121 | 220 | 86 | 33 |
-| English 10 | 13 | 134 | 260 | 91 | 39 |
-| English 11 | 14 | 156 | 280 | 114 | 42 |
-| English 12 | 13 | 158 | 265 | 108 | 39 |
+| Maths 9 | 13 | 38 | 902 | 485 | 39 |
+| Maths 10 | 12 | 43 | 1168 | 1198 | 36 |
+| Maths 11 | 14 | 52 | 1255 | 645 | 53 |
+| Maths 12 | 11 | 42 | 1534 | 604 | 33 |
+| Statistics 11 | 8 | 9 | 595 | 393 | 33 |
+| Statistics 12 | 8 | 31 | 762 | 578 | 24 |
+| Physics 9 | 9 | 9 | 180 | 116 | 27 |
+| Physics 10 | 9 | 9 | 183 | 236 | 27 |
+| Physics 11 | 12 | 12 | 244 | 150 | 36 |
+| Physics 12 | 9 | 9 | 180 | 100 | 27 |
+| Chemistry 9 | 13 | 13 | 260 | 134 | 39 |
+| Chemistry 10 | 8 | 8 | 171 | 154 | 24 |
+| Chemistry 11 | 16 | 16 | 336 | 245 | 48 |
+| Chemistry 12 | 17 | 17 | 340 | 210 | 51 |
+| Biology 9 | 11 | 11 | 220 | 170 | 33 |
+| Biology 10 | 9 | 9 | 192 | 88 | 27 |
+| Biology 11 | 12 | 12 | 240 | 236 | 36 |
+| Biology 12 | 13 | 13 | 260 | 272 | 39 |
+| Computer Science 9 | 12 | 12 | 240 | 158 | 36 |
+| Computer Science 10 | 5 | 5 | 100 | 60 | 15 |
+| Computer Science 11 | 9 | 9 | 190 | 89 | 27 |
+| Computer Science 12 | 9 | 9 | 202 | 132 | 27 |
+| English 9 | 11 | 11 | 220 | 121 | 33 |
+| English 10 | 13 | 13 | 260 | 134 | 39 |
+| English 11 | 14 | 14 | 280 | 156 | 42 |
+| English 12 | 13 | 13 | 265 | 158 | 39 |
 | Urdu 9 | 19 | 19 | 388 | 196 | 57 |
 | Urdu 10 | 26 | 26 | 525 | 258 | 78 |
 | Urdu 11 | 22 | 22 | 440 | 265 | 66 |
@@ -138,8 +137,29 @@ questions; long questions remain chapter-level (at least 3 per chapter).
 | Islamiat 9 | 7 | 7 | 289 | 210 | 21 |
 | Islamiat 10 | 7 | 7 | 175 | 155 | 21 |
 | Islamiat 11 | 7 | 7 | 165 | 138 | 21 |
+| Pakistan Studies 9 | 4 | 4 | 80 | 48 | 12 |
+| Pakistan Studies 10 | 8 | 8 | 160 | 134 | 26 |
 | Pakistan Studies 12 | 6 | 6 | 120 | 72 | 18 |
-| **Total** | **406** | **555** | **13,099** | **7,768** | **1,238** |
+| **Total** | **418** | **567** | **13,561** | **8,719** | **1,276** |
+
+**Pakistan Studies 9–10 + Maths 10 rebuild (2026-12-09):** two new banks —
+Pakistan Studies 9 (PCTB, English Medium, 4 chapters, 80 MCQs / 48 shorts /
+12 long pairs) and Pakistan Studies 10 (new PECTAA 2026-27 book, 8 chapters,
+160 MCQs / 134 shorts / 26 long pairs) — so Pakistan Studies is now "Bank
+ready" for Grades 9, 10 and 12. Maths 10 was REBUILT from the new PECTAA
+2026-27 book (12 units, 43 exercises): the old bank had been built against
+the old PCTB 2017 book, whose scheme did not match — ~24 of 43 exercises had
+no counterpart there. The rebuild puts the new book's own exercise MCQs and
+its complete exercise short sets in place (MCQs 946 → 1,168; shorts 429 →
+1,198). The 43-exercise tag scheme is IDENTICAL in the new book, so no
+exercises.js changes were needed, and the Smart Syllabus removed-exercise
+list for Maths 10 (2.5, 2.7, 4.3, 5.5, 6.3, 7.4, 8.2, 12.3) was re-verified
+against the new book's numbering and is all correct. Site totals are now
+**36 banks, 418 chapters, 567 exercises, 13,561 MCQs, 8,719 shorts,
+1,276 longs**. (Table correction in the same edit: the "Exercises" column had
+been overwritten with post-expansion shorts counts for several subjects, and
+the "Short" column still held pre-expansion figures; both columns now hold
+the verified values recomputed from the bank files.)
 
 **Short-question expansion (2026-12-09):** every exercise/topic of the
 seven original subjects (Maths, Statistics, Physics, Chemistry, Biology,
@@ -335,7 +355,7 @@ Grades 11/12, and needs no smart-syllabus entry (Urdu is not in the
 PECTAA smart-syllabus notifications — the full book applies).
 
 **Islamiat and Pakistan Studies banks (added 2026-12-09, Batch 7 — the
-final Grades 9–12 batch):** built the same way from the official textbooks
+Islamiat + Pakistan Studies 12 batch):** built the same way from the official textbooks
 on file (PECTAA Islamiat 9, 2025-26; PCTB Islamiat 10, 2023-24; PECTAA
 Islamiat 11 and PECTAA مطالعہ پاکستان 12, both new 2026-27). All four books
 are scans with no usable text layer, so every chapter's متن + مشق was read

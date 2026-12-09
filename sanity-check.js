@@ -496,7 +496,7 @@ function runAll() {
   gradeBtn(10).click();
   ok(subjBtn("Urdu").querySelector(".badge").textContent === "Bank ready", "Grade 10 Urdu badge: Bank ready");
 
-  /* ================= Islamiat 9–11 & Pakistan Studies 12 (new banks) ================= */
+  /* ================= Islamiat 9–11 & Pakistan Studies 9, 10, 12 (new banks) ================= */
   console.log("— Islamiat 9 (SSC 75) & Islamiat 11 (Intermediate 80) —");
   gradeBtn(9).click();
   ok(subjBtn("Islamiat").querySelector(".badge").textContent === "Bank ready", "Grade 9 Islamiat badge: Bank ready");
@@ -531,7 +531,25 @@ function runAll() {
 
   gradeBtn(10).click();
   ok(subjBtn("Islamiat").querySelector(".badge").textContent === "Bank ready", "Grade 10 Islamiat badge: Bank ready");
-  ok(subjBtn("Pakistan Studies").querySelector(".badge").textContent === "Coming soon", "Grade 10 Pakistan Studies badge: Coming soon (no textbook on file)");
+  ok(subjBtn("Pakistan Studies").querySelector(".badge").textContent === "Bank ready", "Grade 10 Pakistan Studies badge: Bank ready");
+  subjBtn("Pakistan Studies").click();
+  ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 10 Pakistan Studies opens setup + pattern steps");
+  eq($("subjSel").value, "pakstudies", "subject select set to pakstudies by the flow");
+  ok($("patternBox").textContent.indexOf("Total Marks: 75") >= 0, "Pakistan Studies 10 pattern: Total Marks 75 (SSC)");
+  const poolPS10 = win.PG_BANKS["pakstudies-10"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolPS10, "Pakistan Studies 10 available pool = full bank (" + poolPS10 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 75") >= 0, "Pakistan Studies 10 paper header: Total Marks 75");
+  eq(paperEl().querySelectorAll(".opts").length, 15, "Pakistan Studies 10 paper has 15 MCQs");
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let ps10cards = doc.querySelectorAll("#chapList .chap");
+  eq(ps10cards.length, win.PG_BANKS["pakstudies-10"].chapters.length, "Pakistan Studies 10 chapter-wise: one card per chapter");
+  ps10cards[0].querySelector("input[data-ch]").click();
+  ps10cards = doc.querySelectorAll("#chapList .chap");
+  const ps10topics = ps10cards[0].querySelectorAll("input[data-topic]");
+  eq(ps10topics.length, 1, "Pakistan Studies 10 Ch 1 has a single topic (one exercise per chapter)");
+  ok(ps10cards[0].textContent.indexOf("Exercise 1") >= 0, "Pakistan Studies 10 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
 
   console.log("— Pakistan Studies 12 (Intermediate 80) —");
   gradeBtn(12).click();
@@ -555,7 +573,25 @@ function runAll() {
   ok(pscards[0].textContent.indexOf("Exercise 1") >= 0, "Pakistan Studies 12 Ch 1 topic labelled 'Exercise 1'");
   doc.querySelector('input[name=ptype][value=full]').click();
   gradeBtn(9).click();
-  ok(subjBtn("Pakistan Studies").querySelector(".badge").textContent === "Coming soon", "Grade 9 Pakistan Studies badge: Coming soon (no textbook on file)");
+  ok(subjBtn("Pakistan Studies").querySelector(".badge").textContent === "Bank ready", "Grade 9 Pakistan Studies badge: Bank ready");
+  subjBtn("Pakistan Studies").click();
+  ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 9 Pakistan Studies opens setup + pattern steps");
+  eq($("subjSel").value, "pakstudies", "subject select set to pakstudies by the flow");
+  ok($("patternBox").textContent.indexOf("Total Marks: 75") >= 0, "Pakistan Studies 9 pattern: Total Marks 75 (SSC)");
+  const poolPS9 = win.PG_BANKS["pakstudies-9"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolPS9, "Pakistan Studies 9 available pool = full bank (" + poolPS9 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 75") >= 0, "Pakistan Studies 9 paper header: Total Marks 75");
+  eq(paperEl().querySelectorAll(".opts").length, 15, "Pakistan Studies 9 paper has 15 MCQs");
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let ps9cards = doc.querySelectorAll("#chapList .chap");
+  eq(ps9cards.length, win.PG_BANKS["pakstudies-9"].chapters.length, "Pakistan Studies 9 chapter-wise: one card per chapter");
+  ps9cards[0].querySelector("input[data-ch]").click();
+  ps9cards = doc.querySelectorAll("#chapList .chap");
+  const ps9topics = ps9cards[0].querySelectorAll("input[data-topic]");
+  eq(ps9topics.length, 1, "Pakistan Studies 9 Ch 1 has a single topic (one exercise per chapter)");
+  ok(ps9cards[0].textContent.indexOf("Exercise 1") >= 0, "Pakistan Studies 9 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
 
   /* ================= Editable overrides still work ================= */
   console.log("— Editable overrides —");
