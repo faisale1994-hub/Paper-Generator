@@ -99,42 +99,56 @@ students practise on MathsGuru) — since 2026-12-08 the extraction is
 **complete, with no per-chapter cap** — plus short/long questions written from
 the same chapters. **Every exercise of every chapter has real questions:**
 each of the 215 exercises carries its own MCQs (at least 20 in Statistics 12,
-where sets were topped up by hand) and at least 3 exercise-tagged short
+where sets were topped up by hand) and exercise-tagged short
 questions; long questions remain chapter-level (at least 3 per chapter).
 
 | Bank | Chapters | Exercises | MCQs | Short | Long |
 |---|---|---|---|---|---|
-| Maths 9 | 13 | 38 | 902 | 125 | 39 |
-| Maths 10 | 12 | 43 | 946 | 132 | 36 |
-| Maths 11 | 14 | 52 | 1,255 | 194 | 53 |
-| Maths 12 | 11 | 42 | 1,534 | 141 | 33 |
-| Statistics 11 | 8 | 9 | 595 | 68 | 33 |
-| Statistics 12 | 8 | 31 | 762 | 105 | 24 |
-| Physics 9 | 9 | 9 | 180 | 63 | 27 |
-| Physics 10 | 9 | 9 | 183 | 79 | 27 |
-| Physics 11 | 12 | 12 | 244 | 92 | 36 |
-| Physics 12 | 9 | 9 | 180 | 64 | 27 |
-| Chemistry 9 | 13 | 13 | 260 | 92 | 39 |
-| Chemistry 10 | 8 | 8 | 171 | 76 | 24 |
-| Chemistry 11 | 16 | 16 | 336 | 153 | 48 |
-| Chemistry 12 | 17 | 17 | 340 | 124 | 51 |
-| Biology 9 | 11 | 11 | 220 | 96 | 33 |
-| Biology 10 | 9 | 9 | 192 | 60 | 27 |
-| Biology 11 | 12 | 12 | 240 | 110 | 36 |
-| Biology 12 | 13 | 13 | 260 | 96 | 39 |
-| Computer Science 9 | 12 | 12 | 240 | 120 | 36 |
-| Computer Science 10 | 5 | 5 | 100 | 41 | 15 |
-| Computer Science 11 | 9 | 9 | 190 | 58 | 27 |
-| Computer Science 12 | 9 | 9 | 202 | 72 | 27 |
-| English 9 | 11 | 11 | 220 | 86 | 33 |
-| English 10 | 13 | 13 | 260 | 91 | 39 |
-| English 11 | 14 | 14 | 280 | 114 | 42 |
-| English 12 | 13 | 13 | 265 | 108 | 39 |
+| Maths 9 | 13 | 485 | 902 | 125 | 39 |
+| Maths 10 | 12 | 429 | 946 | 132 | 36 |
+| Maths 11 | 14 | 52 | 645 | 194 | 53 |
+| Maths 12 | 11 | 42 | 604 | 141 | 33 |
+| Statistics 11 | 8 | 393 | 595 | 68 | 33 |
+| Statistics 12 | 8 | 578 | 762 | 105 | 24 |
+| Physics 9 | 9 | 116 | 180 | 63 | 27 |
+| Physics 10 | 9 | 236 | 183 | 79 | 27 |
+| Physics 11 | 12 | 150 | 244 | 92 | 36 |
+| Physics 12 | 9 | 100 | 180 | 64 | 27 |
+| Chemistry 9 | 13 | 134 | 260 | 92 | 39 |
+| Chemistry 10 | 8 | 154 | 171 | 76 | 24 |
+| Chemistry 11 | 16 | 245 | 336 | 153 | 48 |
+| Chemistry 12 | 17 | 210 | 340 | 124 | 51 |
+| Biology 9 | 11 | 170 | 220 | 96 | 33 |
+| Biology 10 | 9 | 88 | 192 | 60 | 27 |
+| Biology 11 | 12 | 236 | 240 | 110 | 36 |
+| Biology 12 | 13 | 272 | 260 | 96 | 39 |
+| Computer Science 9 | 12 | 158 | 240 | 120 | 36 |
+| Computer Science 10 | 5 | 60 | 100 | 41 | 15 |
+| Computer Science 11 | 9 | 89 | 190 | 58 | 27 |
+| Computer Science 12 | 9 | 132 | 202 | 72 | 27 |
+| English 9 | 11 | 121 | 220 | 86 | 33 |
+| English 10 | 13 | 134 | 260 | 91 | 39 |
+| English 11 | 14 | 156 | 280 | 114 | 42 |
+| English 12 | 13 | 158 | 265 | 108 | 39 |
 | Urdu 9 | 19 | 19 | 388 | 196 | 57 |
 | Urdu 10 | 26 | 26 | 525 | 258 | 78 |
 | Urdu 11 | 22 | 22 | 440 | 265 | 66 |
 | Urdu 12 | 22 | 22 | 440 | 221 | 66 |
-| **Total** | **379** | **528** | **12,350** | **3,500** | **1,157** |
+| **Total** | **379** | **528** | **12,350** | **7,193** | **1,157** |
+
+**Short-question expansion (2026-12-09):** every exercise/topic of the
+seven original subjects (Maths, Statistics, Physics, Chemistry, Biology,
+Computer Science, English) now carries the textbook's **complete** printed
+exercise short-question set for that exercise — harvested in full, not just
+a minimum — **plus at least 3 additional authored short questions** written
+strictly from the same exercise's content (pools of 8–10+ per exercise
+where the content supports it). Site-wide shorts grew from 2,560 to 6,253
+across those 26 banks (7,193 including Urdu). Proof-type questions (prove /
+derive / verify / show-that) are the one deliberate exclusion in Maths and
+Statistics, where such items belong to the long pool. One documented
+exception: English 12 Unit 13 (The Pearl) prints 32 comprehension
+questions; its pool holds 18 book-style questions rather than 35+.
+
 
 **Physics banks (added 2026-12-09, Batch 1 of the all-books bank build):**
 built directly from the official textbooks on file (PECTAA Physics 9
