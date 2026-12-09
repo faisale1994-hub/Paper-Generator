@@ -4,7 +4,7 @@ A self-contained static website that generates printable Punjab Board (BISE) pat
 exam papers. It opens with a **Books** section (Grades 1–12 → that grade's subjects);
 question banks are ready for **Mathematics (Grades 9–12)**, **Physics
 (Grades 9–12)**, **Chemistry (Grades 9–12)**, **Biology (Grades 9–12)**,
-**Computer Science (Grades 9–12)** and **Statistics
+**Computer Science (Grades 9–12)**, **English (Grades 9–12)** and **Statistics
 (Grades 11–12)**, and every other subject
 shows a "Question bank coming soon" state.
 
@@ -125,7 +125,11 @@ questions; long questions remain chapter-level (at least 3 per chapter).
 | Computer Science 10 | 5 | 5 | 100 | 41 | 15 |
 | Computer Science 11 | 9 | 9 | 190 | 58 | 27 |
 | Computer Science 12 | 9 | 9 | 202 | 72 | 27 |
-| **Total** | **239** | **388** | **9,532** | **2,161** | **737** |
+| English 9 | 11 | 11 | 220 | 86 | 33 |
+| English 10 | 13 | 13 | 260 | 91 | 39 |
+| English 11 | 14 | 14 | 280 | 114 | 42 |
+| English 12 | 13 | 13 | 265 | 108 | 39 |
+| **Total** | **290** | **439** | **10,557** | **2,560** | **890** |
 
 **Physics banks (added 2026-12-09, Batch 1 of the all-books bank build):**
 built directly from the official textbooks on file (PECTAA Physics 9
@@ -238,6 +242,44 @@ printed (options corrected); Grade 12's TOC misprints Chapter 1 as
 book (only an orphan answer key is printed), so that chapter carries 10
 book MCQs + 12 authored. Computer Science uses the generic patterns:
 SSC 75 marks for Grades 9/10, Intermediate 80 marks for Grades 11/12.
+
+**English banks (added 2026-12-09, Batch 5 of the all-books bank build):**
+built the same way from the official textbooks on file (PECTAA English 9
+EM 2025-26; PCTB English 10 — a scanned book with no text layer, so its
+exercises were read from rendered page images; PECTAA English 11 and
+English 12, new 2026-27). 322 of the 1,025 MCQs are the books' own
+objective items (the units' Reading "Choose the correct option" sets, the
+vocabulary contextual-meaning, simile/metaphor, connotation,
+relative-pronoun and conjunction sets); where a book prints only 2–3
+options, plausible distractors were added after the book's own options,
+which keep their printed order. Every unit was topped up to **at least 20
+MCQs** with authored questions strictly from the unit's text, glossary
+and grammar topic (NORMAL + LOGICAL mix). Honest gaps: English 9 Units 6
+and 7, English 10 Units 9, 11 and 13, and English 11 Units 4 and 6 have
+**no book MCQ section at all** (comprehension questions / analytical
+tasks only), so their items are authored from the text and their bank
+headers say so; English 11 Unit 3's figurative-language item 4 (the "best
+oxymoron") was excluded because the book itself states the poem contains
+no clear oxymoron, leaving the item without a defensible key. Flawed book
+items were corrected, never keyed wrong: English 12 Unit 2 item 8 asks
+"Which language was being taught in Alsace and Lorraine?" but offers
+"Prussian" as an option (not a language), so it was replaced with an
+authored item keyed to German; English 12 Unit 4 item 2 prints its
+correct option garbled as "Coursera EdX" (normalized to "edX"); English
+12 Unit 9's five book items all key to option (b) as printed and were
+kept in book order; English 10 Unit 10's relative-pronoun items 1–3 and
+Unit 12's item 3 admit a second defensible answer in modern usage and
+are keyed to the book's expected school answer; English 11 Unit 3's
+heading misprints the poet as "Emily Dickenson (1836–1886)" for Emily
+Dickinson (1830–1886). English units have exactly **one exercise each**,
+so each unit carries a single topic ("Exercise N") in
+`data/exercises.js`. Shorts are harvested from the books' own end-of-unit
+comprehension questions (≥ 3 per unit) and longs are (a)/(b) pairs
+adapted from the books' writing / translation tasks (3 per unit).
+English uses the generic patterns: SSC 75 marks for Grades 9/10,
+Intermediate 80 marks for Grades 11/12, and needs no smart-syllabus entry
+(English is not in the PECTAA smart-syllabus notifications — the full
+book applies).
 
 The authoritative exercise list (`data/exercises.js`) follows the textbooks:
 Maths 9–11 from the PECTAA books / MathsGuru structure (Maths 10 Ch 3 really

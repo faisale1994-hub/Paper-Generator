@@ -420,6 +420,44 @@ function runAll() {
   gradeBtn(10).click();
   ok(subjBtn("Computer Science").querySelector(".badge").textContent === "Bank ready", "Grade 10 Computer Science badge: Bank ready");
 
+  /* ================= English 9–12 (new banks) ================= */
+  console.log("— English 9 (SSC 75) & English 11 (Intermediate 80) —");
+  gradeBtn(9).click();
+  ok(subjBtn("English").querySelector(".badge").textContent === "Bank ready", "Grade 9 English badge: Bank ready");
+  subjBtn("English").click();
+  ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 9 English opens setup + pattern steps");
+  eq($("subjSel").value, "english", "subject select set to english by the flow");
+  ok($("patternBox").textContent.indexOf("Total Marks: 75") >= 0, "English 9 pattern: Total Marks 75");
+  const poolE9 = win.PG_BANKS["english-9"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolE9, "English 9 available pool = full bank (" + poolE9 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 75") >= 0, "English 9 paper header: Total Marks 75");
+  eq(paperEl().querySelectorAll(".opts").length, 15, "English 9 paper has 15 MCQs");
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let ecards = doc.querySelectorAll("#chapList .chap");
+  eq(ecards.length, win.PG_BANKS["english-9"].chapters.length, "English 9 chapter-wise: one card per chapter");
+  ecards[0].querySelector("input[data-ch]").click();
+  ecards = doc.querySelectorAll("#chapList .chap");
+  const etopics = ecards[0].querySelectorAll("input[data-topic]");
+  eq(etopics.length, 1, "English 9 Ch 1 has a single topic (one exercise per unit)");
+  ok(ecards[0].textContent.indexOf("Exercise 1") >= 0, "English 9 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+
+  gradeBtn(11).click();
+  ok(subjBtn("English").querySelector(".badge").textContent === "Bank ready", "Grade 11 English badge: Bank ready");
+  subjBtn("English").click();
+  ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, "English 11 pattern: Total Marks 80 (generic Intermediate)");
+  const poolE11 = win.PG_BANKS["english-11"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolE11, "English 11 available pool = full bank (" + poolE11 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, "English 11 paper header: Total Marks 80");
+  eq(paperEl().querySelectorAll(".opts").length, 20, "English 11 paper has 20 MCQs");
+
+  gradeBtn(12).click();
+  ok(subjBtn("English").querySelector(".badge").textContent === "Bank ready", "Grade 12 English badge: Bank ready");
+  gradeBtn(10).click();
+  ok(subjBtn("English").querySelector(".badge").textContent === "Bank ready", "Grade 10 English badge: Bank ready");
+
   /* ================= Editable overrides still work ================= */
   console.log("— Editable overrides —");
   gradeBtn(11).click();
