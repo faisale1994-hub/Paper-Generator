@@ -154,6 +154,29 @@
   .paper .q-ur{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; font-size:15.5px; line-height:2.1; margin:0 0 9px; }
   .paper .opts-ur{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; margin:2px 0 0; font-size:14.5px; line-height:2; }
   .paper .opts-ur span{ margin-left:22px; white-space:nowrap; }
+  /* Bordered paper tables (Lakes International College test-paper format):
+     objective grid, subjective grid and long-question grid. Every cell is
+     bordered, the borders print (print-color-adjust), and a question block
+     never splits across pages. */
+  .paper table.ptab{ width:100%; border-collapse:collapse; margin:10px 0 16px; table-layout:fixed; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .paper table.ptab td{ border:1.2px solid #000; padding:5px 8px; font-size:14.5px; vertical-align:top; }
+  .paper table.ptab .sub{ margin:0; }
+  .paper .hdr .sessline{ display:block; font-size:13.5px; font-weight:normal; margin-top:2px; }
+  .paper .objtab tbody.mcq{ page-break-inside:avoid; break-inside:avoid; }
+  .paper .objtab .mcq-no{ font-weight:bold; text-align:center; font-size:15px; }
+  .paper .objtab .stmt{ font-size:15px; line-height:1.45; }
+  .paper .objtab .q-ur{ margin:3px 0 0; }
+  .paper .objtab .olet{ font-weight:bold; text-align:center; }
+  .paper .objtab .o-ur{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; font-size:13.5px; line-height:1.9; }
+  .paper .subjtab .subj-head td{ font-weight:bold; }
+  .paper .subjtab .attnote{ font-weight:normal; font-size:13.5px; font-style:italic; }
+  .paper .subjtab .scheme{ text-align:right; white-space:nowrap; }
+  .paper .subjtab .sno-l, .paper .subjtab .sno-r{ text-align:center; font-weight:bold; }
+  .paper .subjtab tr.shortq{ page-break-inside:avoid; break-inside:avoid; }
+  .paper .ptab .sq-ur, .paper .ptab .lq-ur{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; line-height:2; font-size:14.5px; }
+  .paper .longtab .long-head td{ font-weight:bold; }
+  .paper .longtab tr.longq{ page-break-inside:avoid; break-inside:avoid; }
+  .paper .longtab .pno{ text-align:center; font-weight:bold; }
 
   /* ---------- sign-in gate (Firebase Auth — same system as MathsGuru) ----------
      Signed out: only the front cover, then the Sign In / Sign Up card, the
@@ -237,7 +260,7 @@
     #coverPage, #verifyPage, #actionPage, #account{ display:none !important; }
     .wrap{ max-width:none; padding:0; }
     #paperArea{ display:block !important; }
-    .paper{ border:none; border-radius:0; padding:6mm 8mm; }
+    .paper{ border:none; border-radius:0; padding:6mm 8mm; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     @page{ size:A4; margin:12mm; }
   }
 </style>
@@ -400,7 +423,7 @@
       </div>
       <div>
         <label class="lbl" id="lblExam" for="examName">Examination / Session</label>
-        <input type="text" id="examName" placeholder="e.g. Monthly Test — December 2026">
+        <input type="text" id="examName" value="(Test) Session 2025-26" placeholder="e.g. Monthly Test — December 2026">
       </div>
     </div>
     <div class="row">
@@ -897,6 +920,49 @@
     if (!headerDirty.subjLine) $("subjLineInp").value = autoSubjLine();
   }
 
+  /* ---------- Urdu companions: merge onto the live banks ----------
+     The *-ur.js companion files register their translations in
+     window.PG_BANKS_UR / window.PG_SL_UR, strictly parallel to the English
+     banks (same chapter order, same item order — see verify-ur.js). The
+     renderers read the Urdu fields (qu/ou on MCQs, qu on shorts, au/bu on
+     longs) from the LIVE bank objects, so copy the fields across here, for
+     every bank — previously only the two Economics companions carried
+     their own merge, which is why every other subject printed English
+     question content in Urdu mode. Runs once at startup, after every data
+     file has loaded. English mode never reads the added fields, so its
+     output is unchanged. */
+  (function mergeUrduCompanions(){
+    var UB = window.PG_BANKS_UR || {}, US = window.PG_SL_UR || {};
+    Object.keys(UB).forEach(function(key){
+      var B = (window.PG_BANKS || {})[key], U = UB[key];
+      if (!B || !U || !B.chapters || !U.chapters) return;
+      B.chapters.forEach(function(ch, i){
+        var uch = U.chapters[i]; if (!uch) return;
+        (ch.mcqs || []).forEach(function(m, j){
+          var um = (uch.mcqs || [])[j]; if (!um) return;
+          if (um.qu != null) m.qu = um.qu;
+          if (um.ou != null) m.ou = um.ou;
+        });
+      });
+    });
+    Object.keys(US).forEach(function(key){
+      var S = (window.PG_SL || {})[key], SU = US[key];
+      if (!S || !SU) return;
+      Object.keys(SU).forEach(function(cn){
+        var s = S[cn], u = SU[cn]; if (!s || !u) return;
+        (s.short || []).forEach(function(q, j){
+          var uq = (u.short || [])[j];
+          if (uq && uq.qu != null && q && typeof q === "object") q.qu = uq.qu;
+        });
+        (s.long || []).forEach(function(l, j){
+          var ul = (u.long || [])[j]; if (!ul) return;
+          if (ul.au != null) l.au = ul.au;
+          if (ul.bu != null) l.bu = ul.bu;
+        });
+      });
+    });
+  })();
+
   /* ---------- bank helpers ---------- */
   function bankKey(){ return $("subjSel").value + "-" + $("classSel").value; }
   function getBank(){
@@ -1241,26 +1307,29 @@
       if (LANG === "both") return "Q." + n + " — سوال " + n;
       return "Q." + n;
     }
-    var h = "";
-    h += "<div class='paper'>";
-    /* Header: bordered table matching the Lakes International College paper —
-       logo circle at the left, Roll No box top-right, institute name + Total Marks,
-       then Subject | Class | Time | Date. */
-    h += "<table class='hdr'><tr>" +
-         "<td class='logocell' rowspan='3'><div class='logo-circle'>LIC</div></td>" +
-         "<td colspan='7'></td>" +
-         "<td class='rollno' colspan='4'>" + lab("hdrRollNo") + "</td></tr>" +
-         "<tr><td class='instname' colspan='7'>" + esc(inst) + "</td>" +
-         "<td class='tmarks' colspan='4'>" + lab("hdrTotalMarks") + " " + tot + "</td></tr>" +
-         "<tr><td colspan='4'><b>" + lab("hdrSubject") + "</b> " + esc(subjLine) + "</td>" +
-         "<td colspan='2'><b>" + lab("hdrClass") + "</b> " + esc(classLabel) + "</td>" +
-         "<td colspan='2'><b>" + lab("hdrTime") + "</b> " + esc(time) + "</td>" +
-         "<td colspan='3'><b>" + lab("hdrDate") + "</b> " + esc(dateTxt) + "</td></tr></table>";
     var smartApplied = smartOn() && !!smartInfo() && smartInfo().status !== "none";
     var smartNone = smartOn() && !!smartInfo() && smartInfo().status === "none";
     var examTxt = exam;
     if (smartApplied) examTxt = examTxt ? examTxt + " — Smart Syllabus (ALP) 2027" : "Smart Syllabus (ALP) 2027";
-    if (examTxt) h += "<p class='examline'>" + esc(examTxt) + "</p>";
+    var h = "";
+    h += "<div class='paper'>";
+    /* Header: bordered table matching the Lakes International College test
+       paper — logo circle at the left; top row Name | Roll No | Section
+       (blank, for the student to fill); institute name with the editable
+       Examination/Session line under it; then Subject | Class | Time |
+       Total Marks | Date. */
+    h += "<table class='hdr'><tr>" +
+         "<td class='logocell' rowspan='3'><div class='logo-circle'>LIC</div></td>" +
+         "<td class='rollno' colspan='5'>" + lab("hdrName") + " ______________________</td>" +
+         "<td class='rollno' colspan='3'>" + lab("hdrRollNo") + " ______________</td>" +
+         "<td class='rollno' colspan='3'>" + lab("hdrSection") + " ______________</td></tr>" +
+         "<tr><td class='instname' colspan='11'>" + esc(inst) +
+         (examTxt ? "<span class='sessline'>" + esc(examTxt) + "</span>" : "") + "</td></tr>" +
+         "<tr><td colspan='3'><b>" + lab("hdrSubject") + "</b> " + esc(subjLine) + "</td>" +
+         "<td colspan='2'><b>" + lab("hdrClass") + "</b> " + esc(classLabel) + "</td>" +
+         "<td colspan='2'><b>" + lab("hdrTime") + "</b> " + esc(time) + "</td>" +
+         "<td class='tmarks' colspan='2'>" + lab("hdrTotalMarks") + " " + tot + "</td>" +
+         "<td colspan='2'><b>" + lab("hdrDate") + "</b> " + esc(dateTxt) + "</td></tr></table>";
     function instrExtra(lang){
       var Tt = lang === "ur" ? Tur : Ten;
       if (smartApplied){
@@ -1289,54 +1358,91 @@
     h += "<p class='urdu' dir='rtl' lang='ur'>سوال نمبر 1: درست جواب پر دائرہ لگائیں</p>";
     h += "<p class='grp'>" + grpLabel(1) + " <span class='marks'>(" + (mcqs.length * p.mcqMarks) + ")</span></p>";
     h += note(esc(Ten("secANote", { n: mcqs.length, m: p.mcqMarks })), esc(Tur("secANote", { n: mcqs.length, m: p.mcqMarks })), true);
+    /* Objective grid (Lakes format): one bordered table for the section.
+       Each MCQ is a statement row — number cell + statement
+       cell spanning the width, with the Urdu translation right-aligned
+       under it in Both mode (Urdu only in Urdu mode, English only in
+       English mode) — followed by an options row of four bordered
+       letter+text cell pairs A | B | C | D, the Urdu option beneath the
+       English one in Both mode. */
+    h += "<table class='ptab objtab'><colgroup><col style='width:4%'><col style='width:21.75%'><col style='width:3%'><col style='width:21.75%'><col style='width:3%'><col style='width:21.75%'><col style='width:3%'><col style='width:21.75%'></colgroup>";
     mcqs.forEach(function(m, i){
-      var optsEn = m.o.map(function(o, j){ return "<span>(" + LET[j] + ") " + esc(o) + "</span>"; }).join("");
+      var stmtInner;
       if (LANG === "ur"){
-        var qU = m.qu || m.q, oU = m.ou || m.o;
-        h += "<p class='sub' dir='auto'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(qU) + "</p>";
-        h += "<p class='opts' dir='auto'>" + oU.map(function(o, j){ return "<span>(" + LET[j] + ") " + esc(o) + "</span>"; }).join("") + "</p>";
+        stmtInner = "<div class='stmt' dir='auto'>" + esc(m.qu || m.q) + "</div>";
       } else {
-        h += "<p class='sub'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(m.q) + "</p>";
-        h += "<p class='opts'>" + optsEn + "</p>";
-        if (LANG === "both" && m.qu){
-          h += "<p class='q-ur' dir='rtl' lang='ur'>" + esc(m.qu) + "</p>";
-          if (m.ou) h += "<p class='opts-ur' dir='rtl' lang='ur'>" + m.ou.map(function(o, j){ return "<span>(" + LET[j] + ") " + esc(o) + "</span>"; }).join("") + "</p>";
-        }
+        stmtInner = "<div class='stmt'>" + esc(m.q) + "</div>";
+        if (LANG === "both" && m.qu) stmtInner += "<div class='q-ur' dir='rtl' lang='ur'>" + esc(m.qu) + "</div>";
       }
+      h += "<tbody class='mcq'><tr class='stmtrow'><td class='mcq-no'>" + (i + 1) + ".</td>" +
+           "<td class='stmt-cell sub' colspan='7'>" + stmtInner + "</td></tr>";
+      h += "<tr class='opts'>";
+      m.o.forEach(function(o, j){
+        var cellTxt, cellUr = null;
+        if (LANG === "ur"){ cellTxt = (m.ou || m.o)[j]; }
+        else { cellTxt = o; if (LANG === "both" && m.ou) cellUr = m.ou[j]; }
+        h += "<td class='olet'>" + LET[j] + "</td><td class='ocell'>" + esc(cellTxt) +
+             (cellUr ? "<div class='o-ur' dir='rtl' lang='ur'>" + esc(cellUr) + "</div>" : "") + "</td>";
+      });
+      h += "</tr></tbody>";
     });
+    h += "</table>";
 
-    /* Section B */
+    /* Section B — subjective grid (Lakes format): one bordered table per
+       group. The head row carries the group label (Q.2), the instruction
+       line with the attempt note, and the marks scheme (05 x 02 = 10) at
+       the right. Each short question is a row with its roman numeral at
+       BOTH ends (i. on the left, .i mirrored on the right), the English
+       question and its Urdu translation side by side — per language mode:
+       Both fills both cells, Urdu fills only the Urdu cell, English only
+       the English cell (a missing translation falls back to the banked
+       text in Urdu mode, as before). */
     h += secHead("secB");
     groups.forEach(function(g, gi){
-      h += "<p class='grp'>" + grpLabel(gi + 2) + " <span class='marks'>(" + (g.attempt * p.shortMarks) + ")</span></p>";
-      h += note(esc(Ten("secBNote", { a: g.attempt, n: g.items.length, m: p.shortMarks })), esc(Tur("secBNote", { a: g.attempt, n: g.items.length, m: p.shortMarks })), true);
+      var noteEn = esc(Ten("secBNote", { a: g.attempt, n: g.items.length, m: p.shortMarks }));
+      var noteUr = esc(Tur("secBNote", { a: g.attempt, n: g.items.length, m: p.shortMarks }));
+      var instr;
+      if (LANG === "ur") instr = "<span class='urchrome'>" + esc(Tur("secBInstr")) + "</span><br><span class='attnote urchrome'>" + noteUr + "</span>";
+      else if (LANG === "both") instr = esc(Ten("secBInstr")) + " <span class='urchrome'>" + esc(Tur("secBInstr")) + "</span><br><span class='attnote'>" + noteEn + "</span>";
+      else instr = esc(Ten("secBInstr")) + "<br><span class='attnote'>" + noteEn + "</span>";
+      var scheme = ("0" + g.attempt).slice(-2) + " x " + ("0" + p.shortMarks).slice(-2) + " = " + (g.attempt * p.shortMarks);
+      h += "<table class='ptab subjtab'><colgroup><col style='width:5%'><col style='width:45%'><col style='width:45%'><col style='width:5%'></colgroup>";
+      h += "<tr class='subj-head'><td class='qh'>" + grpLabel(gi + 2) + "</td><td class='instr-cell' colspan='2'>" + instr + "</td><td class='scheme'>" + scheme + "</td></tr>";
       g.items.forEach(function(q, i){
         var qEn = shortText(q), qUr = shortUrText(q);
-        if (LANG === "ur"){
-          h += "<p class='sub' dir='auto'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(qUr || qEn) + "</p>";
-        } else {
-          h += "<p class='sub'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(qEn) + "</p>";
-          if (LANG === "both" && qUr) h += "<p class='q-ur' dir='rtl' lang='ur'>" + esc(qUr) + "</p>";
-        }
+        var enTxt = "", urTxt = "";
+        if (LANG === "ur"){ urTxt = qUr || qEn; }
+        else { enTxt = qEn; if (LANG === "both") urTxt = qUr || ""; }
+        h += "<tr class='shortq'><td class='sno-l'>" + roman(i + 1) + ".</td>" +
+             "<td class='sq-en sub' dir='auto'>" + esc(enTxt) + "</td>" +
+             "<td class='sq-ur' dir='auto'>" + esc(urTxt) + "</td>" +
+             "<td class='sno-r'>." + roman(i + 1) + "</td></tr>";
       });
+      h += "</table>";
     });
 
-    /* Section C (skipped entirely when the level has no long questions, e.g. Grades 1–2) */
+    /* Section C (skipped entirely when the level has no long questions,
+       e.g. Grades 1–2) — long questions in the same bordered grid: a head
+       row per question, then one row per (a)/(b) part with the English
+       text and its Urdu translation side by side, per language mode. */
     var firstLongQ = groups.length + 2;
     if (longs.length) h += secHead("secC");
     if (longs.length) h += note(esc(Ten("secCNote", { a: longAttempt, n: longs.length, m: p.longMarks, split: p.longSplit })), esc(Tur("secCNote", { a: longAttempt, n: longs.length, m: p.longMarks, split: p.longSplit })), false);
-    longs.forEach(function(l, i){
-      h += "<p class='grp'>" + grpLabel(firstLongQ + i) + " <span class='marks'>(" + p.longMarks + ")</span></p>";
-      if (LANG === "ur"){
-        h += "<p class='sub' dir='auto'><span class='sno'>(a)</span> " + esc(l.au || l.a) + "</p>";
-        h += "<p class='sub' dir='auto'><span class='sno'>(b)</span> " + esc(l.bu || l.b) + "</p>";
-      } else {
-        h += "<p class='sub'><span class='sno'>(a)</span> " + esc(l.a) + "</p>";
-        h += "<p class='sub'><span class='sno'>(b)</span> " + esc(l.b) + "</p>";
-        if (LANG === "both" && l.au) h += "<p class='q-ur' dir='rtl' lang='ur'>(a) " + esc(l.au) + "</p>";
-        if (LANG === "both" && l.bu) h += "<p class='q-ur' dir='rtl' lang='ur'>(b) " + esc(l.bu) + "</p>";
-      }
-    });
+    if (longs.length){
+      h += "<table class='ptab longtab'><colgroup><col style='width:6%'><col style='width:47%'><col style='width:47%'></colgroup>";
+      longs.forEach(function(l, i){
+        h += "<tr class='long-head'><td colspan='3'>" + grpLabel(firstLongQ + i) + " <span class='marks'>(" + p.longMarks + ")</span></td></tr>";
+        [["a", l.a, l.au], ["b", l.b, l.bu]].forEach(function(part){
+          var enTxt = "", urTxt = "";
+          if (LANG === "ur"){ urTxt = part[2] || part[1]; }
+          else { enTxt = part[1]; if (LANG === "both") urTxt = part[2] || ""; }
+          h += "<tr class='longq'><td class='pno'>(" + part[0] + ")</td>" +
+               "<td class='lq-en sub' dir='auto'>" + esc(enTxt) + "</td>" +
+               "<td class='lq-ur' dir='auto'>" + esc(urTxt) + "</td></tr>";
+        });
+      });
+      h += "</table>";
+    }
     var endTxt = LANG === "ur" ? "<span class='urchrome'>" + esc(Tur("endOfPaper")) + "</span>"
       : LANG === "both" ? esc(Ten("endOfPaper")) + " — <span class='urchrome'>" + esc(Tur("endOfPaper")) + "</span>"
       : esc(Ten("endOfPaper"));

@@ -55,12 +55,14 @@ function smartFilteredMcqs(bankKeyName, ch) {
 }
 function paperEl() { return $("paperArea").querySelector(".paper"); }
 function sectionSubTexts(h3text) {
-  // collect .sub texts of the section whose h3 contains h3text
-  const kids = [...paperEl().children];
+  // collect .sub texts of the section whose h3 contains h3text.
+  // Questions now live inside the section's bordered tables (Lakes format),
+  // so walk h3/.sub descendants in document order instead of direct children.
+  const els = [...paperEl().querySelectorAll("h3, .sub")];
   let inSec = false, out = [];
-  for (const el of kids) {
+  for (const el of els) {
     if (el.tagName === "H3") { inSec = el.textContent.indexOf(h3text) >= 0; continue; }
-    if (inSec && el.classList.contains("sub")) out.push(el.textContent.replace(/^\([ivx]+\)\s*/, "").replace(/^\([ab]\)\s*/, ""));
+    if (inSec) out.push(el.textContent.replace(/^\([ivx]+\)\s*/, "").replace(/^\([ab]\)\s*/, ""));
   }
   return out;
 }
