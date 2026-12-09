@@ -5,8 +5,9 @@ exam papers. It opens with a **Books** section (Grades 1–12 → that grade's s
 question banks are ready for **Mathematics (Grades 9–12)**, **Physics
 (Grades 9–12)**, **Chemistry (Grades 9–12)**, **Biology (Grades 9–12)**,
 **Computer Science (Grades 9–12)**, **English (Grades 9–12)**, **Urdu
-(Grades 9–12)** and **Statistics
-(Grades 11–12)**, and every other subject
+(Grades 9–12)**, **Statistics
+(Grades 11–12)**, **Islamiat (Grades 9–11)** and **Pakistan Studies
+(Grade 12)**, and every other subject
 shows a "Question bank coming soon" state.
 
 **Use it:** open `index.html` in any browser (works fully offline), or host the whole
@@ -134,7 +135,11 @@ questions; long questions remain chapter-level (at least 3 per chapter).
 | Urdu 10 | 26 | 26 | 525 | 258 | 78 |
 | Urdu 11 | 22 | 22 | 440 | 265 | 66 |
 | Urdu 12 | 22 | 22 | 440 | 221 | 66 |
-| **Total** | **379** | **528** | **12,350** | **7,193** | **1,157** |
+| Islamiat 9 | 7 | 7 | 289 | 210 | 21 |
+| Islamiat 10 | 7 | 7 | 175 | 155 | 21 |
+| Islamiat 11 | 7 | 7 | 165 | 138 | 21 |
+| Pakistan Studies 12 | 6 | 6 | 120 | 72 | 18 |
+| **Total** | **406** | **555** | **13,099** | **7,768** | **1,238** |
 
 **Short-question expansion (2026-12-09):** every exercise/topic of the
 seven original subjects (Maths, Statistics, Physics, Chemistry, Biology,
@@ -328,6 +333,39 @@ books' own تفصیلی tasks (3 pairs per chapter). Urdu uses the generic
 patterns: SSC 75 marks for Grades 9/10, Intermediate 80 marks for
 Grades 11/12, and needs no smart-syllabus entry (Urdu is not in the
 PECTAA smart-syllabus notifications — the full book applies).
+
+**Islamiat and Pakistan Studies banks (added 2026-12-09, Batch 7 — the
+final Grades 9–12 batch):** built the same way from the official textbooks
+on file (PECTAA Islamiat 9, 2025-26; PCTB Islamiat 10, 2023-24; PECTAA
+Islamiat 11 and PECTAA مطالعہ پاکستان 12, both new 2026-27). All four books
+are scans with no usable text layer, so every chapter's متن + مشق was read
+from rendered page images (unclear exercise pages re-rendered at 150–300
+DPI). 570 of the 749 MCQs are the books' own معروضی items, placed first in
+each chapter; the rest are authored top-ups strictly from the same
+chapter's text, so every chapter reaches at least 20 MCQs. In the Islamiat
+books the مشق is printed **per sub-lesson, not per باب**, so each chapter's
+book-own pool aggregates that باب's sub-lesson مشق sets in book order; the
+books print **no answer key**, so every book item was keyed from the lesson
+text itself, and Quranic verses / ahadith are reproduced exactly as
+printed. Flawed book items were dropped and replaced, never keyed wrong:
+Islamiat 9 lost 4 (two double-keyed items in کتبِ سماویہ — the book itself
+names both حضرت ابراہیم and حضرت موسیٰ علیہما السلام as recipients of صحف —
+one double-keyed item in صلہ رحمی, and one item whose stem is missing in
+print); Islamiat 10 lost 1 (حضرت جابر بن عبداللہ's mashq offers
+540/640/740/840 narrated ahadith while its own lesson text states 1540);
+Pakistan Studies 12 lost 1 (the UNSC Kashmir-resolution item omits the
+correct year 1948 from its options). Honest gap: Islamiat 9 باب 1's
+احادیثِ نبوی ﷺ sub-lesson prints **no مشق at all** (it ends with اسماء
+الحسنیٰ + سرگرمیاں), so its coverage is authored from the printed text.
+Shorts are the books' COMPLETE مشق short sets first (532 of 575), then
+authored additions; longs are (a)/(b) pairs from the books' تفصیلی
+سوالات (3 pairs per chapter). Chapters have exactly **one exercise
+each**, so each carries a single topic ("Exercise N") in
+`data/exercises.js`. Both subjects use the generic patterns (SSC 75 for
+Grades 9/10, Intermediate 80 for Grades 11/12) and need no smart-syllabus
+entry. **Remaining gap:** the Books flow also lists Pakistan Studies for
+Grades 9 and 10, but no Pakistan Studies 9/10 textbook is on file, so
+those two combinations stay "Coming soon" until the books are sourced.
 
 The authoritative exercise list (`data/exercises.js`) follows the textbooks:
 Maths 9–11 from the PECTAA books / MathsGuru structure (Maths 10 Ch 3 really
