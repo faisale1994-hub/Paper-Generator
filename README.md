@@ -3,7 +3,8 @@
 A self-contained static website that generates printable Punjab Board (BISE) pattern
 exam papers. It opens with a **Books** section (Grades 1–12 → that grade's subjects);
 question banks are ready for **Mathematics (Grades 9–12)**, **Physics
-(Grades 9–12)**, **Chemistry (Grades 9–12)** and **Statistics
+(Grades 9–12)**, **Chemistry (Grades 9–12)**, **Biology (Grades 9–12)**,
+**Computer Science (Grades 9–12)** and **Statistics
 (Grades 11–12)**, and every other subject
 shows a "Question bank coming soon" state.
 
@@ -120,7 +121,11 @@ questions; long questions remain chapter-level (at least 3 per chapter).
 | Biology 10 | 9 | 9 | 192 | 60 | 27 |
 | Biology 11 | 12 | 12 | 240 | 110 | 36 |
 | Biology 12 | 13 | 13 | 260 | 96 | 39 |
-| **Total** | **204** | **353** | **8,800** | **1,870** | **632** |
+| Computer Science 9 | 12 | 12 | 240 | 120 | 36 |
+| Computer Science 10 | 5 | 5 | 100 | 41 | 15 |
+| Computer Science 11 | 9 | 9 | 190 | 58 | 27 |
+| Computer Science 12 | 9 | 9 | 202 | 72 | 27 |
+| **Total** | **239** | **388** | **9,532** | **2,161** | **737** |
 
 **Physics banks (added 2026-12-09, Batch 1 of the all-books bank build):**
 built directly from the official textbooks on file (PECTAA Physics 9
@@ -204,6 +209,35 @@ are ~10× too small (kept out of the bank) and its co-dominance definition
 contradicts its own AB blood-group example. Biology uses the generic
 patterns: SSC 75 marks for Grades 9/10, Intermediate 80 marks for
 Grades 11/12.
+
+**Computer Science banks (added 2026-12-09, Batch 4 of the all-books bank
+build):** built the same way from the official textbooks on file (PECTAA
+Computer Science 9 EM 2025-26; PCTB Computer Science 10; PECTAA Computer
+Science 11 and 12, new 2026-27). 418 of the 732 MCQs are the books' own
+end-of-chapter questions; every chapter was topped up to **at least 20
+MCQs** with authored questions from the same chapter (NORMAL + LOGICAL
+mix; every code-output and numerical answer verified by running the code
+— C traces compiled with gcc for Grade 10, Python executed for Grades 11
+and 12). The Grade 9 book prints **no answer key**, so all of its answers
+were determined from the chapter content and the bank header says so;
+Grade 10's book MCQs were checked against the book's own Answers section
+(no wrong entries found); Grade 11's book MCQs were keyed against the
+book's printed answer key (book p.141) and Grade 12's against the worked
+solutions / answer keys printed inside each chapter's exercise. Computer Science chapters have exactly **one exercise
+each**, so each chapter carries a single topic ("Exercise N") in
+`data/exercises.js` under the book's own chapter number. Shorts are
+harvested from the books' own exercise short questions (≥ 3 per chapter)
+and longs are (a)/(b) pairs adapted from the books' long / programming
+questions (3 per chapter). Flawed book items were corrected, never
+copied: e.g. the Grade 11/12 books' printed keys err on the range()
+question (key says d; range() *creates* a sequence — b), the Unit 5
+visualization question and the Blockchain 2.0 question, and Unit 5's key
+omits its 8th answer; Grade 9's Unit 1 and Unit 8 MCQ 1s are defective as
+printed (options corrected); Grade 12's TOC misprints Chapter 1 as
+"Computer Neworks" and its Chapter 1 second MCQ set is missing from the
+book (only an orphan answer key is printed), so that chapter carries 10
+book MCQs + 12 authored. Computer Science uses the generic patterns:
+SSC 75 marks for Grades 9/10, Intermediate 80 marks for Grades 11/12.
 
 The authoritative exercise list (`data/exercises.js`) follows the textbooks:
 Maths 9–11 from the PECTAA books / MathsGuru structure (Maths 10 Ch 3 really
@@ -301,8 +335,9 @@ cti.ac.pk (hosts the official PDFs).
 
 - **Hosting** — live at https://faisale1994-hub.github.io/Paper-Generator/
   (repo `faisale1994-hub/Paper-Generator`, `main` + `gh-pages` branches).
-- **More subjects** — Biology, English, Urdu, etc., added
-  subject by subject (bank writing is the slow part, as planned).
+- **More subjects** — English, Urdu, Islamiat / Pakistan Studies and the
+  Grades 1–8 subjects, added subject by subject (bank writing is the
+  slow part, as planned).
 - **Deeper banks** — the MCQ extraction is now complete (no cap) and every
   exercise has its own questions; next depth step is past-paper questions.
 - **Nice-to-haves for later** — Urdu-medium subjects, date/session presets,
@@ -419,3 +454,13 @@ cti.ac.pk (hosts the official PDFs).
   ≥ 3 shorts per chapter, and chapter header counts equal topic sums.
   All earlier Maths/Statistics/Physics/Chemistry checks still pass
   unchanged.
+- Computer Science update (2026-12-09) re-verified in the DOM harness
+  (**145 + 3,608 checks, all passing** — the exercises suite now covers
+  all 22 banks / 388 authoritative exercises): Computer Science badges
+  read "Bank ready" for Grades 9–12; Computer Science 9 generates a valid
+  SSC paper (Total Marks 75, 15 MCQs, full-bank pool of 240); Computer
+  Science 11 generates a valid Intermediate paper (Total Marks 80,
+  20 MCQs, pool of 190); every Computer Science chapter's single topic is
+  its book exercise, with MCQs ≥ 20 and ≥ 3 shorts per chapter, and
+  chapter header counts equal topic sums. All earlier
+  Maths/Statistics/Physics/Chemistry/Biology checks still pass unchanged.

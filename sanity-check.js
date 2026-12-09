@@ -382,6 +382,44 @@ function runAll() {
   gradeBtn(10).click();
   ok(subjBtn("Biology").querySelector(".badge").textContent === "Bank ready", "Grade 10 Biology badge: Bank ready");
 
+  /* ================= Computer Science 9–12 (new banks) ================= */
+  console.log("— Computer Science 9 (SSC 75) & Computer Science 11 (Intermediate 80) —");
+  gradeBtn(9).click();
+  ok(subjBtn("Computer Science").querySelector(".badge").textContent === "Bank ready", "Grade 9 Computer Science badge: Bank ready");
+  subjBtn("Computer Science").click();
+  ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 9 Computer Science opens setup + pattern steps");
+  eq($("subjSel").value, "computer", "subject select set to computer by the flow");
+  ok($("patternBox").textContent.indexOf("Total Marks: 75") >= 0, "Computer Science 9 pattern: Total Marks 75");
+  const poolCS9 = win.PG_BANKS["computer-9"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolCS9, "Computer Science 9 available pool = full bank (" + poolCS9 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 75") >= 0, "Computer Science 9 paper header: Total Marks 75");
+  eq(paperEl().querySelectorAll(".opts").length, 15, "Computer Science 9 paper has 15 MCQs");
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let cscards = doc.querySelectorAll("#chapList .chap");
+  eq(cscards.length, win.PG_BANKS["computer-9"].chapters.length, "Computer Science 9 chapter-wise: one card per chapter");
+  cscards[0].querySelector("input[data-ch]").click();
+  cscards = doc.querySelectorAll("#chapList .chap");
+  const cstopics = cscards[0].querySelectorAll("input[data-topic]");
+  eq(cstopics.length, 1, "Computer Science 9 Ch 1 has a single topic (one exercise per chapter)");
+  ok(cscards[0].textContent.indexOf("Exercise 1") >= 0, "Computer Science 9 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+
+  gradeBtn(11).click();
+  ok(subjBtn("Computer Science").querySelector(".badge").textContent === "Bank ready", "Grade 11 Computer Science badge: Bank ready");
+  subjBtn("Computer Science").click();
+  ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, "Computer Science 11 pattern: Total Marks 80 (generic Intermediate)");
+  const poolCS11 = win.PG_BANKS["computer-11"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolCS11, "Computer Science 11 available pool = full bank (" + poolCS11 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, "Computer Science 11 paper header: Total Marks 80");
+  eq(paperEl().querySelectorAll(".opts").length, 20, "Computer Science 11 paper has 20 MCQs");
+
+  gradeBtn(12).click();
+  ok(subjBtn("Computer Science").querySelector(".badge").textContent === "Bank ready", "Grade 12 Computer Science badge: Bank ready");
+  gradeBtn(10).click();
+  ok(subjBtn("Computer Science").querySelector(".badge").textContent === "Bank ready", "Grade 10 Computer Science badge: Bank ready");
+
   /* ================= Editable overrides still work ================= */
   console.log("— Editable overrides —");
   gradeBtn(11).click();
