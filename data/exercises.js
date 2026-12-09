@@ -5,10 +5,11 @@
    Statistics 11: one exercise per chapter (Exercise 1–9; Ch 7 & 8 merged in
    the bank). Statistics 12: verified page-by-page in the PCTB book; the last
    exercise of most chapters is the book's Objective Questions set.
-   Physics, Chemistry and Biology: one exercise per chapter in the books,
+   Physics, Chemistry, Biology and Computer Science: one exercise per chapter in the books,
    so each chapter carries a single topic ("Exercise N") under the book's
    own chapter number (Chemistry 10 = Units 9–16, Chemistry 12 = Units
-   17–33; Biology 10 = Chapters 10–18, Biology 12 = Chapters 13–25). */
+   17–33; Biology 10 = Chapters 10–18, Biology 12 = Chapters 13–25;
+   Computer Science chapters are numbered 1–12 / 1–5 / 1–9 / 1–9 in Grades 9–12). */
 window.PG_EXERCISES = {
  "maths-9": {
   "1": [
@@ -1518,6 +1519,189 @@ window.PG_EXERCISES = {
   "25": [
    {
     "t": "25"
+   }
+  ]
+ },
+ "computer-9": {
+  "1": [
+   {
+    "t": "1"
+   }
+  ],
+  "2": [
+   {
+    "t": "2"
+   }
+  ],
+  "3": [
+   {
+    "t": "3"
+   }
+  ],
+  "4": [
+   {
+    "t": "4"
+   }
+  ],
+  "5": [
+   {
+    "t": "5"
+   }
+  ],
+  "6": [
+   {
+    "t": "6"
+   }
+  ],
+  "7": [
+   {
+    "t": "7"
+   }
+  ],
+  "8": [
+   {
+    "t": "8"
+   }
+  ],
+  "9": [
+   {
+    "t": "9"
+   }
+  ],
+  "10": [
+   {
+    "t": "10"
+   }
+  ],
+  "11": [
+   {
+    "t": "11"
+   }
+  ],
+  "12": [
+   {
+    "t": "12"
+   }
+  ]
+ },
+ "computer-10": {
+  "1": [
+   {
+    "t": "1"
+   }
+  ],
+  "2": [
+   {
+    "t": "2"
+   }
+  ],
+  "3": [
+   {
+    "t": "3"
+   }
+  ],
+  "4": [
+   {
+    "t": "4"
+   }
+  ],
+  "5": [
+   {
+    "t": "5"
+   }
+  ]
+ },
+ "computer-11": {
+  "1": [
+   {
+    "t": "1"
+   }
+  ],
+  "2": [
+   {
+    "t": "2"
+   }
+  ],
+  "3": [
+   {
+    "t": "3"
+   }
+  ],
+  "4": [
+   {
+    "t": "4"
+   }
+  ],
+  "5": [
+   {
+    "t": "5"
+   }
+  ],
+  "6": [
+   {
+    "t": "6"
+   }
+  ],
+  "7": [
+   {
+    "t": "7"
+   }
+  ],
+  "8": [
+   {
+    "t": "8"
+   }
+  ],
+  "9": [
+   {
+    "t": "9"
+   }
+  ]
+ },
+ "computer-12": {
+  "1": [
+   {
+    "t": "1"
+   }
+  ],
+  "2": [
+   {
+    "t": "2"
+   }
+  ],
+  "3": [
+   {
+    "t": "3"
+   }
+  ],
+  "4": [
+   {
+    "t": "4"
+   }
+  ],
+  "5": [
+   {
+    "t": "5"
+   }
+  ],
+  "6": [
+   {
+    "t": "6"
+   }
+  ],
+  "7": [
+   {
+    "t": "7"
+   }
+  ],
+  "8": [
+   {
+    "t": "8"
+   }
+  ],
+  "9": [
+   {
+    "t": "9"
    }
   ]
  }
