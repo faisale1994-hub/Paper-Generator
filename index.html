@@ -66,6 +66,33 @@
   .hint{ font-size:12.5px; color:var(--mut); margin-top:8px; }
   .warn{ background:#fdf3e3; border:1px solid #f0d9a8; color:#7a5b12; border-radius:8px; padding:9px 12px; font-size:13px; margin-top:10px; display:none; }
 
+  /* ---------- 10-second ad gate (shown before print/download) ---------- */
+  #adGate{ position:fixed; inset:0; z-index:9999; background:rgba(10,25,40,.72); align-items:center; justify-content:center; padding:16px; }
+  .adgate-box{ background:#fff; border-radius:14px; max-width:420px; width:100%; padding:22px 20px; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+  .adgate-box h2{ margin:0 0 6px; font-size:19px; color:var(--brand); }
+  .adgate-sub{ margin:0 0 14px; font-size:13.5px; color:var(--mut); }
+  #ad-gate-slot{ width:300px; max-width:100%; height:250px; margin:0 auto; }
+  .adgate-placeholder{ width:300px; max-width:100%; height:250px; margin:0 auto; border:1.5px dashed var(--line); border-radius:8px; background:#f7fafc; color:var(--mut); display:flex; align-items:center; justify-content:center; font-size:13px; letter-spacing:2px; text-transform:uppercase; }
+  .adgate-count{ font-size:44px; font-weight:800; color:var(--brand); margin:12px 0 6px; line-height:1; }
+  .adgate-btn{ width:100%; }
+  .adgate-btn:disabled{ background:#9fb3c8; cursor:not-allowed; }
+  .adgate-close{ background:none; color:var(--mut); font-size:13px; margin-top:10px; padding:6px 10px; }
+
+  /* ---------- Adsterra page banners (banner-only; all .no-print) ---------- */
+  .pg-ad-top{ width:468px; max-width:100%; height:60px; margin:14px auto 0; text-align:center; }
+  @media (max-width:560px){ .pg-ad-top{ display:none; } }
+  /* Right-side rail (160x600 + 160x300) — large desktops only, fixed so it
+     never overlaps the centred .wrap (max-width 980px); mirrors MathsGuru. */
+  .pg-ad-rail{ display:none; }
+  @media (min-width:1450px){
+    .pg-ad-rail{ display:block; position:fixed; right:14px; top:92px; width:160px; max-height:calc(100vh - 106px); overflow-y:auto; scrollbar-width:none; z-index:30; text-align:center; }
+    .pg-ad-rail::-webkit-scrollbar{ display:none; }
+    .pg-ad-rail .pg-ad{ margin:0 auto 20px; }
+    .pg-ad-rail .pg-ad:last-child{ margin-bottom:0; }
+  }
+  .pg-ad-mobile{ display:none; width:320px; max-width:100%; height:50px; margin:12px auto 2px; text-align:center; }
+  @media (max-width:768px){ .pg-ad-mobile{ display:block; } }
+
   /* ---------- the paper ---------- */
   #paperArea{ display:none; }
   .paper{ background:#fff; border:1px solid var(--line); border-radius:6px; padding:28px 34px; font-family:'Times New Roman', Times, serif; color:#000; }
@@ -101,10 +128,113 @@
   .keygrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:5px 14px; font-size:14.5px; margin-top:10px; }
   .footer-note{ text-align:center; color:var(--mut); font-size:12px; padding:10px; }
 
+  /* ---------- language option (English / اردو / Both) — sits in the Paper
+     Pattern card, immediately above the Chapters & Topics options ---------- */
+  .langsel{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:2px 0 8px; }
+  .langsel .lang-lbl{ font-size:13px; font-weight:600; color:#333; margin-right:2px; }
+  .langsel label{ display:flex; gap:6px; align-items:center; background:#f2f8fc; border:1.5px solid var(--line); border-radius:20px; padding:5px 14px; font-size:13.5px; font-weight:600; color:var(--ink); cursor:pointer; }
+  .langsel label:hover{ border-color:var(--brand2); background:#e8f3fa; }
+  .langsel label:has(input:checked){ border-color:var(--brand); background:#dceefb; }
+  body.lang-ur header.top{ direction:rtl; }
+  body.lang-ur .wrap .card{ direction:rtl; text-align:right; }
+  body.lang-ur .footer-note{ direction:rtl; }
+  body.lang-ur input[type=text], body.lang-ur input[type=date]{ text-align:right; }
+  body.lang-ur .subj-btn{ text-align:right; }
+  body.lang-ur .subj-btn .badge{ float:left; margin-left:0; margin-right:8px; }
+  body.lang-ur .topics{ margin:8px 24px 2px 0; }
+  .urtext{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; }
+  .ui-urline{ display:block; font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; line-height:2.1; font-size:12.5px; font-weight:400; }
+  .pb-ur{ display:block; font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; line-height:2.1; }
+  /* printed paper: Urdu chrome lines and Urdu question lines */
+  .paper .urchrome{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; line-height:2.1; }
+  .paper h3.sec .urchrome{ display:block; font-size:15.5px; }
+  .paper .secnote .urchrome{ display:block; text-align:right; direction:rtl; }
+  .paper .instr .urchrome{ display:block; text-align:right; direction:rtl; }
+  .paper .keynote-ur{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; line-height:2.1; font-size:14.5px; }
+  .paper .q-ur{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; font-size:15.5px; line-height:2.1; margin:0 0 9px; }
+  .paper .opts-ur{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; margin:2px 0 0; font-size:14.5px; line-height:2; }
+  .paper .opts-ur span{ margin-left:22px; white-space:nowrap; }
+
+  /* ---------- sign-in gate (Firebase Auth — same system as MathsGuru) ----------
+     Signed out: only the front cover, then the Sign In / Sign Up card, the
+     verify-your-email screen or the email-action screen. Signed in and
+     email-verified: the gate classes come off and the full generator shows. */
+  .auth-btns{ margin-top:10px; display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; }
+  .auth-btns .auth-link{ background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.55); padding:6px 14px; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; }
+  .auth-btns .auth-link:hover{ background:rgba(255,255,255,.32); }
+  .auth-btns .auth-link.primary{ background:#fff; color:var(--brand); }
+  .user-chip{ display:none; align-items:center; gap:10px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.55); border-radius:20px; padding:4px 6px 4px 14px; font-size:13px; font-weight:600; color:#fff; max-width:100%; }
+  .user-chip span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .user-chip button{ background:#fff; color:var(--brand); border-radius:16px; padding:5px 12px; font-size:12.5px; font-weight:700; }
+  #coverPage, #verifyPage, #actionPage{ display:none; }
+  body.gate-cover .wrap, body.gate-verify .wrap, body.gate-action .wrap{ display:none; }
+  body.gate-cover #coverPage{ display:flex; }
+  body.gate-verify #verifyPage{ display:flex; }
+  body.gate-action #actionPage{ display:flex; }
+  body.gate-locked.gate-auth .wrap > *:not(#account){ display:none !important; }
+  body:not(.gate-locked) #account{ display:none; }
+  body.gate-locked .pg-ad-top, body.gate-locked .pg-ad-rail, body.gate-locked .pg-ad-mobile{ display:none !important; }
+  .cover{ flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:calc(100vh - 150px); min-height:calc(100svh - 150px); padding:48px 20px 90px; background:linear-gradient(to top, #dceef9 0%, rgba(220,238,249,0) 55%), var(--bg); }
+  .cover-logo{ font-size:34px; font-weight:800; color:var(--brand); letter-spacing:.3px; }
+  .cover-info{ max-width:620px; margin-top:22px; text-align:left; color:#444; font-size:15px; line-height:1.6; }
+  .cover-info h2{ text-align:center; color:var(--ink); font-size:24px; margin:0 0 8px; }
+  .cover-info p{ margin:10px 0 0; }
+  .cover-info h3{ color:var(--brand); font-size:16px; margin:18px 0 6px; }
+  .cover-info ul, .cover-info ol{ margin:0; padding-left:22px; }
+  .cover-info li{ margin:4px 0; }
+  .cover-info .cover-credit{ text-align:center; font-style:italic; margin-top:20px; color:var(--mut); }
+  body.lang-ur .cover-info{ text-align:right; }
+  body.lang-ur .cover-info h2, body.lang-ur .cover-info .cover-credit{ text-align:center; }
+  body.lang-ur .cover-info ul, body.lang-ur .cover-info ol{ padding-left:0; padding-right:22px; }
+  .cover-msg{ display:none; margin-top:22px; max-width:46ch; background:#fdecea; color:var(--ink); border:1px solid #e6b0aa; border-radius:8px; padding:12px 16px; font-size:14px; }
+  .cover-msg.show{ display:block; }
+  .cover-btns{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:30px; }
+  .cover-btns button{ padding:13px 32px; font-size:15.5px; border-radius:8px; }
+  .cover-btns .btn-main{ background:var(--brand); color:#fff; }
+  .cover-btns .btn-ghost2{ background:#fff; color:var(--brand); border:1.5px solid var(--brand2); }
+  .auth-card{ max-width:480px; margin:6px auto 0; }
+  .auth-tabs{ display:flex; gap:8px; margin-bottom:16px; }
+  .auth-tabs button{ flex:1; background:#e8eff5; color:var(--brand); border-radius:8px; padding:10px; font-size:14.5px; font-weight:700; }
+  .auth-tabs button[aria-selected="true"]{ background:var(--brand); color:#fff; }
+  .auth-screen-title{ font-size:17px; font-weight:800; letter-spacing:.02em; color:var(--ink); margin:0 0 10px; }
+  .auth-form{ display:grid; gap:12px; }
+  .auth-form[hidden]{ display:none; }
+  .auth-form label{ font-weight:700; font-size:13px; display:grid; gap:6px; color:var(--brand); text-align:left; }
+  body.lang-ur .auth-form label{ text-align:right; }
+  .auth-form input[type=text], .auth-form input[type=email], .auth-form input[type=password]{ width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:6px; font-size:14.5px; background:#fff; }
+  .auth-form input:focus{ outline:none; border-color:var(--brand2); box-shadow:0 0 0 3px rgba(46,134,193,.18); }
+  .remember-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .auth-form label.remember{ display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:13.5px; color:#444; cursor:pointer; }
+  .auth-form label.remember input{ width:17px; height:17px; margin:0; accent-color:var(--brand); }
+  .remember-row a{ font-size:13.5px; font-weight:600; color:var(--brand2); text-decoration:none; }
+  .remember-row a:hover{ text-decoration:underline; }
+  .auth-submit{ width:100%; padding:13px 20px; font-size:15.5px; }
+  .auth-switch{ text-align:center; margin:2px 0 0; color:var(--mut); font-size:14px; }
+  .auth-switch a{ color:var(--brand2); font-weight:700; text-decoration:none; }
+  .auth-switch a:hover{ text-decoration:underline; }
+  .auth-msg{ border-radius:8px; padding:11px 13px; font-size:13.5px; display:none; line-height:1.5; }
+  .auth-msg.show{ display:block; }
+  .auth-msg.ok{ background:#e8f6ee; border:1px solid #a9dfbf; }
+  .auth-msg.err{ background:#fdecea; border:1px solid #e6b0aa; }
+  .verify-card{ width:100%; max-width:520px; text-align:left; background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  body.lang-ur .verify-card{ text-align:right; }
+  .verify-card p{ color:#444; margin:10px 0 0; line-height:1.6; font-size:14.5px; }
+  .verify-email{ font-weight:700; color:var(--brand); word-break:break-all; }
+  .verify-actions{ display:grid; gap:10px; margin-top:18px; }
+  .verify-actions button{ width:100%; padding:13px 20px; font-size:15px; border-radius:8px; }
+  .verify-actions .btn-main{ background:var(--brand); color:#fff; }
+  .verify-actions .btn-ghost2{ background:#e8eff5; color:var(--brand); }
+  .verify-actions button[disabled]{ opacity:.55; cursor:default; }
+  .verify-signout{ text-align:center; margin:16px 0 0; }
+  .verify-signout a{ color:var(--brand2); font-weight:700; text-decoration:none; }
+  .verify-signout a:hover{ text-decoration:underline; }
+
   @media (max-width:640px){ .paper{ padding:18px 14px; } .paper .opts span{ display:block; margin:2px 0; } }
   @media print{
     body{ background:#fff; }
     header.top, .no-print{ display:none !important; }
+    #adGate{ display:none !important; }
+    #coverPage, #verifyPage, #actionPage, #account{ display:none !important; }
     .wrap{ max-width:none; padding:0; }
     #paperArea{ display:block !important; }
     .paper{ border:none; border-radius:0; padding:6mm 8mm; }
@@ -112,22 +242,133 @@
   }
 </style>
 </head>
-<body>
+<body class="gate-locked gate-cover">
 <header class="top">
-  <h1>📄 Paper Generator</h1>
-  <p>Punjab Board (BISE) Pattern — Books → Grade → Subject → Paper Pattern → Paper</p>
+  <h1 id="appTitle">📄 Paper Generator</h1>
+  <p id="appSub">Punjab Board (BISE) Pattern — Books → Grade → Subject → Paper Pattern → Paper</p>
   <div class="app-links">
-    <a href="PaperGenerator.apk" download>⬇️ Mobile App</a>
-    <a href="https://paper.mathsgurupk.com/" target="_blank" rel="noopener">🌐 Web</a>
+    <a id="appMobile" href="PaperGenerator.apk" download>⬇️ Mobile App</a>
+    <a id="appWeb" href="https://paper.mathsgurupk.com/" target="_blank" rel="noopener">🌐 Web</a>
+  </div>
+  <div class="auth-btns no-print">
+    <span class="user-chip" id="userChip"><span id="userChipName"></span><button type="button" id="logoutBtn">Sign Out</button></span>
+    <button type="button" class="auth-link" id="loginLink">Sign In</button>
+    <button type="button" class="auth-link primary" id="signupLink">Sign Up</button>
   </div>
 </header>
 
+<!-- ================= FRONT COVER (sign-in gate) ================= -->
+<section id="coverPage" class="cover" aria-label="Welcome to Paper Generator">
+  <div class="cover-logo" aria-hidden="true">📄 Paper Generator</div>
+  <div class="cover-info">
+    <h2 id="coverWelcomeH">Welcome to Paper Generator 📄</h2>
+    <p id="coverIntro">Make Punjab Board (BISE) pattern exam papers in minutes — pick a grade and subject, tick the chapters you want, and get a print-ready paper with MCQs, short and long questions and a full answer key.</p>
+    <h3 id="coverGetH">What you get here:</h3>
+    <ul id="coverGetList"></ul>
+    <h3 id="coverHowH">How it works:</h3>
+    <ol id="coverHowList"></ol>
+    <p class="cover-credit" id="coverCredit">By MathsGuru — Muhammad Faisal Ejaz. Made for Punjab Board teachers and students.</p>
+  </div>
+  <div class="cover-msg" id="coverMsg" role="alert"></div>
+  <div class="cover-btns">
+    <button type="button" class="btn-main" id="coverLoginBtn">Sign In</button>
+    <button type="button" class="btn-ghost2" id="coverSignupBtn">Create Account</button>
+  </div>
+</section>
+
+<!-- ================= VERIFY YOUR EMAIL ================= -->
+<section id="verifyPage" class="cover" aria-label="Verify your email">
+  <div class="cover-logo" aria-hidden="true">📄 Paper Generator</div>
+  <div class="verify-card">
+    <h2 class="auth-screen-title" id="verifyTitle">VERIFY YOUR EMAIL</h2>
+    <p><span id="verifySentTo">A verification link has been sent to</span> <span class="verify-email" id="verifyEmail"></span>.</p>
+    <p id="verifyHelp">Open Gmail, click the link in the email, then come back here and press the button below. The Paper Generator opens as soon as your email is verified.</p>
+    <div class="auth-msg" id="verifyMsg" aria-live="polite"></div>
+    <div class="verify-actions">
+      <button type="button" class="btn-main" id="verifyContinueBtn">I have verified — Continue</button>
+      <button type="button" class="btn-ghost2" id="verifyResendBtn">Resend verification email</button>
+    </div>
+    <p class="verify-signout"><a href="#" id="verifySignOutLink">Sign Out</a></p>
+  </div>
+</section>
+
+<!-- ================= EMAIL ACTION (verification link landing) ================= -->
+<section id="actionPage" class="cover" aria-label="Email action">
+  <div class="cover-logo" aria-hidden="true">📄 Paper Generator</div>
+  <div class="verify-card">
+    <h2 class="auth-screen-title" id="actionTitle">VERIFYING YOUR EMAIL</h2>
+    <p id="actionText">Please wait — we are checking your verification link…</p>
+    <div class="verify-actions">
+      <button type="button" class="btn-main" id="actionBtn" style="display:none">Go to Sign In</button>
+    </div>
+  </div>
+</section>
+
+<!-- Adsterra 468x60 banner — under the site header (hidden on small screens) -->
+<div class="pg-ad-top no-print" role="complementary" aria-label="Advertisement">
+<script>
+  atOptions = {
+    'key' : 'bfdb12b37972d04f9b22ff8668ff249c',
+    'format' : 'iframe',
+    'height' : 60,
+    'width' : 468,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/bfdb12b37972d04f9b22ff8668ff249c"></script>
+</div>
+
 <div class="wrap">
+  <!-- ================= ACCOUNT: SIGN UP / SIGN IN ================= -->
+  <div class="card" id="account">
+    <h2 id="accountHeading">Create your Paper Generator account</h2>
+    <p id="accountSub" style="font-size:14px;color:var(--mut);margin:0 0 14px">Sign up free to make and print Punjab Board pattern papers. Already have an account? Sign in below.</p>
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" id="tabSignup" aria-selected="true">Sign Up</button>
+        <button type="button" role="tab" id="tabLogin" aria-selected="false">Sign In</button>
+      </div>
+
+      <form class="auth-form" id="signupForm" novalidate>
+        <h3 class="auth-screen-title" id="signupTitle">SIGN UP</h3>
+        <label><span id="suNameLbl">Name</span>
+          <input type="text" id="suName" autocomplete="name" placeholder="e.g. Ali Khan">
+        </label>
+        <label><span id="suEmailLbl">Email / Username</span>
+          <input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label><span id="suPasswordLbl">Password</span>
+          <input type="password" id="suPassword" autocomplete="new-password" placeholder="At least 6 characters">
+        </label>
+        <div class="auth-msg" id="signupMsg" aria-live="polite"></div>
+        <button class="btn-main auth-submit" type="submit" id="signupSubmit">Sign Up</button>
+        <p class="auth-switch"><span id="toLoginQ">Already have an account?</span> <a href="#" id="toLoginLink">Sign In</a></p>
+      </form>
+
+      <form class="auth-form" id="loginForm" hidden novalidate>
+        <h3 class="auth-screen-title" id="loginTitle">SIGN IN</h3>
+        <label><span id="liEmailLbl">Username</span>
+          <input type="email" id="liEmail" autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label><span id="liPasswordLbl">Password</span>
+          <input type="password" id="liPassword" autocomplete="current-password" placeholder="Your password">
+        </label>
+        <div class="remember-row">
+          <label class="remember"><input type="checkbox" id="rememberMe"> <span id="rememberTxt">Remember Me</span></label>
+          <a href="#" id="forgotLink">Forgot Password?</a>
+        </div>
+        <div class="auth-msg" id="loginMsg" aria-live="polite"></div>
+        <button class="btn-main auth-submit" type="submit" id="loginSubmit">Sign In</button>
+        <p class="auth-switch"><span id="toSignupQ">Don’t have an account?</span> <a href="#" id="toSignupLink">Sign Up</a></p>
+      </form>
+    </div>
+  </div>
+
   <!-- ================= BOOKS: GRADE ================= -->
   <div class="card no-print" id="booksCard">
-    <h2>1. Books — Choose a Grade</h2>
+    <h2 id="booksH">1. Books — Choose a Grade</h2>
     <div class="grades" id="gradeGrid"></div>
-    <div class="hint">Pick a grade to see its subjects, then check the paper pattern and generate the paper. Question banks are ready for <b>Mathematics</b>, <b>English</b> and <b>Urdu (Grades 1–12)</b>, <b>Islamiat (Grades 1–11)</b>, <b>General Science (Grades 1–8)</b>, <b>Social Studies (Grades 4–8)</b>, <b>Computer Science (Grades 6–12)</b>, <b>Physics</b>, <b>Chemistry</b> and <b>Biology (Grades 9–12)</b>, <b>Statistics (Grades 11–12)</b> and <b>Pakistan Studies (Grades 9, 10, 12)</b>; only Computer (Grades 3–5) and Social Studies (Grade 3) are still coming soon.</div>
+    <div class="hint" id="booksHint">Pick a grade to see its subjects, then check the paper pattern and generate the paper. Question banks are ready for <b>Mathematics</b>, <b>English</b> and <b>Urdu (Grades 1–12)</b>, <b>Islamiat (Grades 1–11)</b>, <b>General Science (Grades 1–8)</b>, <b>Social Studies (Grades 4–8)</b>, <b>Computer Science (Grades 6–12)</b>, <b>Physics</b>, <b>Chemistry</b> and <b>Biology (Grades 9–12)</b>, <b>Statistics (Grades 11–12)</b>, <b>Pakistan Studies (Grades 9, 10, 12)</b> and <b>Economics (Grades 11–12, with Urdu companion bank)</b>; only Computer (Grades 3–5) and Social Studies (Grade 3) are still coming soon.</div>
   </div>
 
   <!-- ================= BOOKS: SUBJECTS ================= -->
@@ -141,7 +382,7 @@
 
   <!-- ================= COMING SOON ================= -->
   <div class="card no-print" id="soonCard" style="display:none">
-    <h2>📚 Question Bank Coming Soon</h2>
+    <h2 id="soonH">📚 Question Bank Coming Soon</h2>
     <p id="soonText" style="font-size:14.5px;line-height:1.6;margin:0"></p>
     <div class="btns">
       <button type="button" class="btn-ghost" id="backSubjectsBtn">← Back to Subjects</button>
@@ -151,20 +392,20 @@
 
   <!-- ================= SETUP ================= -->
   <div class="card no-print" id="setupCard" style="display:none">
-    <h2>3. Paper Setup</h2>
+    <h2 id="setupH">3. Paper Setup</h2>
     <div class="row">
       <div>
-        <label class="lbl" for="instName">Institute / School Name (printed on the paper)</label>
+        <label class="lbl" id="lblInst" for="instName">Institute / School Name (printed on the paper)</label>
         <input type="text" id="instName" value="Lakes International College for Boys &amp; Girls Multan" placeholder="Institute name printed on the paper">
       </div>
       <div>
-        <label class="lbl" for="examName">Examination / Session</label>
+        <label class="lbl" id="lblExam" for="examName">Examination / Session</label>
         <input type="text" id="examName" placeholder="e.g. Monthly Test — December 2026">
       </div>
     </div>
     <div class="row">
       <div>
-        <label class="lbl" for="classSel">Class</label>
+        <label class="lbl" id="lblClass" for="classSel">Class</label>
         <select id="classSel">
           <option value="1">Class 1</option>
           <option value="2">Class 2</option>
@@ -181,32 +422,32 @@
         </select>
       </div>
       <div>
-        <label class="lbl" for="subjSel">Subject</label>
+        <label class="lbl" id="lblSubject" for="subjSel">Subject</label>
         <select id="subjSel"></select>
       </div>
       <div>
-        <label class="lbl" for="timeInp">Time Allowed</label>
+        <label class="lbl" id="lblTime" for="timeInp">Time Allowed</label>
         <input type="text" id="timeInp" value="3 Hours">
       </div>
     </div>
 
     <div class="row">
       <div style="flex:2 1 320px">
-        <label class="lbl" for="subjLineInp">Subject Line (printed after “Subject:” — edit freely, incl. the T. Q / B blanks)</label>
+        <label class="lbl" id="lblSubjLine" for="subjLineInp">Subject Line (printed after “Subject:” — edit freely, incl. the T. Q / B blanks)</label>
         <input type="text" id="subjLineInp">
       </div>
       <div>
-        <label class="lbl" for="classLabelInp">Class Label (printed on the paper)</label>
+        <label class="lbl" id="lblClassLabel" for="classLabelInp">Class Label (printed on the paper)</label>
         <input type="text" id="classLabelInp">
       </div>
     </div>
     <div class="row">
       <div>
-        <label class="lbl" for="dateInp">Date (printed on the paper)</label>
+        <label class="lbl" id="lblDate" for="dateInp">Date (printed on the paper)</label>
         <input type="date" id="dateInp">
       </div>
       <div>
-        <label class="lbl" for="marksInp">Total Marks (auto from the pattern — edit to override)</label>
+        <label class="lbl" id="lblMarks" for="marksInp">Total Marks (auto from the pattern — edit to override)</label>
         <input type="text" id="marksInp" inputmode="numeric">
       </div>
     </div>
@@ -220,28 +461,35 @@
   <div class="card no-print" id="patternCard" style="display:none">
     <h2 id="patternTitle">4. Paper Pattern</h2>
 
-    <label class="lbl">Pattern (auto — Punjab Board / BISE)</label>
+    <label class="lbl" id="lblPattern">Pattern (auto — Punjab Board / BISE)</label>
     <div class="pattern-box" id="patternBox"></div>
 
-    <label class="lbl">Paper Type</label>
+    <label class="lbl" id="lblPaperType">Paper Type</label>
     <div class="radio-row">
-      <label><input type="radio" name="ptype" value="full" checked> Full Book Paper</label>
-      <label><input type="radio" name="ptype" value="chapter"> Chapter-wise Paper</label>
+      <label><input type="radio" name="ptype" value="full" checked> <span id="ptypeFullTxt">Full Book Paper</span></label>
+      <label><input type="radio" name="ptype" value="chapter"> <span id="ptypeChapterTxt">Chapter-wise Paper</span></label>
     </div>
 
-    <label class="lbl">Syllabus</label>
+    <label class="lbl" id="lblSyllabus">Syllabus</label>
     <div class="radio-row">
-      <label><input type="checkbox" id="smartChk" checked> Smart Syllabus — PECTAA (ALP) 2027, reduced syllabus only</label>
+      <label><input type="checkbox" id="smartChk" checked> <span id="smartChkTxt">Smart Syllabus — PECTAA (ALP) 2027, reduced syllabus only</span></label>
     </div>
     <div class="hint" id="smartHint"></div>
 
-    <label class="lbl">Chapters &amp; Topics <span style="font-weight:400;color:var(--mut)">(tick the chapters to include — ticked chapters open their topics)</span></label>
+    <div class="langsel no-print" role="radiogroup" aria-label="Language">
+      <span class="lang-lbl" id="langLbl">Language / زبان</span>
+      <label><input type="radio" name="lang" value="en" checked> English</label>
+      <label><input type="radio" name="lang" value="ur"> اردو (Urdu)</label>
+      <label><input type="radio" name="lang" value="both"> Both — دونوں</label>
+    </div>
+
+    <label class="lbl"><span id="lblChaptersTxt">Chapters &amp; Topics</span> <span id="chaptersNoteTxt" style="font-weight:400;color:var(--mut)">(tick the chapters to include — ticked chapters open their topics)</span></label>
     <div class="chapters" id="chapList"></div>
     <div class="hint" id="chapHint"></div>
     <div class="hint" id="topicHint"><b>Topic filter:</b> MCQs <b>and</b> short questions are filtered exactly by exercise (topic) — every exercise of every chapter is listed with its own questions. Long questions are stored chapter-wise, so they are drawn from the whole chapter while at least one of its topics is ticked — untick <b>all</b> topics of a chapter to leave that chapter out completely.</div>
 
     <div class="radio-row" style="margin-top:12px">
-      <label><input type="checkbox" id="keyChk" checked> Include Answer Key (MCQs) — printed on a separate page</label>
+      <label><input type="checkbox" id="keyChk" checked> <span id="keyChkTxt">Include Answer Key (MCQs) — printed on a separate page</span></label>
     </div>
 
     <div class="warn" id="warnBox"></div>
@@ -251,13 +499,70 @@
       <button class="btn-ghost" id="reBtn">🔀 Regenerate (reshuffle)</button>
       <button class="btn-print" id="printBtn">🖨️ Print Paper</button>
     </div>
-    <div class="hint">Tip: “Regenerate” picks a fresh set of questions every time. In the print dialog, the setup form is hidden automatically — only the paper (and the answer key, if ticked) prints.</div>
+    <div class="hint" id="genTip">Tip: “Regenerate” picks a fresh set of questions every time. In the print dialog, the setup form is hidden automatically — only the paper (and the answer key, if ticked) prints.</div>
   </div>
 
   <!-- ================= PAPER ================= -->
   <div id="paperArea"></div>
 
-  <div class="footer-note no-print">Paper Generator — Books flow: Grade → Subject → Paper Pattern → Paper. Question banks ready for Mathematics, English and Urdu (Grades 1–12), Islamiat (Grades 1–11), General Science (Grades 1–8), Social Studies (Grades 4–8), Computer Science (Grades 6–12), Physics, Chemistry and Biology (Grades 9–12), Statistics (Grades 11–12) and Pakistan Studies (Grades 9, 10, 12).</div>
+  <!-- ================= AD GATE: 10-second ad before print/download ================= -->
+  <div id="adGate" class="no-print" role="dialog" aria-modal="true" aria-labelledby="adGateTitle" style="display:none">
+    <div class="adgate-box">
+      <h2 id="adGateTitle">Your paper is being prepared…</h2>
+      <p class="adgate-sub">Please wait <b><span id="adGateCount">10</span> seconds</b> — your paper will be ready to download / print right after this short ad.</p>
+      <!-- AD SLOT: Adsterra 300x250 unit (key 384400253b786a6727142265d7be94a8),
+           loaded lazily by loadAdGateAd() the first time the gate opens. -->
+      <div id="ad-gate-slot"></div>
+      <div class="adgate-count" id="adGateBig">10</div>
+      <button class="btn-print adgate-btn" id="adGateBtn" disabled>Please wait…</button>
+      <br>
+      <button class="adgate-close" id="adGateClose" style="display:none">✕ Close</button>
+    </div>
+  </div>
+
+  <!-- Adsterra right-side rail: 160x600 + 160x300 (large desktops only, fixed) -->
+  <div class="pg-ad-rail no-print" role="complementary" aria-label="Advertisements">
+    <div class="pg-ad">
+<script>
+  atOptions = {
+    'key' : '2d146f38028a3a3b113208b96f54f06a',
+    'format' : 'iframe',
+    'height' : 600,
+    'width' : 160,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/2d146f38028a3a3b113208b96f54f06a"></script>
+    </div>
+    <div class="pg-ad">
+<script>
+  atOptions = {
+    'key' : '6b76a376a5592ef1f9b3df4bcfd4e329',
+    'format' : 'iframe',
+    'height' : 300,
+    'width' : 160,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/6b76a376a5592ef1f9b3df4bcfd4e329"></script>
+    </div>
+  </div>
+
+  <div class="footer-note no-print" id="footerNote">Paper Generator — Books flow: Grade → Subject → Paper Pattern → Paper. Question banks ready for Mathematics, English and Urdu (Grades 1–12), Islamiat (Grades 1–11), General Science (Grades 1–8), Social Studies (Grades 4–8), Computer Science (Grades 6–12), Physics, Chemistry and Biology (Grades 9–12), Statistics (Grades 11–12), Pakistan Studies (Grades 9, 10, 12) and Economics (Grades 11–12, with Urdu companion bank).</div>
+
+  <!-- Adsterra 320x50 — mobile-only, at the page foot -->
+  <div class="pg-ad-mobile no-print" role="complementary" aria-label="Advertisement">
+<script>
+  atOptions = {
+    'key' : '3c7466d5ffa0eba61e23029f5338e0dc',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/3c7466d5ffa0eba61e23029f5338e0dc"></script>
+  </div>
 </div>
 
 <script src="data/bank-maths-9.js"></script>
@@ -296,6 +601,8 @@
 <script src="data/bank-pakstudies-9.js"></script>
 <script src="data/bank-pakstudies-10.js"></script>
 <script src="data/bank-pakstudies-12.js"></script>
+<script src="data/bank-economics-11.js"></script>
+<script src="data/bank-economics-12.js"></script>
 <script src="data/bank-maths-2.js"></script>
 <script src="data/bank-maths-3.js"></script>
 <script src="data/bank-maths-1.js"></script>
@@ -345,27 +652,49 @@
 <script src="data/bank-computer-7.js"></script>
 <script src="data/bank-computer-8.js"></script>
 <script src="data/bank-maths-9-sl.js"></script>
+<script src="data/bank-maths-9-ur.js"></script>
 <script src="data/bank-maths-10-sl.js"></script>
+<script src="data/bank-maths-10-ur.js"></script>
 <script src="data/bank-maths-11-sl.js"></script>
+<script src="data/bank-maths-11-ur.js"></script>
 <script src="data/bank-maths-12-sl.js"></script>
+<script src="data/bank-maths-12-ur.js"></script>
 <script src="data/bank-stats-11-sl.js"></script>
+<script src="data/bank-stats-11-ur.js"></script>
 <script src="data/bank-stats-12-sl.js"></script>
+<script src="data/bank-stats-12-ur.js"></script>
 <script src="data/bank-physics-9-sl.js"></script>
+<script src="data/bank-physics-9-ur.js"></script>
 <script src="data/bank-physics-10-sl.js"></script>
+<script src="data/bank-physics-10-ur.js"></script>
 <script src="data/bank-physics-11-sl.js"></script>
+<script src="data/bank-physics-11-ur.js"></script>
 <script src="data/bank-physics-12-sl.js"></script>
+<script src="data/bank-physics-12-ur.js"></script>
 <script src="data/bank-chemistry-9-sl.js"></script>
+<script src="data/bank-chemistry-9-ur.js"></script>
 <script src="data/bank-chemistry-10-sl.js"></script>
+<script src="data/bank-chemistry-10-ur.js"></script>
 <script src="data/bank-chemistry-11-sl.js"></script>
+<script src="data/bank-chemistry-11-ur.js"></script>
 <script src="data/bank-chemistry-12-sl.js"></script>
+<script src="data/bank-chemistry-12-ur.js"></script>
 <script src="data/bank-biology-9-sl.js"></script>
+<script src="data/bank-biology-9-ur.js"></script>
 <script src="data/bank-biology-10-sl.js"></script>
+<script src="data/bank-biology-10-ur.js"></script>
 <script src="data/bank-biology-11-sl.js"></script>
+<script src="data/bank-biology-11-ur.js"></script>
 <script src="data/bank-biology-12-sl.js"></script>
+<script src="data/bank-biology-12-ur.js"></script>
 <script src="data/bank-computer-9-sl.js"></script>
+<script src="data/bank-computer-9-ur.js"></script>
 <script src="data/bank-computer-10-sl.js"></script>
+<script src="data/bank-computer-10-ur.js"></script>
 <script src="data/bank-computer-11-sl.js"></script>
+<script src="data/bank-computer-11-ur.js"></script>
 <script src="data/bank-computer-12-sl.js"></script>
+<script src="data/bank-computer-12-ur.js"></script>
 <script src="data/bank-english-9-sl.js"></script>
 <script src="data/bank-english-10-sl.js"></script>
 <script src="data/bank-english-11-sl.js"></script>
@@ -378,8 +707,15 @@
 <script src="data/bank-islamiat-10-sl.js"></script>
 <script src="data/bank-islamiat-11-sl.js"></script>
 <script src="data/bank-pakstudies-9-sl.js"></script>
+<script src="data/bank-pakstudies-9-ur.js"></script>
 <script src="data/bank-pakstudies-10-sl.js"></script>
+<script src="data/bank-pakstudies-10-ur.js"></script>
 <script src="data/bank-pakstudies-12-sl.js"></script>
+<script src="data/bank-pakstudies-12-ur.js"></script>
+<script src="data/bank-economics-11-sl.js"></script>
+<script src="data/bank-economics-12-sl.js"></script>
+<script src="data/bank-economics-11-ur.js"></script>
+<script src="data/bank-economics-12-ur.js"></script>
 <script src="data/bank-maths-2-sl.js"></script>
 <script src="data/bank-maths-3-sl.js"></script>
 <script src="data/bank-maths-1-sl.js"></script>
@@ -430,10 +766,63 @@
 <script src="data/bank-computer-8-sl.js"></script>
 <script src="data/smart-syllabus.js"></script>
 <script src="data/exercises.js"></script>
+<script src="data/lang.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- language option: English / اردو (Urdu) / Both (دونوں) ----------
+     LANG = "en" | "ur" | "both", saved in localStorage as "pg_lang".
+     "en"   — the original site, byte-for-byte.
+     "ur"   — Urdu interface (RTL) and Urdu paper chrome; question content
+              uses the bank's Urdu translation fields (qu/ou/au/bu) when a
+              question carries them, else the banked text.
+     "both" — bilingual board style: short UI labels show English + Urdu,
+              paper chrome prints English with the Urdu line under it, and
+              each question prints English first, then its Urdu translation
+              where one exists. See data/lang.js for the string tables and
+              the optional bank translation-field spec. */
+  var I18N = window.PG_I18N || { en: {}, ur: {}, subjectsUr: {}, classUr: {} };
+  var LANG = "en";
+  try { LANG = localStorage.getItem("pg_lang") || "en"; } catch (e) {}
+  if (LANG !== "en" && LANG !== "ur" && LANG !== "both") LANG = "en";
+  function fmt(s, params){
+    s = String(s == null ? "" : s);
+    if (params) s = s.replace(/\{(\w+)\}/g, function(m, k){ return params[k] != null ? params[k] : m; });
+    return s;
+  }
+  // Primary-language string: Urdu in "ur" mode, English otherwise.
+  function T(key, params){ var d = (LANG === "ur" ? I18N.ur : I18N.en) || {}; return fmt(d[key] != null ? d[key] : (I18N.en[key] || key), params); }
+  function Tur(key, params){ return fmt((I18N.ur || {})[key] != null ? I18N.ur[key] : (I18N.en[key] || key), params); }
+  function Ten(key, params){ return fmt((I18N.en || {})[key] != null ? I18N.en[key] : key, params); }
+  // Short UI label: bilingual "English — اردو" in Both mode.
+  function TB(key, params){
+    if (LANG === "both" && I18N.ur[key] != null && I18N.en[key] != null) return fmt(I18N.en[key], params) + " — " + fmt(I18N.ur[key], params);
+    return T(key, params);
+  }
+  // Long block (hint/footer): English only, Urdu only, or English block with
+  // the Urdu block under it in Both mode. Values may contain markup.
+  function blockHtml(key){
+    if (LANG === "ur") return Tur(key);
+    if (LANG === "both" && I18N.ur[key] != null) return Ten(key) + "<span class='ui-urline'>" + Tur(key) + "</span>";
+    return Ten(key);
+  }
+  function subjDisplay(enName){
+    var ur = (I18N.subjectsUr || {})[enName];
+    if (LANG === "ur") return ur || enName;
+    if (LANG === "both" && ur) return enName + " (" + ur + ")";
+    return enName;
+  }
+  function subjUrName(enName){ return (I18N.subjectsUr || {})[enName] || enName; }
+  function currentSubjEnName(){
+    var v = $("subjSel").value, list = subjectsFor($("classSel").value);
+    for (var i = 0; i < list.length; i++) if (list[i].v === v) return list[i].t;
+    return currentSubjName();
+  }
 
   /* ---------- patterns ----------
      shortSpecs: one entry per short-question group (Q.2, Q.3, …) with the
@@ -444,26 +833,26 @@
      × 10 marks (parts a/b of 5 + 5) = 30 — total exactly 100. */
   function patternFor(cls, subj){
     if (cls === "1" || cls === "2" || cls === "3" || cls === "4" || cls === "5") {
-      return { name:"School Pattern — Primary (Grades 1–5)", mcq:10,
+      return { name:"School Pattern — Primary (Grades 1–5)", nameUr:"اسکول پیٹرن — پرائمری (جماعت 1 تا 5)", mcq:10,
         shortSpecs:[{each:7, attempt:5}, {each:7, attempt:5}],
         longEach:3, longAttempt:2, mcqMarks:1, shortMarks:2, longMarks:10, longSplit:"5 + 5" };
     }
     if (cls === "6" || cls === "7" || cls === "8") {
-      return { name:"School Pattern — Middle (Grades 6–8)", mcq:20,
+      return { name:"School Pattern — Middle (Grades 6–8)", nameUr:"اسکول پیٹرن — مڈل (جماعت 6 تا 8)", mcq:20,
         shortSpecs:[{each:9, attempt:6}, {each:9, attempt:6}, {each:9, attempt:6}],
         longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:8, longSplit:"4 + 4" };
     }
     if (cls === "9" || cls === "10") {
-      return { name:"Punjab Board (BISE) SSC Pattern", mcq:15,
+      return { name:"Punjab Board (BISE) SSC Pattern", nameUr:"پنجاب بورڈ (BISE) SSC پیٹرن", mcq:15,
         shortSpecs:[{each:9, attempt:6}, {each:9, attempt:6}, {each:9, attempt:6}],
         longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:8, longSplit:"4 + 4" };
     }
     if (subj === "maths") {
-      return { name:"Punjab Board (BISE) Intermediate Pattern — Mathematics (100 marks)", mcq:20,
+      return { name:"Punjab Board (BISE) Intermediate Pattern — Mathematics (100 marks)", nameUr:"پنجاب بورڈ (BISE) انٹرمیڈیٹ پیٹرن — ریاضی (100 نمبر)", mcq:20,
         shortSpecs:[{each:12, attempt:8}, {each:12, attempt:8}, {each:13, attempt:9}],
         longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:10, longSplit:"5 + 5" };
     }
-    return { name:"Punjab Board (BISE) Intermediate Pattern", mcq:20,
+    return { name:"Punjab Board (BISE) Intermediate Pattern", nameUr:"پنجاب بورڈ (BISE) انٹرمیڈیٹ پیٹرن", mcq:20,
       shortSpecs:[{each:9, attempt:6}, {each:9, attempt:6}, {each:9, attempt:6}],
       longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:8, longSplit:"4 + 4" };
   }
@@ -479,6 +868,13 @@
     var primary = { "1":"1st", "2":"2nd", "3":"3rd", "4":"4th", "5":"5th", "6":"6th", "7":"7th", "8":"8th" };
     if (primary[cls]) return primary[cls];
     return cls === "12" ? "2nd Year" : cls === "11" ? "1st Year" : cls === "10" ? "10th" : "9th";
+  }
+  // The class label as printed on the paper, in the chosen language.
+  function classLabelDisp(cls){
+    var en = classLabelFor(cls), ur = (I18N.classUr || {})[cls];
+    if (LANG === "ur") return ur || en;
+    if (LANG === "both" && ur) return en + " (" + ur + ")";
+    return en;
   }
   function currentSubjName(){
     var s = $("subjSel");
@@ -497,7 +893,7 @@
   }
   // Refresh the auto defaults, but never overwrite a field the teacher has edited.
   function syncHeaderDefaults(){
-    if (!headerDirty.classLabel) $("classLabelInp").value = classLabelFor($("classSel").value);
+    if (!headerDirty.classLabel) $("classLabelInp").value = classLabelDisp($("classSel").value);
     if (!headerDirty.subjLine) $("subjLineInp").value = autoSubjLine();
   }
 
@@ -525,6 +921,7 @@
     }
     var out = [{v:"maths", t:"Mathematics"}, {v:"physics", t:"Physics"}, {v:"chemistry", t:"Chemistry"}, {v:"biology", t:"Biology"}, {v:"computer", t:"Computer Science"}, {v:"english", t:"English"}, {v:"urdu", t:"Urdu"}];
     if (cls === "11" || cls === "12") out.push({v:"stats", t:"Statistics"});
+    if (cls === "11" || cls === "12") out.push({v:"economics", t:"Economics"});
     if (cls === "9" || cls === "10" || cls === "11") out.push({v:"islamiat", t:"Islamiat"});
     if (cls === "9" || cls === "10" || cls === "12") out.push({v:"pakstudies", t:"Pakistan Studies"});
     return out;
@@ -552,10 +949,10 @@
   function refreshSmartHint(){
     var h = $("smartHint"); if (!h) return;
     var info = smartInfo();
-    if (!smartOn()){ h.textContent = "Smart Syllabus is OFF — the full book question bank is available."; return; }
+    if (!smartOn()){ h.textContent = T("smartHintOff"); return; }
     if (!info){ h.textContent = ""; return; }
-    if (info.status === "none"){ h.textContent = "Smart Syllabus is ON. Note: " + info.note; return; }
-    h.textContent = "Smart Syllabus is ON (" + info.notif + "). Chapters marked \u201CNot in Smart Syllabus\u201D are excluded; in partial chapters, questions from fully-removed exercises are filtered out.";
+    if (info.status === "none"){ h.textContent = T("smartHintNone", { note: info.note }); return; }
+    h.textContent = T("smartHintOn", { notif: info.notif });
   }
 
   /* ---------- chapter & topic (exercise) selection state ----------
@@ -593,6 +990,18 @@
     if (String(tag).indexOf(".") >= 0) return "Ex " + tag;
     return "Complete chapter";
   }
+  function topicLabelUr(ch, tag){
+    var en = topicLabel(ch, tag);
+    // "Ex 13.7 (Objective)" -> "مشق 13.7 (معروضی)"; "Exercise 3" -> "مشق 3";
+    // "Complete chapter" -> "مکمل باب".
+    if (en === "Complete chapter") return Tur("completeChapter");
+    return en.replace(/^Ex /, Tur("exLabel", { tag: "" })).replace(/^Exercise /, Tur("exerciseLabel", { tag: "" })).replace("(Objective)", "(معروضی)");
+  }
+  function topicLabelDisp(ch, tag){
+    if (LANG === "ur") return topicLabelUr(ch, tag);
+    if (LANG === "both"){ var u = topicLabelUr(ch, tag); return u !== topicLabel(ch, tag) ? topicLabel(ch, tag) + " (" + u + ")" : topicLabel(ch, tag); }
+    return topicLabel(ch, tag);
+  }
   // True when the Smart Syllabus removed this exercise in full (toggle ON).
   function topicRemoved(ch, tag){
     var e = smartEntry(ch);
@@ -617,6 +1026,8 @@
   // topic ticks as MCQs. (A legacy plain-string short, if one ever appears,
   // counts as chapter-level and is always on.)
   function shortText(s){ return (s && typeof s === "object") ? s.q : String(s); }
+  // Optional Urdu translation of a short question (bank field `qu`).
+  function shortUrText(s){ return (s && typeof s === "object" && s.qu) ? s.qu : null; }
   function effShorts(ch){
     return (ch.short || []).filter(function(s){
       if (!s || typeof s !== "object") return true;
@@ -633,7 +1044,7 @@
     var cls = $("classSel").value, sel = $("subjSel"), cur = sel.value;
     sel.innerHTML = "";
     subjectsFor(cls).forEach(function(s){
-      var o = document.createElement("option"); o.value = s.v; o.textContent = s.t; sel.appendChild(o);
+      var o = document.createElement("option"); o.value = s.v; o.textContent = subjDisplay(s.t); sel.appendChild(o);
     });
     if ([].some.call(sel.options, function(o){ return o.value === cur; })) sel.value = cur;
     refreshChapters();
@@ -642,32 +1053,36 @@
     var b = getBank(), host = $("chapList"); host.innerHTML = "";
     var full = document.querySelector('input[name=ptype]:checked').value === "full";
     var pt = $("patternTitle");
-    if (pt) pt.textContent = "4. Paper Pattern — " + currentSubjName() + ", Class " + $("classSel").value;
-    if (!b){ host.innerHTML = "<div class='hint'>No bank loaded for this selection.</div>"; refreshPattern(); return; }
+    if (pt){
+      if (LANG === "ur") pt.textContent = Tur("patternTitle", { subj: subjDisplay(currentSubjEnName()), cls: $("classSel").value });
+      else if (LANG === "both") pt.textContent = Ten("patternTitle", { subj: currentSubjEnName(), cls: $("classSel").value }) + " — " + Tur("patternTitle", { subj: subjUrName(currentSubjEnName()), cls: $("classSel").value });
+      else pt.textContent = Ten("patternTitle", { subj: currentSubjEnName(), cls: $("classSel").value });
+    }
+    if (!b){ host.innerHTML = "<div class='hint'>" + esc(T("noBank")) + "</div>"; refreshPattern(); return; }
     b.chapters.forEach(function(ch, i){
       var e = smartEntry(ch), out = isOut(ch);
       var on = chapterOn(ch, full) && !out;
       var card = document.createElement("div");
       card.className = "chap" + (full ? " locked" : "") + (out ? " out" : "");
       var smartLine = "";
-      if (e && e.s === "out") smartLine = "<small style='color:#b03a2e'><b>Not in Smart Syllabus</b> — " + esc(e.note) + "</small>";
-      else if (e && e.s === "partial") smartLine = "<small style='color:#7a5b12'><b>Smart Syllabus: partial</b> — " + esc(e.note) + "</small>";
-      else if (e && e.s === "full") smartLine = "<small style='color:#1e8449'><b>Smart Syllabus: full chapter included</b> — " + esc(e.note) + "</small>";
+      if (e && e.s === "out") smartLine = "<small style='color:#b03a2e'><b>" + esc(T("smartOut")) + "</b> — " + esc(e.note) + "</small>";
+      else if (e && e.s === "partial") smartLine = "<small style='color:#7a5b12'><b>" + esc(T("smartPartial")) + "</b> — " + esc(e.note) + "</small>";
+      else if (e && e.s === "full") smartLine = "<small style='color:#1e8449'><b>" + esc(T("smartFull")) + "</b> — " + esc(e.note) + "</small>";
       var html = "<label class='chap-head'><input type='checkbox' data-ch='" + i + "'" + (on ? " checked" : "") + ((full || out) ? " disabled" : "") + ">" +
         "<span><b>Ch " + ch.n + ":</b> " + esc(ch.title) +
-        "<small id='chapCnt" + i + "'>" + effMcqs(ch).length + " MCQs • " + effShorts(ch).length + " short • " + ch.long.length + " long</small>" + smartLine + "</span></label>";
+        "<small id='chapCnt" + i + "'>" + esc(T("countsLine", { m: effMcqs(ch).length, s: effShorts(ch).length, l: ch.long.length })) + "</small>" + smartLine + "</span></label>";
       if (on){
-        html += "<div class='topics'><span class='topics-title'>Topics (exercises)</span>";
+        html += "<div class='topics'><span class='topics-title'>" + esc(TB("topicsTitle")) + "</span>";
         chapterTopics(ch).forEach(function(tag){
           var removed = topicRemoved(ch, tag);
           var cnt = ch.mcqs.filter(function(m){ return m.e === tag; }).length;
           var scnt = (ch.short || []).filter(function(s){ return s && typeof s === "object" && s.e === tag; }).length;
           if (removed){
-            html += "<label class='topic removed'><input type='checkbox' data-tch='" + i + "' data-topic='" + esc(tag) + "' disabled> " + esc(topicLabel(ch, tag)) +
-              " <small>— removed by Smart Syllabus</small></label>";
+            html += "<label class='topic removed'><input type='checkbox' data-tch='" + i + "' data-topic='" + esc(tag) + "' disabled> " + esc(topicLabelDisp(ch, tag)) +
+              " <small>" + esc(T("removedBySmart")) + "</small></label>";
           } else {
-            html += "<label class='topic'><input type='checkbox' data-tch='" + i + "' data-topic='" + esc(tag) + "'" + (topicOn(ch, tag) ? " checked" : "") + "> " + esc(topicLabel(ch, tag)) +
-              " <small>(" + cnt + " MCQs • " + scnt + " short)</small></label>";
+            html += "<label class='topic'><input type='checkbox' data-tch='" + i + "' data-topic='" + esc(tag) + "'" + (topicOn(ch, tag) ? " checked" : "") + "> " + esc(topicLabelDisp(ch, tag)) +
+              " <small>(" + esc(T("countsLine", { m: cnt, s: scnt, l: "" })).replace(/ • [^ ]*$/, "") + ")</small></label>";
           }
         });
         html += "</div>";
@@ -676,7 +1091,7 @@
       host.appendChild(card);
     });
     refreshSmartHint();
-    $("chapHint").textContent = full ? "Full Book: all chapters are included — you can still untick individual topics." : "Chapter-wise: tick at least one chapter, and at least one topic in it.";
+    $("chapHint").textContent = full ? T("chapHintFull") : T("chapHintChapter");
     refreshPattern();
   }
   function selectedChapters(){
@@ -698,13 +1113,28 @@
     var longN = Math.min(p.longEach, longPool);
     var longAttempt = longN === 0 ? 0 : (longN >= 4 ? p.longAttempt : Math.max(1, longN - 1));
     var tot = totalMarks(p, mcqN, groups, longAttempt);
-    $("patternBox").innerHTML =
-      "<b>" + p.name + "</b> — Class " + cls + "<br>" +
-      "Section A (Objective): <b>" + mcqN + "</b> MCQs × " + p.mcqMarks + " = <b>" + (mcqN * p.mcqMarks) + "</b> marks<br>" +
-      "Section B (Short Questions): " + (groups.length ? groups.map(function(g, gi){ return "Q." + (gi + 2) + " — attempt any " + g.attempt + " of " + g.items.length + " (" + (g.attempt * p.shortMarks) + " marks)"; }).join(" • ") : "—") + "<br>" +
-      "Section C (Long Questions): " + (longN ? "attempt any <b>" + longAttempt + "</b> of " + longN + " × " + p.longMarks + " marks (" + p.longSplit + " parts) = <b>" + (longAttempt * p.longMarks) + "</b> marks" : "— (no long questions at this level)") + "<br>" +
-      "<b>Total Marks: " + tot + "</b> &nbsp;|&nbsp; Time Allowed: " + esc($("timeInp").value || "3 Hours") +
-      "<br><span style='color:#666'>Available in selected chapters &amp; topics: " + mcqPool + " MCQs, " + shortPool + " short, " + longPool + " long questions.</span>";
+    var timeTxt = esc($("timeInp").value || "3 Hours");
+    var pbEn =
+      "<b>" + p.name + "</b> — " + Ten("pbClass", { cls: cls }) + "<br>" +
+      Ten("pbSecA", { n: mcqN, mm: p.mcqMarks, t: mcqN * p.mcqMarks }) + "<br>" +
+      Ten("pbSecBIntro") + (groups.length ? groups.map(function(g, gi){ return Ten("pbSecBGroup", { q: gi + 2, a: g.attempt, n: g.items.length, m: g.attempt * p.shortMarks }); }).join(" • ") : "—") + "<br>" +
+      (longN ? Ten("pbSecC", { a: longAttempt, n: longN, m: p.longMarks, split: p.longSplit, t: longAttempt * p.longMarks }) : Ten("pbSecCNone")) + "<br>" +
+      "<b>" + Ten("pbTotal", { t: tot }) + "</b> &nbsp;|&nbsp; " + Ten("pbTime", { time: timeTxt }) +
+      "<br><span style='color:#666'>" + Ten("pbAvail", { m: mcqPool, s: shortPool, l: longPool }) + "</span>";
+    if (LANG === "en"){
+      $("patternBox").innerHTML = pbEn;
+    } else {
+      var pbUr =
+        "<b>" + (p.nameUr || p.name) + "</b> — " + Tur("pbClass", { cls: cls }) + "<br>" +
+        Tur("pbSecA", { n: mcqN, mm: p.mcqMarks, t: mcqN * p.mcqMarks }) + "<br>" +
+        Tur("pbSecBIntro") + (groups.length ? groups.map(function(g, gi){ return Tur("pbSecBGroup", { q: gi + 2, a: g.attempt, n: g.items.length, m: g.attempt * p.shortMarks }); }).join(" • ") : "—") + "<br>" +
+        (longN ? Tur("pbSecC", { a: longAttempt, n: longN, m: p.longMarks, split: p.longSplit, t: longAttempt * p.longMarks }) : Tur("pbSecCNone")) + "<br>" +
+        "<b>" + Tur("pbTotal", { t: tot }) + "</b> &nbsp;|&nbsp; " + Tur("pbTime", { time: timeTxt }) +
+        "<br><span style='color:#666'>" + Tur("pbAvail", { m: mcqPool, s: shortPool, l: longPool }) + "</span>";
+      $("patternBox").innerHTML = LANG === "ur"
+        ? "<span class='pb-ur' style='text-align:right'>" + pbUr + "</span>"
+        : pbEn + "<span class='pb-ur'>" + pbUr + "</span>";
+    }
     syncHeaderDefaults();
     if (!headerDirty.marks) $("marksInp").value = tot;
   }
@@ -748,15 +1178,18 @@
     var warn = $("warnBox"); warn.style.display = "none"; warn.textContent = "";
     if (!chs.length){
       warn.style.display = "block";
-      warn.textContent = "Please select at least one chapter with at least one topic ticked (or choose Full Book).";
+      warn.textContent = T("warnSelect");
       return;
     }
-    // Section A: MCQs from the selected chapters AND topics (options shuffled, key tracked)
+    // Section A: MCQs from the selected chapters AND topics (options shuffled, key tracked).
+    // Optional Urdu fields (qu/ou) are shuffled along with the English ones so
+    // the answer key stays aligned; a missing ou simply means no Urdu options.
     var pool = [];
     chs.forEach(function(c){ effMcqs(c).forEach(function(m){ pool.push(m); }); });
     var mcqs = shuffle(pool).slice(0, Math.min(p.mcq, pool.length)).map(function(m){
       var order = shuffle(m.o.map(function(_, i){ return i; }));
-      return { q: m.q, o: order.map(function(i){ return m.o[i]; }), a: order.indexOf(m.a) };
+      var ouOk = !!(m.ou && m.ou.length === m.o.length);
+      return { q: m.q, qu: m.qu || null, o: order.map(function(i){ return m.o[i]; }), ou: ouOk ? order.map(function(i){ return m.ou[i]; }) : null, a: order.indexOf(m.a) };
     });
     // Section B
     var groups = planShortGroups(chs, p);
@@ -778,13 +1211,36 @@
     var cls = $("classSel").value;
     var subjName = $("subjSel").options[$("subjSel").selectedIndex].textContent;
     var inst = $("instName").value.trim() || DEFAULT_INST;
-    var classLabel = $("classLabelInp").value.trim() || classLabelFor(cls);
+    var classLabel = $("classLabelInp").value.trim() || classLabelDisp(cls);
     var subjLine = $("subjLineInp").value.trim() || autoSubjLine();
     var dateTxt = fmtDate($("dateInp").value) || fmtDate(todayValue());
     var exam = $("examName").value.trim();
     var time = $("timeInp").value.trim() || "3 Hours";
     var full = document.querySelector('input[name=ptype]:checked').value === "full";
     var chNames = selectedChapters().map(function(c){ return "Ch " + c.n; }).join(", ");
+    // Paper-chrome helpers: a label/heading in the chosen language; in Both
+    // mode the Urdu form rides along inside an .urchrome span.
+    function lab(key){
+      if (LANG === "ur") return "<span class='urchrome'>" + esc(Tur(key)) + "</span>";
+      if (LANG === "both") return esc(Ten(key)) + " <span class='urchrome'>" + esc(Tur(key)) + "</span>";
+      return esc(Ten(key));
+    }
+    function secHead(key){
+      if (LANG === "ur") return "<h3 class='sec'><span class='urchrome'>" + esc(Tur(key)) + "</span></h3>";
+      if (LANG === "both") return "<h3 class='sec'>" + esc(Ten(key)) + "<span class='urchrome'>" + esc(Tur(key)) + "</span></h3>";
+      return "<h3 class='sec'>" + esc(Ten(key)) + "</h3>";
+    }
+    function note(enText, urText, alignLeft){
+      var st = alignLeft ? " style='text-align:left'" : "";
+      if (LANG === "ur") return "<p class='secnote'><span class='urchrome' style='display:block;text-align:right'>" + urText + "</span></p>";
+      if (LANG === "both") return "<p class='secnote'" + st + ">" + enText + "<span class='urchrome'>" + urText + "</span></p>";
+      return "<p class='secnote'" + st + ">" + enText + "</p>";
+    }
+    function grpLabel(n){
+      if (LANG === "ur") return "سوال " + n;
+      if (LANG === "both") return "Q." + n + " — سوال " + n;
+      return "Q." + n;
+    }
     var h = "";
     h += "<div class='paper'>";
     /* Header: bordered table matching the Lakes International College paper —
@@ -793,74 +1249,120 @@
     h += "<table class='hdr'><tr>" +
          "<td class='logocell' rowspan='3'><div class='logo-circle'>LIC</div></td>" +
          "<td colspan='7'></td>" +
-         "<td class='rollno' colspan='4'>Roll No:</td></tr>" +
+         "<td class='rollno' colspan='4'>" + lab("hdrRollNo") + "</td></tr>" +
          "<tr><td class='instname' colspan='7'>" + esc(inst) + "</td>" +
-         "<td class='tmarks' colspan='4'>Total Marks: " + tot + "</td></tr>" +
-         "<tr><td colspan='4'><b>Subject:</b> " + esc(subjLine) + "</td>" +
-         "<td colspan='2'><b>Class:</b> " + esc(classLabel) + "</td>" +
-         "<td colspan='2'><b>Time:</b> " + esc(time) + "</td>" +
-         "<td colspan='3'><b>Date:</b> " + esc(dateTxt) + "</td></tr></table>";
+         "<td class='tmarks' colspan='4'>" + lab("hdrTotalMarks") + " " + tot + "</td></tr>" +
+         "<tr><td colspan='4'><b>" + lab("hdrSubject") + "</b> " + esc(subjLine) + "</td>" +
+         "<td colspan='2'><b>" + lab("hdrClass") + "</b> " + esc(classLabel) + "</td>" +
+         "<td colspan='2'><b>" + lab("hdrTime") + "</b> " + esc(time) + "</td>" +
+         "<td colspan='3'><b>" + lab("hdrDate") + "</b> " + esc(dateTxt) + "</td></tr></table>";
     var smartApplied = smartOn() && !!smartInfo() && smartInfo().status !== "none";
     var smartNone = smartOn() && !!smartInfo() && smartInfo().status === "none";
     var examTxt = exam;
     if (smartApplied) examTxt = examTxt ? examTxt + " — Smart Syllabus (ALP) 2027" : "Smart Syllabus (ALP) 2027";
     if (examTxt) h += "<p class='examline'>" + esc(examTxt) + "</p>";
-    var instrExtra = "";
-    if (smartApplied){
-      var bAll = getBank(), outs = [], exs = [];
-      if (bAll) bAll.chapters.forEach(function(ch){ var e = smartEntry(ch); if (e && e.s === "out") outs.push("Ch " + ch.n + " (" + ch.title + ")"); });
-      selectedChapters().forEach(function(ch){ var e = smartEntry(ch); if (e && e.exOut) e.exOut.forEach(function(x){ if (exs.indexOf(x) < 0) exs.push(x); }); });
-      instrExtra = " <b>Smart Syllabus:</b> This paper follows the PECTAA Smart Syllabus (ALP) 2027" +
-        (outs.length ? "; chapter(s) removed in full — " + outs.join(", ") + " — are excluded" : "") +
-        (exs.length ? "; questions from the fully removed exercises (" + exs.map(function(x){ return "Ex " + x; }).join(", ") + ") are not used" : "") + ".";
-    } else if (smartNone){
-      instrExtra = " <b>Smart Syllabus:</b> PECTAA has not included this subject in its Smart Syllabus notifications, so this paper covers the full book.";
+    function instrExtra(lang){
+      var Tt = lang === "ur" ? Tur : Ten;
+      if (smartApplied){
+        var bAll = getBank(), outs = [], exs = [];
+        if (bAll) bAll.chapters.forEach(function(ch){ var e = smartEntry(ch); if (e && e.s === "out") outs.push("Ch " + ch.n + " (" + ch.title + ")"); });
+        selectedChapters().forEach(function(ch){ var e = smartEntry(ch); if (e && e.exOut) e.exOut.forEach(function(x){ if (exs.indexOf(x) < 0) exs.push(x); }); });
+        var exList = exs.map(function(x){ return (lang === "ur" ? "مشق " : "Ex ") + x; }).join(lang === "ur" ? "، " : ", ");
+        return " <b>" + esc(Tt("smartExtraHead")) + "</b> " + esc(Tt("smartExtraApplied")) +
+          (outs.length ? esc(fmt(Tt("smartExtraOuts"), { list: outs.join(", ") })) : "") +
+          (exs.length ? esc(fmt(Tt("smartExtraExs"), { list: exList })) : "") + ".";
+      }
+      if (smartNone){
+        return " <b>" + esc(Tt("smartExtraHead")) + "</b> " + esc(Tt("smartExtraNone"));
+      }
+      return "";
     }
-    h += "<div class='instr'><b>Instructions:</b> Attempt all questions of Section A. In Section B and Section C, attempt the number of questions stated with each question. " +
-         "All questions carry equal marks within their section. Write neat and to-the-point answers. Use of calculator is not allowed unless stated." + instrExtra + "</div>";
+    var instrEn = "<b>" + esc(Ten("instrHead")) + "</b> " + esc(Ten("instructions")) + instrExtra("en");
+    var instrUr = "<b>" + esc(Tur("instrHead")) + "</b> " + esc(Tur("instructions")) + instrExtra("ur");
+    if (LANG === "ur") h += "<div class='instr'><span class='urchrome' style='display:block;text-align:right'>" + instrUr + "</span></div>";
+    else if (LANG === "both") h += "<div class='instr'>" + instrEn + "<span class='urchrome'>" + instrUr + "</span></div>";
+    else h += "<div class='instr'>" + instrEn + "</div>";
 
     /* Section A — the objective is Question 1, opened by the Urdu instruction
        line exactly as on the college paper; MCQs are its (i), (ii), … parts. */
-    h += "<h3 class='sec'>SECTION A — OBJECTIVE</h3>";
+    h += secHead("secA");
     h += "<p class='urdu' dir='rtl' lang='ur'>سوال نمبر 1: درست جواب پر دائرہ لگائیں</p>";
-    h += "<p class='grp'>Q.1 <span class='marks'>(" + (mcqs.length * p.mcqMarks) + ")</span></p>";
-    h += "<p class='secnote' style='text-align:left'>Choose the correct option. Attempt all " + mcqs.length + " parts. Each part carries " + p.mcqMarks + " mark.</p>";
+    h += "<p class='grp'>" + grpLabel(1) + " <span class='marks'>(" + (mcqs.length * p.mcqMarks) + ")</span></p>";
+    h += note(esc(Ten("secANote", { n: mcqs.length, m: p.mcqMarks })), esc(Tur("secANote", { n: mcqs.length, m: p.mcqMarks })), true);
     mcqs.forEach(function(m, i){
-      h += "<p class='sub'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(m.q) + "</p>";
-      h += "<p class='opts'>" + m.o.map(function(o, j){ return "<span>(" + LET[j] + ") " + esc(o) + "</span>"; }).join("") + "</p>";
+      var optsEn = m.o.map(function(o, j){ return "<span>(" + LET[j] + ") " + esc(o) + "</span>"; }).join("");
+      if (LANG === "ur"){
+        var qU = m.qu || m.q, oU = m.ou || m.o;
+        h += "<p class='sub' dir='auto'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(qU) + "</p>";
+        h += "<p class='opts' dir='auto'>" + oU.map(function(o, j){ return "<span>(" + LET[j] + ") " + esc(o) + "</span>"; }).join("") + "</p>";
+      } else {
+        h += "<p class='sub'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(m.q) + "</p>";
+        h += "<p class='opts'>" + optsEn + "</p>";
+        if (LANG === "both" && m.qu){
+          h += "<p class='q-ur' dir='rtl' lang='ur'>" + esc(m.qu) + "</p>";
+          if (m.ou) h += "<p class='opts-ur' dir='rtl' lang='ur'>" + m.ou.map(function(o, j){ return "<span>(" + LET[j] + ") " + esc(o) + "</span>"; }).join("") + "</p>";
+        }
+      }
     });
 
     /* Section B */
-    h += "<h3 class='sec'>SECTION B — SHORT QUESTIONS</h3>";
+    h += secHead("secB");
     groups.forEach(function(g, gi){
-      h += "<p class='grp'>Q." + (gi + 2) + " <span class='marks'>(" + (g.attempt * p.shortMarks) + ")</span></p>";
-      h += "<p class='secnote' style='text-align:left'>Attempt any " + g.attempt + " questions out of " + g.items.length + ". Each question carries " + p.shortMarks + " marks.</p>";
+      h += "<p class='grp'>" + grpLabel(gi + 2) + " <span class='marks'>(" + (g.attempt * p.shortMarks) + ")</span></p>";
+      h += note(esc(Ten("secBNote", { a: g.attempt, n: g.items.length, m: p.shortMarks })), esc(Tur("secBNote", { a: g.attempt, n: g.items.length, m: p.shortMarks })), true);
       g.items.forEach(function(q, i){
-        h += "<p class='sub'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(shortText(q)) + "</p>";
+        var qEn = shortText(q), qUr = shortUrText(q);
+        if (LANG === "ur"){
+          h += "<p class='sub' dir='auto'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(qUr || qEn) + "</p>";
+        } else {
+          h += "<p class='sub'><span class='sno'>(" + roman(i + 1) + ")</span> " + esc(qEn) + "</p>";
+          if (LANG === "both" && qUr) h += "<p class='q-ur' dir='rtl' lang='ur'>" + esc(qUr) + "</p>";
+        }
       });
     });
 
     /* Section C (skipped entirely when the level has no long questions, e.g. Grades 1–2) */
     var firstLongQ = groups.length + 2;
-    if (longs.length) h += "<h3 class='sec'>SECTION C — LONG QUESTIONS</h3>";
-    if (longs.length) h += "<p class='secnote'>Attempt any " + longAttempt + " questions out of " + longs.length + ". Each question carries " + p.longMarks + " marks (" + p.longSplit + ").</p>";
+    if (longs.length) h += secHead("secC");
+    if (longs.length) h += note(esc(Ten("secCNote", { a: longAttempt, n: longs.length, m: p.longMarks, split: p.longSplit })), esc(Tur("secCNote", { a: longAttempt, n: longs.length, m: p.longMarks, split: p.longSplit })), false);
     longs.forEach(function(l, i){
-      h += "<p class='grp'>Q." + (firstLongQ + i) + " <span class='marks'>(" + p.longMarks + ")</span></p>";
-      h += "<p class='sub'><span class='sno'>(a)</span> " + esc(l.a) + "</p>";
-      h += "<p class='sub'><span class='sno'>(b)</span> " + esc(l.b) + "</p>";
+      h += "<p class='grp'>" + grpLabel(firstLongQ + i) + " <span class='marks'>(" + p.longMarks + ")</span></p>";
+      if (LANG === "ur"){
+        h += "<p class='sub' dir='auto'><span class='sno'>(a)</span> " + esc(l.au || l.a) + "</p>";
+        h += "<p class='sub' dir='auto'><span class='sno'>(b)</span> " + esc(l.bu || l.b) + "</p>";
+      } else {
+        h += "<p class='sub'><span class='sno'>(a)</span> " + esc(l.a) + "</p>";
+        h += "<p class='sub'><span class='sno'>(b)</span> " + esc(l.b) + "</p>";
+        if (LANG === "both" && l.au) h += "<p class='q-ur' dir='rtl' lang='ur'>(a) " + esc(l.au) + "</p>";
+        if (LANG === "both" && l.bu) h += "<p class='q-ur' dir='rtl' lang='ur'>(b) " + esc(l.bu) + "</p>";
+      }
     });
-    h += "<p class='endline'>————— ✂ ————— END OF PAPER ————— ✂ —————</p>";
+    var endTxt = LANG === "ur" ? "<span class='urchrome'>" + esc(Tur("endOfPaper")) + "</span>"
+      : LANG === "both" ? esc(Ten("endOfPaper")) + " — <span class='urchrome'>" + esc(Tur("endOfPaper")) + "</span>"
+      : esc(Ten("endOfPaper"));
+    h += "<p class='endline'>————— ✂ ————— " + endTxt + " ————— ✂ —————</p>";
     h += "</div>";
 
     /* Answer key */
     if ($("keyChk").checked){
       h += "<div class='paper keypage'>";
       h += "<p class='inst'>" + esc(inst) + "</p>";
-      h += "<div class='meta'><span>ANSWER KEY — Class: " + esc(classLabel) + " | Subject: " + esc(subjName) + "</span><span>Teacher's Copy</span></div>";
-      h += "<h3 class='sec'>SECTION A — CORRECT OPTIONS</h3>";
-      h += "<div class='keygrid'>" + mcqs.map(function(m, i){ return "<span><b>Q.1 (" + roman(i + 1) + "):</b> (" + LET[m.a] + ") " + esc(m.o[m.a]) + "</span>"; }).join("") + "</div>";
-      h += "<h3 class='sec'>SECTIONS B &amp; C</h3>";
-      h += "<p style='font-size:14.5px'>Short and long questions are reproduced in the paper itself; mark them from the textbook / marking scheme. Questions in this paper were drawn from chapters: " + esc(chNames) + ".</p>";
+      var keyMetaEn = esc(Ten("keyMeta", { cl: classLabel, subj: subjName }));
+      var keyMetaUr = esc(Tur("keyMeta", { cl: classLabel, subj: subjName }));
+      if (LANG === "ur") h += "<div class='meta'><span class='urchrome'>" + keyMetaUr + "</span><span class='urchrome'>" + esc(Tur("teachersCopy")) + "</span></div>";
+      else if (LANG === "both") h += "<div class='meta'><span>" + keyMetaEn + " — <span class='urchrome'>" + keyMetaUr + "</span></span><span>" + esc(Ten("teachersCopy")) + " — <span class='urchrome'>" + esc(Tur("teachersCopy")) + "</span></span></div>";
+      else h += "<div class='meta'><span>" + keyMetaEn + "</span><span>" + esc(Ten("teachersCopy")) + "</span></div>";
+      h += secHead("keySecA");
+      h += "<div class='keygrid'>" + mcqs.map(function(m, i){
+        var ansTxt;
+        if (LANG === "ur") ansTxt = esc((m.ou || m.o)[m.a]);
+        else if (LANG === "both" && m.ou) ansTxt = esc(m.o[m.a]) + " — <span class='urchrome'>" + esc(m.ou[m.a]) + "</span>";
+        else ansTxt = esc(m.o[m.a]);
+        return "<span><b>Q.1 (" + roman(i + 1) + "):</b> (" + LET[m.a] + ") " + ansTxt + "</span>";
+      }).join("") + "</div>";
+      h += secHead("keySecBC");
+      if (LANG !== "ur") h += "<p style='font-size:14.5px'>" + esc(Ten("keyNote", { chs: chNames })) + "</p>";
+      if (LANG !== "en") h += "<p class='keynote-ur' dir='rtl' lang='ur'>" + esc(Tur("keyNote", { chs: chNames })) + "</p>";
       h += "</div>";
     }
     $("paperArea").innerHTML = h;
@@ -884,7 +1386,7 @@
       topicState[keyT] = topicState[keyT] || {};
       topicState[keyT][t.getAttribute("data-topic")] = t.checked;
       var cntEl = $("chapCnt" + t.getAttribute("data-tch"));
-      if (cntEl) cntEl.textContent = effMcqs(chT).length + " MCQs • " + effShorts(chT).length + " short • " + chT.long.length + " long";
+      if (cntEl) cntEl.textContent = T("countsLine", { m: effMcqs(chT).length, s: effShorts(chT).length, l: chT.long.length });
       refreshPattern();
     } else if (t.hasAttribute("data-ch")){
       chapState[stateKey(b.chapters[+t.getAttribute("data-ch")])] = t.checked;
@@ -898,15 +1400,179 @@
   if (!$("dateInp").value) $("dateInp").value = todayValue();
   $("genBtn").addEventListener("click", generate);
   $("reBtn").addEventListener("click", generate);
+  /* ---------- 10-second ad gate before print/download ----------
+     Clicking "Print Paper" opens #adGate: an ad shows with a 10-second
+     countdown and the proceed button stays disabled until it reaches 0.
+     Only then can the visitor continue to the original window.print(). */
+  var AD_GATE_SECONDS = 10;
+  var adGateTimer = null, adGateLoaded = false, adGateDone = null;
+  function loadAdGateAd(){
+    if (adGateLoaded) return; adGateLoaded = true;
+    // ADSTERRA 300x250 banner unit for paper.mathsgurupk.com — loaded lazily,
+    // only the first time the gate opens. atOptions + invoke script, exactly
+    // as issued (see adsterra-units-paper.md).
+    window.atOptions = {
+      'key' : '384400253b786a6727142265d7be94a8',
+      'format' : 'iframe',
+      'height' : 250,
+      'width' : 300,
+      'params' : {}
+    };
+    var s = document.createElement("script");
+    s.setAttribute("data-cfasync", "false");
+    s.src = "https://bauval.org/22/384400253b786a6727142265d7be94a8";
+    $("ad-gate-slot").appendChild(s);
+  }
+  function openAdGate(onDone){
+    var left = AD_GATE_SECONDS;
+    var btn = $("adGateBtn"), close = $("adGateClose");
+    adGateDone = onDone;
+    loadAdGateAd();
+    $("adGate").style.display = "flex";
+    document.body.style.overflow = "hidden";
+    btn.disabled = true;
+    btn.textContent = "Please wait…";
+    close.style.display = "none";
+    $("adGateBig").textContent = left;
+    $("adGateCount").textContent = left;
+    if (adGateTimer) clearInterval(adGateTimer);
+    adGateTimer = setInterval(function(){
+      left--;
+      $("adGateBig").textContent = Math.max(left, 0);
+      $("adGateCount").textContent = Math.max(left, 0);
+      if (left <= 0){
+        clearInterval(adGateTimer); adGateTimer = null;
+        btn.disabled = false;
+        btn.textContent = "⬇️ Download / Print Paper";
+        close.style.display = "inline-block";
+        btn.focus();
+      }
+    }, 1000);
+  }
+  function closeAdGate(proceed){
+    if (adGateTimer){ clearInterval(adGateTimer); adGateTimer = null; }
+    $("adGate").style.display = "none";
+    document.body.style.overflow = "";
+    var cb = adGateDone; adGateDone = null;
+    if (proceed && cb) cb();
+  }
+  $("adGateBtn").addEventListener("click", function(){ closeAdGate(true); });
+  $("adGateClose").addEventListener("click", function(){ closeAdGate(false); });
   $("printBtn").addEventListener("click", function(){
     if ($("paperArea").style.display !== "block") generate();
-    setTimeout(function(){ window.print(); }, 60);
+    openAdGate(function(){ setTimeout(function(){ window.print(); }, 60); });
   });
   // remember institute / exam names
   ["instName","examName"].forEach(function(id){
     var v = localStorage.getItem("pg_" + id); if (v) $(id).value = v;
     $(id).addEventListener("input", function(){ localStorage.setItem("pg_" + id, $(id).value); });
   });
+
+  /* ---------- language option wiring ---------- */
+  function applyLang(){
+    document.title = T("docTitle");
+    document.documentElement.lang = LANG === "en" ? "en" : "ur";
+    document.body.classList.toggle("lang-ur", LANG === "ur");
+    document.body.classList.toggle("lang-both", LANG === "both");
+    document.querySelectorAll('input[name=lang]').forEach(function(r){ r.checked = (r.value === LANG); });
+    $("langLbl").textContent = TB("langLabel");
+    $("appTitle").textContent = TB("appTitle");
+    $("appSub").textContent = TB("appSub");
+    $("appMobile").textContent = TB("appMobile");
+    $("appWeb").textContent = TB("appWeb");
+    $("booksH").textContent = TB("booksH");
+    $("booksHint").innerHTML = blockHtml("booksHint");
+    $("subjectsTitle").textContent = TB("subjectsH");
+    $("backGradesBtn").textContent = TB("backGrades");
+    $("backSubjectsBtn").textContent = TB("backSubjects");
+    $("backGradesBtn2").textContent = TB("allGrades");
+    $("soonH").textContent = TB("soonH");
+    $("setupH").textContent = TB("setupH");
+    $("lblInst").textContent = TB("lblInst");
+    $("instName").placeholder = T("instPh");
+    $("lblExam").textContent = TB("lblExam");
+    $("examName").placeholder = T("examPh");
+    $("lblClass").textContent = TB("lblClass");
+    $("lblSubject").textContent = TB("lblSubject");
+    $("lblTime").textContent = TB("lblTime");
+    $("lblSubjLine").textContent = TB("lblSubjLine");
+    $("lblClassLabel").textContent = TB("lblClassLabel");
+    $("lblDate").textContent = TB("lblDate");
+    $("lblMarks").textContent = TB("lblMarks");
+    $("changeFlowBtn").textContent = TB("changeFlow");
+    $("lblPattern").textContent = TB("lblPattern");
+    $("lblPaperType").textContent = TB("lblPaperType");
+    $("ptypeFullTxt").textContent = TB("ptypeFull");
+    $("ptypeChapterTxt").textContent = TB("ptypeChapter");
+    $("lblSyllabus").textContent = TB("lblSyllabus");
+    $("smartChkTxt").textContent = TB("smartChkTxt");
+    $("lblChaptersTxt").textContent = TB("lblChapters");
+    $("chaptersNoteTxt").textContent = T("chaptersNote");
+    $("topicHint").innerHTML = blockHtml("topicHint");
+    $("keyChkTxt").textContent = TB("keyChkTxt");
+    $("genBtn").textContent = TB("genBtn");
+    $("reBtn").textContent = TB("reBtn");
+    $("printBtn").textContent = TB("printBtn");
+    $("genTip").innerHTML = blockHtml("genTip");
+    $("footerNote").innerHTML = blockHtml("footerNote");
+    var cs = $("classSel");
+    for (var i = 0; i < cs.options.length; i++) cs.options[i].textContent = TB("classOpt", { n: cs.options[i].value });
+    /* sign-in gate text (cover / auth card / verify / action screens) */
+    $("loginLink").textContent = TB("authSignIn");
+    $("signupLink").textContent = TB("authSignUp");
+    $("logoutBtn").textContent = TB("authSignOut");
+    $("coverWelcomeH").textContent = T("coverWelcomeH");
+    $("coverIntro").innerHTML = blockHtml("coverIntro");
+    $("coverGetH").textContent = TB("coverGetH");
+    $("coverGetList").innerHTML = LANG === "ur" ? Tur("coverGetList") : Ten("coverGetList");
+    $("coverHowH").textContent = TB("coverHowH");
+    $("coverHowList").innerHTML = LANG === "ur" ? Tur("coverHowList") : Ten("coverHowList");
+    $("coverCredit").textContent = T("coverCredit");
+    $("coverLoginBtn").textContent = TB("coverSignIn");
+    $("coverSignupBtn").textContent = TB("coverCreate");
+    $("accountHeading").textContent = TB("authAccountH");
+    $("accountSub").innerHTML = blockHtml("authAccountSub");
+    $("tabSignup").textContent = TB("authSignUp");
+    $("tabLogin").textContent = TB("authSignIn");
+    $("signupTitle").textContent = TB("authSignUp");
+    $("loginTitle").textContent = TB("authSignIn");
+    $("suNameLbl").textContent = TB("authName");
+    $("suName").placeholder = T("authNamePh");
+    $("suEmailLbl").textContent = TB("authEmail");
+    $("suEmail").placeholder = T("authEmailPh");
+    $("suPasswordLbl").textContent = TB("authPassword");
+    $("suPassword").placeholder = T("authPasswordPh");
+    $("signupSubmit").textContent = TB("authSignUp");
+    $("toLoginQ").textContent = T("authToLoginQ");
+    $("toLoginLink").textContent = TB("authSignIn");
+    $("liEmailLbl").textContent = TB("authUsername");
+    $("liEmail").placeholder = T("authEmailPh");
+    $("liPasswordLbl").textContent = TB("authPassword");
+    $("liPassword").placeholder = T("authPasswordPhLogin");
+    $("rememberTxt").textContent = TB("authRemember");
+    $("forgotLink").textContent = TB("authForgot");
+    $("loginSubmit").textContent = TB("authSignIn");
+    $("toSignupQ").textContent = T("authToSignupQ");
+    $("toSignupLink").textContent = TB("authSignUp");
+    $("verifyTitle").textContent = TB("verifyTitle");
+    $("verifySentTo").textContent = T("verifySentTo");
+    $("verifyHelp").textContent = T("verifyHelp");
+    $("verifyContinueBtn").textContent = TB("verifyContinue");
+    if (!verifyResendTimer) $("verifyResendBtn").textContent = TB("verifyResend");
+    $("verifySignOutLink").textContent = TB("authSignOut");
+    $("actionBtn").textContent = TB("actionGoSignIn");
+  }
+  function onLangChange(){
+    var r = document.querySelector('input[name=lang]:checked');
+    LANG = r ? r.value : "en";
+    try { localStorage.setItem("pg_lang", LANG); } catch (e) {}
+    applyLang();
+    buildGrades();
+    refreshSubjects();
+    buildSubjectGrid();
+    syncHeaderDefaults();
+  }
+  document.querySelectorAll('input[name=lang]').forEach(function(r){ r.addEventListener("change", onLangChange); });
 
   /* ---------- Books flow: Grade → Subject → Paper Pattern → Paper ---------- */
   var GRADE_SUBJECTS = {
@@ -920,10 +1586,10 @@
     "8": ["Urdu", "English", "Mathematics", "General Science", "Islamiat", "Social Studies", "Computer Science"],
     "9": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Islamiat", "Pakistan Studies"],
     "10": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Islamiat", "Pakistan Studies"],
-    "11": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Islamiat"],
-    "12": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Pakistan Studies"]
+    "11": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Islamiat", "Economics"],
+    "12": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Pakistan Studies", "Economics"]
   };
-  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats", "Physics": "physics", "Chemistry": "chemistry", "Biology": "biology", "Computer Science": "computer", "Computer": "computer", "English": "english", "Urdu": "urdu", "Islamiat": "islamiat", "Pakistan Studies": "pakstudies", "General Science": "science", "Social Studies": "social" };
+  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats", "Physics": "physics", "Chemistry": "chemistry", "Biology": "biology", "Computer Science": "computer", "Computer": "computer", "English": "english", "Urdu": "urdu", "Islamiat": "islamiat", "Pakistan Studies": "pakstudies", "General Science": "science", "Social Studies": "social", "Economics": "economics" };
   var chosenGrade = null;
   function bankFor(grade, subjectName){
     var b = BANK_FOR[subjectName];
@@ -940,33 +1606,39 @@
     for (var g = 1; g <= 12; g++){
       (function(grade){
         var btn = document.createElement("button");
-        btn.type = "button"; btn.className = "grade-btn"; btn.textContent = "Grade " + grade;
+        btn.type = "button"; btn.className = "grade-btn"; btn.textContent = TB("gradeBtn", { g: grade });
         btn.addEventListener("click", function(){ chooseGrade(String(grade)); });
         grid.appendChild(btn);
       })(g);
     }
   }
-  function chooseGrade(grade){
-    chosenGrade = grade;
-    $("subjectsTitle").textContent = "2. Subjects — Grade " + grade;
+  function buildSubjectGrid(){
+    if (!chosenGrade) return;
+    if (LANG === "ur") $("subjectsTitle").textContent = Tur("subjectsHGrade", { g: chosenGrade });
+    else if (LANG === "both") $("subjectsTitle").textContent = Ten("subjectsHGrade", { g: chosenGrade }) + " — " + Tur("subjectsHGrade", { g: chosenGrade });
+    else $("subjectsTitle").textContent = Ten("subjectsHGrade", { g: chosenGrade });
     var grid = $("subjGrid"); grid.innerHTML = "";
-    (GRADE_SUBJECTS[grade] || []).forEach(function(name){
-      var b = bankFor(grade, name);
+    (GRADE_SUBJECTS[chosenGrade] || []).forEach(function(name){
+      var b = bankFor(chosenGrade, name);
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "subj-btn";
-      btn.innerHTML = esc(name) + "<span class='badge " + (b ? "ready" : "soon") + "'>" + (b ? "Bank ready" : "Coming soon") + "</span>";
+      btn.innerHTML = esc(subjDisplay(name)) + "<span class='badge " + (b ? "ready" : "soon") + "'>" + esc(TB(b ? "badgeReady" : "badgeSoon")) + "</span>";
       btn.addEventListener("click", function(){ chooseSubject(name); });
       grid.appendChild(btn);
     });
+  }
+  function chooseGrade(grade){
+    chosenGrade = grade;
+    buildSubjectGrid();
     showOnly(["booksCard", "subjectsCard"]);
     $("subjectsCard").scrollIntoView({ behavior: "smooth" });
   }
   function chooseSubject(name){
     var b = bankFor(chosenGrade, name);
     if (!b){
-      $("soonText").innerHTML = "The question bank for <b>" + esc(name) + "</b> (Grade " + esc(chosenGrade) + ") is not ready yet — it is <b>coming soon</b>. " +
-        "The structure is in place; as soon as its bank is added, papers for this subject will generate here exactly like the ready subjects. " +
-        "Right now you can generate papers for <b>Mathematics (Grades 1–12)</b>, <b>English (Grades 1–12)</b>, <b>Urdu (Grades 1–12)</b>, <b>Islamiat (Grades 1–11)</b>, <b>General Science (Grades 1–8)</b>, <b>Social Studies (Grades 4–8)</b>, <b>Computer Science (Grades 6–12)</b>, <b>Physics (Grades 9–12)</b>, <b>Chemistry (Grades 9–12)</b>, <b>Biology (Grades 9–12)</b>, <b>Statistics (Grades 11–12)</b> and <b>Pakistan Studies (Grades 9, 10, 12)</b>.";
+      var soonEn = Ten("soonBody", { name: name, grade: chosenGrade, list: Ten("soonList") });
+      var soonUr = Tur("soonBody", { name: subjUrName(name), grade: chosenGrade, list: Tur("soonList") });
+      $("soonText").innerHTML = LANG === "ur" ? soonUr : LANG === "both" ? soonEn + "<span class='ui-urline'>" + soonUr + "</span>" : soonEn;
       showOnly(["booksCard", "subjectsCard", "soonCard"]);
       $("soonCard").scrollIntoView({ behavior: "smooth" });
       return;
@@ -984,6 +1656,340 @@
   $("backSubjectsBtn").addEventListener("click", function(){ showOnly(["booksCard", "subjectsCard"]); $("subjectsCard").scrollIntoView({ behavior: "smooth" }); });
   $("changeFlowBtn").addEventListener("click", function(){ showOnly(["booksCard", "subjectsCard"]); $("booksCard").scrollIntoView({ behavior: "smooth" }); });
 
+  /* ================= accounts (Firebase Auth — the SAME system and the
+     SAME Firebase project, mathsguru-7491c, as MathsGuru) =================
+     Front cover + sign-in gate, real email verification, and the in-site
+     email-action handler, mirroring the MathsGuru site's flow:
+       signed out            -> front cover, then Sign In / Sign Up card
+       signed in, unverified -> verify-your-email screen (generator locked)
+       signed in, verified   -> the generator opens
+     One account therefore works on both sites. */
+  function showCover(){
+    document.body.classList.add("gate-locked");
+    document.body.classList.add("gate-cover");
+    document.body.classList.remove("gate-auth");
+    document.body.classList.remove("gate-verify");
+    document.body.classList.remove("gate-action");
+  }
+  function showAuth(){
+    document.body.classList.add("gate-locked");
+    document.body.classList.remove("gate-cover");
+    document.body.classList.add("gate-auth");
+    document.body.classList.remove("gate-verify");
+    document.body.classList.remove("gate-action");
+  }
+  function showApp(){
+    document.body.classList.remove("gate-locked");
+    document.body.classList.remove("gate-cover");
+    document.body.classList.remove("gate-auth");
+    document.body.classList.remove("gate-verify");
+    document.body.classList.remove("gate-action");
+  }
+  function showVerify(email){
+    document.body.classList.add("gate-locked");
+    document.body.classList.add("gate-verify");
+    document.body.classList.remove("gate-cover");
+    document.body.classList.remove("gate-auth");
+    document.body.classList.remove("gate-action");
+    if (email) $("verifyEmail").textContent = email;
+  }
+  function showAction(){
+    document.body.classList.add("gate-locked");
+    document.body.classList.add("gate-action");
+    document.body.classList.remove("gate-cover");
+    document.body.classList.remove("gate-auth");
+    document.body.classList.remove("gate-verify");
+  }
+  function setTab(which){
+    $("tabSignup").setAttribute("aria-selected", which === "signup" ? "true" : "false");
+    $("tabLogin").setAttribute("aria-selected", which === "login" ? "true" : "false");
+    $("signupForm").hidden = which !== "signup";
+    $("loginForm").hidden = which !== "login";
+  }
+  function showMsg(id, text, ok){
+    var el = $(id);
+    el.textContent = text;
+    el.className = "auth-msg show " + (ok ? "ok" : "err");
+  }
+  function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+  function authError(err, isLogin){
+    var c = err && err.code ? err.code : "";
+    if (c === "auth/email-already-in-use") return T("errEmailInUse");
+    if (c === "auth/weak-password") return T("errWeakPassword");
+    if (c === "auth/invalid-email") return T("errInvalidEmail");
+    if (c === "auth/network-request-failed") return T("errNetwork");
+    if (c === "auth/too-many-requests") return T("errTooMany");
+    if (isLogin && (c === "auth/user-not-found" || c === "auth/wrong-password" || c === "auth/invalid-credential")) return T("errLoginMismatch");
+    return T("errGeneric");
+  }
+  function setLoggedIn(name, email){
+    $("userChip").style.display = "inline-flex";
+    $("userChipName").textContent = "👋 " + name + (email ? " (" + email + ")" : "");
+    $("loginLink").style.display = "none";
+    $("signupLink").style.display = "none";
+  }
+  function setLoggedOut(){
+    $("userChip").style.display = "none";
+    $("loginLink").style.display = "";
+    $("signupLink").style.display = "";
+  }
+  /* Firebase web config: these values are PUBLIC identifiers for the web
+     app, not secrets (access is controlled by Firebase Auth + project
+     rules). Copied from the MathsGuru site — the same project serves both. */
+  var firebaseConfig = {
+    apiKey: "AIzaSyDZztOub4EJvXPviIUT8-ApOkaJ1vDyDzc",
+    authDomain: "mathsguru-7491c.firebaseapp.com",
+    projectId: "mathsguru-7491c",
+    storageBucket: "mathsguru-7491c.firebasestorage.app",
+    messagingSenderId: "1072545634241",
+    appId: "1:1072545634241:web:628c9a58c88da6a76f4140"
+  };
+  var auth = null, db = null;
+  try {
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+  } catch (e) { auth = null; }
+  try { db = firebase.firestore(); } catch (e) { db = null; }
+  /* Minimal users/{uid} doc, consistent with the MathsGuru Firestore rules
+     (the only client-writable change is emailVerified -> true on one's own
+     doc; creation here happens right after sign-up with merge, exactly as
+     on MathsGuru). No premium/courses fields — Paper Generator has none. */
+  function createUserDoc(user, name){
+    if (!db || !user) return;
+    try {
+      db.collection("users").doc(user.uid).set({
+        name: name || user.displayName || "",
+        email: user.email || "",
+        emailVerified: (user.emailVerified === true),
+        createdAt: new Date().toISOString()
+      }, { merge: true }).then(function(){}, function(){});
+    } catch (e) {}
+  }
+  function markUserVerified(user){
+    if (!db || !user) return;
+    try {
+      db.collection("users").doc(user.uid).set({ emailVerified: true }, { merge: true }).then(function(){}, function(){});
+    } catch (e) {}
+  }
+  function noAuth(id){ showMsg(id, T("msgCouldNotConnect"), false); }
+
+  /* ---------- email action links, handled on this site ----------
+     If the Firebase console's email-action URL is pointed at
+     https://paper.mathsgurupk.com/, verification links land here as
+     ?mode=verifyEmail&oobCode=... and are applied on this page with the
+     same auth instance (the MathsGuru site handles its own domain the
+     same way). While an action runs, the auth-state listener leaves the
+     screen alone (emailActionPending). */
+  var emailAction = null;
+  var emailActionPending = false;
+  try {
+    var actionParams = new URLSearchParams(window.location.search);
+    if (actionParams.get("mode") && actionParams.get("oobCode")) {
+      emailAction = { mode: actionParams.get("mode"), code: actionParams.get("oobCode") };
+    }
+  } catch (e) { emailAction = null; }
+  function cleanActionUrl(){
+    try {
+      if (!window.history || !window.history.replaceState) return;
+      var p = new URLSearchParams(window.location.search);
+      ["mode", "oobCode", "apiKey", "lang", "continueUrl"].forEach(function(k){ p.delete(k); });
+      var rest = p.toString();
+      window.history.replaceState(null, document.title, window.location.pathname + (rest ? "?" + rest : "") + window.location.hash);
+    } catch (e) {}
+  }
+  function showActionResult(title, text){
+    $("actionTitle").textContent = title;
+    $("actionText").textContent = text;
+    $("actionBtn").style.display = "";
+  }
+  if (emailAction) {
+    emailActionPending = true;
+    showAction();
+    cleanActionUrl();
+    $("actionTitle").textContent = T("actionVerifyingT");
+    $("actionText").textContent = T("actionVerifyingText");
+    if (emailAction.mode === "verifyEmail") {
+      if (!auth) {
+        showActionResult(T("actionExpiredT"), T("msgCouldNotConnect"));
+      } else {
+        auth.applyActionCode(emailAction.code).then(function(){
+          if (auth.currentUser) auth.currentUser.reload().then(function(){}, function(){});
+          showActionResult(T("actionVerifiedT"), T("actionVerifiedText"));
+        }, function(){
+          showActionResult(T("actionExpiredT"), T("actionExpiredText"));
+        });
+      }
+    } else if (emailAction.mode === "resetPassword") {
+      showActionResult(T("actionResetT"), T("actionResetText"));
+    } else {
+      showActionResult(T("actionGenericT"), T("actionGenericText"));
+    }
+  }
+  $("actionBtn").addEventListener("click", function(){
+    emailActionPending = false;
+    var u = auth ? auth.currentUser : null;
+    if (!u) { setTab("login"); showAuth(); return; }
+    u.reload().then(function(){
+      var u2 = auth.currentUser;
+      if (u2 && u2.emailVerified) {
+        setLoggedIn(u2.displayName || u2.email, u2.email);
+        showApp();
+        markUserVerified(u2);
+      } else if (u2) {
+        showVerify(u2.email);
+      } else { setTab("login"); showAuth(); }
+    }, function(){ setTab("login"); showAuth(); });
+  });
+
+  /* ---------- gate wiring ---------- */
+  $("tabSignup").addEventListener("click", function(){ setTab("signup"); });
+  $("tabLogin").addEventListener("click", function(){ setTab("login"); });
+  $("loginLink").addEventListener("click", function(){ setTab("login"); showAuth(); });
+  $("signupLink").addEventListener("click", function(){ setTab("signup"); showAuth(); });
+  $("coverLoginBtn").addEventListener("click", function(){ setTab("login"); showAuth(); });
+  $("coverSignupBtn").addEventListener("click", function(){ setTab("signup"); showAuth(); });
+  $("toLoginLink").addEventListener("click", function(ev){ ev.preventDefault(); setTab("login"); });
+  $("toSignupLink").addEventListener("click", function(ev){ ev.preventDefault(); setTab("signup"); });
+
+  if (auth) {
+    auth.onAuthStateChanged(function(user){
+      /* An email action link is being handled on the action screen: do
+         not let the normal gate flow replace it mid-way. */
+      if (emailActionPending) return;
+      if (user) {
+        setLoggedIn(user.displayName || user.email, user.email);
+        if (user.emailVerified) {
+          showApp();
+          markUserVerified(user);
+        } else {
+          /* Signed in but the email is not verified yet: the generator
+             stays locked on the verify screen. */
+          showVerify(user.email);
+        }
+      } else {
+        setLoggedOut();
+        if (document.body.classList.contains("gate-auth")) document.body.classList.add("gate-locked");
+        else showCover();
+      }
+    });
+  } else {
+    /* The Firebase SDK could not load or start: stay on the cover, keep
+       the generator locked, and tell the visitor why. */
+    var coverMsg = $("coverMsg");
+    if (coverMsg) {
+      coverMsg.textContent = T("msgCouldNotConnect");
+      coverMsg.className = "cover-msg show";
+    }
+  }
+
+  $("signupForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (!auth) return noAuth("signupMsg");
+    var name = $("suName").value.trim(), email = $("suEmail").value.trim(), pw = $("suPassword").value;
+    if (name.length < 2) return showMsg("signupMsg", T("msgEnterName"), false);
+    if (!validEmail(email)) return showMsg("signupMsg", T("msgEnterEmail"), false);
+    if (pw.length < 6) return showMsg("signupMsg", T("msgPasswordShort"), false);
+    auth.createUserWithEmailAndPassword(email, pw).then(function(cred){
+      return cred.user.updateProfile({ displayName: name }).then(function(){
+        setLoggedIn(name, email);
+        createUserDoc(cred.user, name);
+        $("suPassword").value = "";
+        /* Real email verification: Firebase emails a verification link;
+           the generator opens only after it is clicked. If sending itself
+           fails, still show the verify screen so Resend can be used. */
+        var sendErr = null;
+        return cred.user.sendEmailVerification().then(function(){}, function(err){ sendErr = err; }).then(function(){
+          showVerify(email);
+          if (sendErr) showMsg("verifyMsg", authError(sendErr, false), false);
+        });
+      });
+    }).catch(function(err){ showMsg("signupMsg", authError(err, false), false); });
+  });
+  $("loginForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (!auth) return noAuth("loginMsg");
+    var email = $("liEmail").value.trim(), pw = $("liPassword").value;
+    if (!validEmail(email)) return showMsg("loginMsg", T("msgEnterEmail"), false);
+    var persistence = $("rememberMe").checked
+      ? firebase.auth.Auth.Persistence.LOCAL
+      : firebase.auth.Auth.Persistence.SESSION;
+    auth.setPersistence(persistence).then(function(){
+      return auth.signInWithEmailAndPassword(email, pw);
+    }).then(function(cred){
+      var nm = cred.user.displayName || cred.user.email;
+      setLoggedIn(nm, cred.user.email);
+      $("liPassword").value = "";
+      if (!cred.user.emailVerified) {
+        /* Account exists but its email was never verified: back to the
+           verify screen — the generator does not open. */
+        showVerify(cred.user.email);
+        return;
+      }
+      showApp();
+      showMsg("loginMsg", T("msgWelcomeBack", { name: nm }), true);
+    }).catch(function(err){ showMsg("loginMsg", authError(err, true), false); });
+  });
+  $("logoutBtn").addEventListener("click", function(){
+    if (auth) auth.signOut();
+    setLoggedOut();
+    showCover();
+  });
+  $("forgotLink").addEventListener("click", function(ev){
+    ev.preventDefault();
+    if (!auth) return noAuth("loginMsg");
+    var email = $("liEmail").value.trim();
+    if (!validEmail(email)) return showMsg("loginMsg", T("msgForgotFirst"), false);
+    auth.sendPasswordResetEmail(email).then(function(){
+      showMsg("loginMsg", T("msgResetSent", { email: email }), true);
+    }).catch(function(err){ showMsg("loginMsg", authError(err, true), false); });
+  });
+
+  /* Verify-your-email screen actions. */
+  $("verifyContinueBtn").addEventListener("click", function(){
+    if (!auth || !auth.currentUser) return;
+    auth.currentUser.reload().then(function(){
+      var u = auth.currentUser;
+      if (u && u.emailVerified) {
+        markUserVerified(u);
+        setLoggedIn(u.displayName || u.email, u.email);
+        showApp();
+      } else {
+        showMsg("verifyMsg", T("msgNotVerified"), false);
+      }
+    }).catch(function(err){ showMsg("verifyMsg", authError(err, true), false); });
+  });
+  var verifyResendTimer = null;
+  $("verifyResendBtn").addEventListener("click", function(){
+    if (!auth || !auth.currentUser) return;
+    var btn = $("verifyResendBtn");
+    var user = auth.currentUser;
+    user.sendEmailVerification().then(function(){
+      showMsg("verifyMsg", T("msgResent", { email: user.email || "" }), true);
+      btn.disabled = true;
+      var left = 60;
+      btn.textContent = T("verifyResend") + " (" + left + "s)";
+      if (verifyResendTimer) clearInterval(verifyResendTimer);
+      verifyResendTimer = setInterval(function(){
+        left--;
+        if (left <= 0) {
+          clearInterval(verifyResendTimer);
+          verifyResendTimer = null;
+          btn.disabled = false;
+          btn.textContent = T("verifyResend");
+        } else {
+          btn.textContent = T("verifyResend") + " (" + left + "s)";
+        }
+      }, 1000);
+    }).catch(function(err){ showMsg("verifyMsg", authError(err, false), false); });
+  });
+  $("verifySignOutLink").addEventListener("click", function(ev){
+    ev.preventDefault();
+    if (auth) auth.signOut();
+    setLoggedOut();
+    showCover();
+  });
+
+  applyLang();
   buildGrades();
   refreshSubjects();
 })();
