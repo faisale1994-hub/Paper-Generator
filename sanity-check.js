@@ -344,6 +344,44 @@ function runAll() {
   gradeBtn(10).click();
   ok(subjBtn("Chemistry").querySelector(".badge").textContent === "Bank ready", "Grade 10 Chemistry badge: Bank ready");
 
+  /* ================= Biology 9–12 (new banks) ================= */
+  console.log("— Biology 9 (SSC 75) & Biology 11 (Intermediate 80) —");
+  gradeBtn(9).click();
+  ok(subjBtn("Biology").querySelector(".badge").textContent === "Bank ready", "Grade 9 Biology badge: Bank ready");
+  subjBtn("Biology").click();
+  ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 9 Biology opens setup + pattern steps");
+  eq($("subjSel").value, "biology", "subject select set to biology by the flow");
+  ok($("patternBox").textContent.indexOf("Total Marks: 75") >= 0, "Biology 9 pattern: Total Marks 75");
+  const poolB9 = win.PG_BANKS["biology-9"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolB9, "Biology 9 available pool = full bank (" + poolB9 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 75") >= 0, "Biology 9 paper header: Total Marks 75");
+  eq(paperEl().querySelectorAll(".opts").length, 15, "Biology 9 paper has 15 MCQs");
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let bcards = doc.querySelectorAll("#chapList .chap");
+  eq(bcards.length, win.PG_BANKS["biology-9"].chapters.length, "Biology 9 chapter-wise: one card per chapter");
+  bcards[0].querySelector("input[data-ch]").click();
+  bcards = doc.querySelectorAll("#chapList .chap");
+  const btopics = bcards[0].querySelectorAll("input[data-topic]");
+  eq(btopics.length, 1, "Biology 9 Ch 1 has a single topic (the book has one exercise per chapter)");
+  ok(bcards[0].textContent.indexOf("Exercise 1") >= 0, "Biology 9 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+
+  gradeBtn(11).click();
+  ok(subjBtn("Biology").querySelector(".badge").textContent === "Bank ready", "Grade 11 Biology badge: Bank ready");
+  subjBtn("Biology").click();
+  ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, "Biology 11 pattern: Total Marks 80 (generic Intermediate)");
+  const poolB11 = win.PG_BANKS["biology-11"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolB11, "Biology 11 available pool = full bank (" + poolB11 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, "Biology 11 paper header: Total Marks 80");
+  eq(paperEl().querySelectorAll(".opts").length, 20, "Biology 11 paper has 20 MCQs");
+
+  gradeBtn(12).click();
+  ok(subjBtn("Biology").querySelector(".badge").textContent === "Bank ready", "Grade 12 Biology badge: Bank ready");
+  gradeBtn(10).click();
+  ok(subjBtn("Biology").querySelector(".badge").textContent === "Bank ready", "Grade 10 Biology badge: Bank ready");
+
   /* ================= Editable overrides still work ================= */
   console.log("— Editable overrides —");
   gradeBtn(11).click();
