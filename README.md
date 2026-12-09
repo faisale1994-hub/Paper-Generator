@@ -4,7 +4,8 @@ A self-contained static website that generates printable Punjab Board (BISE) pat
 exam papers. It opens with a **Books** section (Grades 1–12 → that grade's subjects);
 question banks are ready for **Mathematics (Grades 9–12)**, **Physics
 (Grades 9–12)**, **Chemistry (Grades 9–12)**, **Biology (Grades 9–12)**,
-**Computer Science (Grades 9–12)**, **English (Grades 9–12)** and **Statistics
+**Computer Science (Grades 9–12)**, **English (Grades 9–12)**, **Urdu
+(Grades 9–12)** and **Statistics
 (Grades 11–12)**, and every other subject
 shows a "Question bank coming soon" state.
 
@@ -129,7 +130,11 @@ questions; long questions remain chapter-level (at least 3 per chapter).
 | English 10 | 13 | 13 | 260 | 91 | 39 |
 | English 11 | 14 | 14 | 280 | 114 | 42 |
 | English 12 | 13 | 13 | 265 | 108 | 39 |
-| **Total** | **290** | **439** | **10,557** | **2,560** | **890** |
+| Urdu 9 | 19 | 19 | 388 | 196 | 57 |
+| Urdu 10 | 26 | 26 | 525 | 258 | 78 |
+| Urdu 11 | 22 | 22 | 440 | 265 | 66 |
+| Urdu 12 | 22 | 22 | 440 | 221 | 66 |
+| **Total** | **379** | **528** | **12,350** | **3,500** | **1,157** |
 
 **Physics banks (added 2026-12-09, Batch 1 of the all-books bank build):**
 built directly from the official textbooks on file (PECTAA Physics 9
@@ -281,6 +286,35 @@ Intermediate 80 marks for Grades 11/12, and needs no smart-syllabus entry
 (English is not in the PECTAA smart-syllabus notifications — the full
 book applies).
 
+**Urdu banks (added 2026-12-09, Batch 6 of the all-books bank build):**
+built the same way from the official textbooks on file (PECTAA Urdu 9 EM
+2025-26; Urdu 10 compulsory; PECTAA Urdu 11 and Urdu 12, new 2026-27 —
+the Grade 11 book is a scan with no text layer, so every lesson's متن +
+مشق was read from rendered page images). 426 of the 1,793 MCQs are the
+books' own مشق "درست جواب" items, placed first in each chapter; every
+chapter was topped up to **exactly 20 MCQs** with authored items written
+strictly from the chapter's own text, the book's مصنف/شاعر تعارف, its
+زبان شناسی (grammar) section and its vocabulary. The books print **no
+answer key**, so every book item was keyed from the lesson text itself.
+Honest gaps: Urdu 11 Chapters 7 (چارپائی) and 11 (تاریخ کا کفن) print
+**no objective section at all**, so all 20 of their MCQs are authored
+from the text and their bank header says so. Book quirks honoured: Urdu
+11 Ch 4's printed lesson title is "فاقہ میں روزہ", Ch 5's printed title
+is "مکاتیب غالب", Ch 12's author is ڈاکٹر ممتاز منگلوری as printed (not
+شوکت سبزواری), Ch 16 is رحمان بابا's Pashto kalaam in پروفیسر محمد ظفر
+خان's منظوم اردو ترجمہ, and two book misprints (Urdu 11 Ch 9 MCQ (v) —
+the lesson's کلغی is not among the printed options — and Ch 17 MCQ (v))
+are keyed to the best available printed option. Urdu chapters have
+exactly **one exercise each**, so each chapter carries a single topic
+("Exercise N") in `data/exercises.js`. Shorts are the books' COMPLETE
+مشق short questions first (including the عبارت-based sets), then
+authored additions bringing every chapter to at least 8 shorts
+(Grade 9: at least 10 per chapter; Grade 11: at least 12); longs are (a)/(b) pairs adapted from the
+books' own تفصیلی tasks (3 pairs per chapter). Urdu uses the generic
+patterns: SSC 75 marks for Grades 9/10, Intermediate 80 marks for
+Grades 11/12, and needs no smart-syllabus entry (Urdu is not in the
+PECTAA smart-syllabus notifications — the full book applies).
+
 The authoritative exercise list (`data/exercises.js`) follows the textbooks:
 Maths 9–11 from the PECTAA books / MathsGuru structure (Maths 10 Ch 3 really
 has 6 exercises — Ex 3.6 is confirmed by the site data and the smart-syllabus
@@ -377,7 +411,7 @@ cti.ac.pk (hosts the official PDFs).
 
 - **Hosting** — live at https://faisale1994-hub.github.io/Paper-Generator/
   (repo `faisale1994-hub/Paper-Generator`, `main` + `gh-pages` branches).
-- **More subjects** — English, Urdu, Islamiat / Pakistan Studies and the
+- **More subjects** — Islamiat / Pakistan Studies and the
   Grades 1–8 subjects, added subject by subject (bank writing is the
   slow part, as planned).
 - **Deeper banks** — the MCQ extraction is now complete (no cap) and every

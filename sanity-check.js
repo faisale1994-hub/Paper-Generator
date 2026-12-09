@@ -458,6 +458,44 @@ function runAll() {
   gradeBtn(10).click();
   ok(subjBtn("English").querySelector(".badge").textContent === "Bank ready", "Grade 10 English badge: Bank ready");
 
+  /* ================= Urdu 9–12 (new banks) ================= */
+  console.log("— Urdu 9 (SSC 75) & Urdu 11 (Intermediate 80) —");
+  gradeBtn(9).click();
+  ok(subjBtn("Urdu").querySelector(".badge").textContent === "Bank ready", "Grade 9 Urdu badge: Bank ready");
+  subjBtn("Urdu").click();
+  ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 9 Urdu opens setup + pattern steps");
+  eq($("subjSel").value, "urdu", "subject select set to urdu by the flow");
+  ok($("patternBox").textContent.indexOf("Total Marks: 75") >= 0, "Urdu 9 pattern: Total Marks 75");
+  const poolU9 = win.PG_BANKS["urdu-9"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolU9, "Urdu 9 available pool = full bank (" + poolU9 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 75") >= 0, "Urdu 9 paper header: Total Marks 75");
+  eq(paperEl().querySelectorAll(".opts").length, 15, "Urdu 9 paper has 15 MCQs");
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let ucards = doc.querySelectorAll("#chapList .chap");
+  eq(ucards.length, win.PG_BANKS["urdu-9"].chapters.length, "Urdu 9 chapter-wise: one card per chapter");
+  ucards[0].querySelector("input[data-ch]").click();
+  ucards = doc.querySelectorAll("#chapList .chap");
+  const utopics = ucards[0].querySelectorAll("input[data-topic]");
+  eq(utopics.length, 1, "Urdu 9 Ch 1 has a single topic (one exercise per chapter)");
+  ok(ucards[0].textContent.indexOf("Exercise 1") >= 0, "Urdu 9 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+
+  gradeBtn(11).click();
+  ok(subjBtn("Urdu").querySelector(".badge").textContent === "Bank ready", "Grade 11 Urdu badge: Bank ready");
+  subjBtn("Urdu").click();
+  ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, "Urdu 11 pattern: Total Marks 80 (generic Intermediate)");
+  const poolU11 = win.PG_BANKS["urdu-11"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolU11, "Urdu 11 available pool = full bank (" + poolU11 + ")");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, "Urdu 11 paper header: Total Marks 80");
+  eq(paperEl().querySelectorAll(".opts").length, 20, "Urdu 11 paper has 20 MCQs");
+
+  gradeBtn(12).click();
+  ok(subjBtn("Urdu").querySelector(".badge").textContent === "Bank ready", "Grade 12 Urdu badge: Bank ready");
+  gradeBtn(10).click();
+  ok(subjBtn("Urdu").querySelector(".badge").textContent === "Bank ready", "Grade 10 Urdu badge: Bank ready");
+
   /* ================= Editable overrides still work ================= */
   console.log("— Editable overrides —");
   gradeBtn(11).click();
