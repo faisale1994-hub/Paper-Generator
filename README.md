@@ -2,13 +2,14 @@
 
 A self-contained static website that generates printable Punjab Board (BISE) pattern
 exam papers. It opens with a **Books** section (Grades 1–12 → that grade's subjects);
-question banks are ready for **Mathematics (Grades 9–12)**, **Physics
-(Grades 9–12)**, **Chemistry (Grades 9–12)**, **Biology (Grades 9–12)**,
-**Computer Science (Grades 9–12)**, **English (Grades 9–12)**, **Urdu
-(Grades 9–12)**, **Statistics
-(Grades 11–12)**, **Islamiat (Grades 9–11)** and **Pakistan Studies
-(Grades 9, 10, 12)**, and every other subject
-shows a "Question bank coming soon" state.
+question banks are ready for **Mathematics (Grades 1–12)**, **English
+(Grades 1–12)**, **Urdu (Grades 1–12)**, **Islamiat (Grades 1–11)**,
+**General Science (Grades 1–8)**, **Social Studies (Grades 4–8)**,
+**Computer Science (Grades 6–12)**, **Physics (Grades 9–12)**, **Chemistry
+(Grades 9–12)**, **Biology (Grades 9–12)**, **Statistics (Grades 11–12)**
+and **Pakistan Studies (Grades 9, 10, 12)**; the only combinations still
+showing a "Question bank coming soon" state are Computer (Grades 3–5) and
+Social Studies (Grade 3), for which no textbook is on file.
 
 **Use it:** open `index.html` in any browser (works fully offline), or host the whole
 folder on GitHub Pages — no build step, no server code. Live at
@@ -140,7 +141,55 @@ and exercise-tagged short questions; long questions remain chapter-level (at lea
 | Pakistan Studies 9 | 4 | 4 | 80 | 48 | 12 |
 | Pakistan Studies 10 | 8 | 8 | 160 | 134 | 26 |
 | Pakistan Studies 12 | 6 | 6 | 120 | 72 | 18 |
-| **Total** | **418** | **567** | **13,561** | **8,719** | **1,276** |
+| Maths 1 | 6 | 6 | 120 | 61 | 0 |
+| English 1 | 11 | 11 | 220 | 110 | 0 |
+| Urdu 1 | 15 | 15 | 300 | 137 | 0 |
+| Islamiat 1 | 5 | 5 | 100 | 45 | 0 |
+| General Science 1 | 14 | 14 | 280 | 127 | 0 |
+| Maths 2 | 6 | 6 | 120 | 61 | 0 |
+| English 2 | 12 | 12 | 240 | 120 | 0 |
+| Urdu 2 | 22 | 22 | 440 | 218 | 0 |
+| Islamiat 2 | 5 | 5 | 100 | 53 | 0 |
+| General Science 2 | 16 | 16 | 320 | 145 | 0 |
+| Maths 3 | 7 | 7 | 140 | 81 | 21 |
+| English 3 | 11 | 11 | 220 | 110 | 33 |
+| Urdu 3 | 22 | 22 | 440 | 220 | 66 |
+| Islamiat 3 | 7 | 7 | 140 | 75 | 21 |
+| General Science 3 | 16 | 16 | 320 | 160 | 48 |
+| Maths 4 | 7 | 7 | 140 | 70 | 21 |
+| English 4 | 13 | 13 | 260 | 130 | 39 |
+| Urdu 4 | 23 | 23 | 460 | 194 | 69 |
+| Islamiat 4 | 7 | 7 | 140 | 101 | 21 |
+| General Science 4 | 10 | 10 | 200 | 91 | 30 |
+| Social Studies 4 | 6 | 6 | 120 | 65 | 18 |
+| Maths 5 | 9 | 9 | 180 | 108 | 27 |
+| English 5 | 14 | 14 | 280 | 140 | 42 |
+| Urdu 5 | 23 | 23 | 460 | 230 | 69 |
+| Islamiat 5 | 7 | 7 | 140 | 104 | 21 |
+| General Science 5 | 10 | 10 | 200 | 103 | 30 |
+| Social Studies 5 | 6 | 6 | 120 | 63 | 18 |
+| Maths 6 | 12 | 12 | 240 | 122 | 36 |
+| English 6 | 12 | 12 | 240 | 120 | 36 |
+| Urdu 6 | 20 | 20 | 400 | 202 | 60 |
+| Islamiat 6 | 7 | 7 | 140 | 150 | 21 |
+| General Science 6 | 12 | 12 | 240 | 118 | 36 |
+| Social Studies 6 | 10 | 10 | 200 | 100 | 30 |
+| Computer Science 6 | 7 | 7 | 140 | 84 | 21 |
+| Maths 7 | 16 | 16 | 320 | 130 | 48 |
+| English 7 | 12 | 12 | 240 | 120 | 36 |
+| Urdu 7 | 20 | 20 | 400 | 200 | 60 |
+| Islamiat 7 | 7 | 7 | 140 | 170 | 21 |
+| General Science 7 | 12 | 12 | 240 | 115 | 36 |
+| Social Studies 7 | 11 | 11 | 220 | 110 | 33 |
+| Computer Science 7 | 6 | 6 | 120 | 71 | 18 |
+| Maths 8 | 13 | 13 | 260 | 130 | 39 |
+| English 8 | 12 | 12 | 240 | 120 | 36 |
+| Urdu 8 | 20 | 20 | 400 | 200 | 60 |
+| Islamiat 8 | 7 | 7 | 140 | 135 | 21 |
+| General Science 8 | 12 | 12 | 240 | 122 | 36 |
+| Social Studies 8 | 11 | 11 | 220 | 110 | 33 |
+| Computer Science 8 | 8 | 8 | 160 | 80 | 24 |
+| **Total** | **975** | **1,124** | **24,701** | **14,550** | **2,611** |
 
 **Pakistan Studies 9–10 + Maths 10 rebuild (2026-12-09):** two new banks —
 Pakistan Studies 9 (PCTB, English Medium, 4 chapters, 80 MCQs / 48 shorts /
@@ -160,6 +209,24 @@ against the new book's numbering and is all correct. Site totals are now
 been overwritten with post-expansion shorts counts for several subjects, and
 the "Short" column still held pre-expansion figures; both columns now hold
 the verified values recomputed from the bank files.)
+
+**Grades 1–8 banks (2026-12-09):** 48 new banks built from the PCTB/PECTAA
+primary and middle textbooks themselves (all scans, read page by page from
+renders) — Grades 5, 6, 7, 8 first, then Grades 1–4, on the user's order.
+Every chapter carries exactly 20 MCQs (the book's own printed objective
+items first, in book order, keyed from the chapter text; flawed printed
+items and wrong printed keys corrected, never copied, and logged in each
+bank file's header), the book's complete short-question set plus authored
+additions (at least 8 per chapter), and exactly 3 long (a)/(b) pairs per
+chapter for Grades 3–8 (Grades 1–2 have no long questions, so their papers
+omit Section C and total 30 marks). Grades 1–3 "General Science" is built
+from the General Knowledge (Urdu Medium) books; Grades 6–8 "Social Studies"
+combines the History and Geography books. Two school patterns were added:
+Primary (Grades 1–5, 50 marks; 30 without longs) and Middle (Grades 6–8,
+80 marks). Site totals are now **84 banks, 975 chapters, 1,124 exercises,
+24,701 MCQs, 14,550 shorts, 2,611 longs**. Still "Coming soon": Computer
+Grades 3, 4 and 5 and Social Studies Grade 3 (no textbooks on file).
+Per-grade detail: see `grades1-8-progress.md`.
 
 **Short-question expansion (2026-12-09):** every exercise/topic of the
 seven original subjects (Maths, Statistics, Physics, Chemistry, Biology,

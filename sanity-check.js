@@ -85,11 +85,12 @@ function runAll() {
   ok(vis("subjectsCard"), "Grade 5 shows the subjects card");
   eq([...doc.querySelectorAll("#subjGrid .subj-btn")].map(b => b.textContent.replace(/Coming soon|Bank ready/g, "").trim()).join("|"),
     "Urdu|English|Mathematics|General Science|Islamiat|Social Studies|Computer", "Grade 5 subject list (primary)");
-  ok([...doc.querySelectorAll("#subjGrid .badge")].every(b => b.textContent === "Coming soon"), "Grade 5: every subject marked Coming soon");
+  ok(subjBtn("Mathematics").querySelector(".badge").textContent === "Bank ready", "Grade 5 Mathematics badge: Bank ready");
+  ok(subjBtn("Computer").querySelector(".badge").textContent === "Coming soon", "Grade 5 Computer badge: Coming soon (no textbook on file)");
 
-  subjBtn("Mathematics").click();
-  ok(vis("soonCard") && !vis("setupCard"), "Grade 5 Mathematics → coming-soon state, no setup form");
-  ok($("soonText").textContent.indexOf("Mathematics") >= 0 && $("soonText").textContent.indexOf("Grade 5") >= 0,
+  subjBtn("Computer").click();
+  ok(vis("soonCard") && !vis("setupCard"), "Grade 5 Computer → coming-soon state, no setup form");
+  ok($("soonText").textContent.indexOf("Computer") >= 0 && $("soonText").textContent.indexOf("Grade 5") >= 0,
     "coming-soon text names the subject and grade");
   $("backSubjectsBtn").click();
   ok(vis("subjectsCard") && !vis("soonCard"), "Back to Subjects returns to the subject list");
@@ -592,6 +593,255 @@ function runAll() {
   eq(ps9topics.length, 1, "Pakistan Studies 9 Ch 1 has a single topic (one exercise per chapter)");
   ok(ps9cards[0].textContent.indexOf("Exercise 1") >= 0, "Pakistan Studies 9 Ch 1 topic labelled 'Exercise 1'");
   doc.querySelector('input[name=ptype][value=full]').click();
+
+  /* ================= Grade 5 banks (Primary pattern, 50 marks) ================= */
+  console.log("— Grade 5: Mathematics / English / Urdu / Islamiat / General Science / Social Studies (Primary 50) —");
+  gradeBtn(5).click();
+  [["Mathematics", "maths-5"], ["English", "english-5"], ["Urdu", "urdu-5"], ["Islamiat", "islamiat-5"], ["General Science", "science-5"], ["Social Studies", "social-5"]].forEach(function(pair) {
+    const name = pair[0], key = pair[1];
+    ok(subjBtn(name).querySelector(".badge").textContent === "Bank ready", "Grade 5 " + name + " badge: Bank ready");
+    subjBtn(name).click();
+    ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 5 " + name + " opens setup + pattern steps");
+    ok($("patternBox").textContent.indexOf("Total Marks: 50") >= 0, key + " pattern: Total Marks 50 (Primary)");
+    const pool = win.PG_BANKS[key].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+    eq(availMcqs(), pool, key + " available pool = full bank (" + pool + ")");
+    $("genBtn").click();
+    ok(paperEl().innerHTML.indexOf("Total Marks: 50") >= 0, key + " paper header: Total Marks 50");
+    eq(paperEl().querySelectorAll(".opts").length, 10, key + " paper has 10 MCQs (Primary pattern)");
+    ok(paperEl().textContent.indexOf("5th") >= 0, key + " paper class label is 5th");
+    $("changeFlowBtn").click();
+    gradeBtn(5).click();
+  });
+  subjBtn("Mathematics").click();
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let g5cards = doc.querySelectorAll("#chapList .chap");
+  eq(g5cards.length, win.PG_BANKS["maths-5"].chapters.length, "Maths 5 chapter-wise: one card per chapter");
+  g5cards[0].querySelector("input[data-ch]").click();
+  g5cards = doc.querySelectorAll("#chapList .chap");
+  const g5topics = g5cards[0].querySelectorAll("input[data-topic]");
+  eq(g5topics.length, 1, "Maths 5 Ch 1 has a single topic (one exercise per chapter)");
+  ok(g5cards[0].textContent.indexOf("Exercise 1") >= 0, "Maths 5 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+  $("changeFlowBtn").click();
+
+  /* ================= Grade 6 banks (Middle pattern, 80 marks) ================= */
+  console.log("— Grade 6: all seven subjects (Middle 80) —");
+  gradeBtn(6).click();
+  [["Mathematics", "maths-6"], ["English", "english-6"], ["Urdu", "urdu-6"], ["Islamiat", "islamiat-6"], ["General Science", "science-6"], ["Social Studies", "social-6"], ["Computer Science", "computer-6"]].forEach(function(pair) {
+    const name = pair[0], key = pair[1];
+    ok(subjBtn(name).querySelector(".badge").textContent === "Bank ready", "Grade 6 " + name + " badge: Bank ready");
+    subjBtn(name).click();
+    ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 6 " + name + " opens setup + pattern steps");
+    ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, key + " pattern: Total Marks 80 (Middle)");
+    const pool = win.PG_BANKS[key].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+    eq(availMcqs(), pool, key + " available pool = full bank (" + pool + ")");
+    $("genBtn").click();
+    ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, key + " paper header: Total Marks 80");
+    eq(paperEl().querySelectorAll(".opts").length, 20, key + " paper has 20 MCQs (Middle pattern)");
+    ok(paperEl().textContent.indexOf("6th") >= 0, key + " paper class label is 6th");
+    $("changeFlowBtn").click();
+    gradeBtn(6).click();
+  });
+  subjBtn("Mathematics").click();
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let g6cards = doc.querySelectorAll("#chapList .chap");
+  eq(g6cards.length, win.PG_BANKS["maths-6"].chapters.length, "Maths 6 chapter-wise: one card per chapter");
+  g6cards[0].querySelector("input[data-ch]").click();
+  g6cards = doc.querySelectorAll("#chapList .chap");
+  const g6topics = g6cards[0].querySelectorAll("input[data-topic]");
+  eq(g6topics.length, 1, "Maths 6 Ch 1 has a single topic (one exercise per chapter)");
+  ok(g6cards[0].textContent.indexOf("Exercise 1") >= 0, "Maths 6 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+  $("changeFlowBtn").click();
+
+  /* ================= Grade 7 banks (Middle pattern, 80 marks) ================= */
+  console.log("— Grade 7: all seven subjects (Middle 80) —");
+  gradeBtn(7).click();
+  [["Mathematics", "maths-7"], ["English", "english-7"], ["Urdu", "urdu-7"], ["Islamiat", "islamiat-7"], ["General Science", "science-7"], ["Social Studies", "social-7"], ["Computer Science", "computer-7"]].forEach(function(pair) {
+    const name = pair[0], key = pair[1];
+    ok(subjBtn(name).querySelector(".badge").textContent === "Bank ready", "Grade 7 " + name + " badge: Bank ready");
+    subjBtn(name).click();
+    ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 7 " + name + " opens setup + pattern steps");
+    ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, key + " pattern: Total Marks 80 (Middle)");
+    const pool = win.PG_BANKS[key].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+    eq(availMcqs(), pool, key + " available pool = full bank (" + pool + ")");
+    $("genBtn").click();
+    ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, key + " paper header: Total Marks 80");
+    eq(paperEl().querySelectorAll(".opts").length, 20, key + " paper has 20 MCQs (Middle pattern)");
+    ok(paperEl().textContent.indexOf("7th") >= 0, key + " paper class label is 7th");
+    $("changeFlowBtn").click();
+    gradeBtn(7).click();
+  });
+  subjBtn("Mathematics").click();
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let g7cards = doc.querySelectorAll("#chapList .chap");
+  eq(g7cards.length, win.PG_BANKS["maths-7"].chapters.length, "Maths 7 chapter-wise: one card per chapter");
+  g7cards[0].querySelector("input[data-ch]").click();
+  g7cards = doc.querySelectorAll("#chapList .chap");
+  const g7topics = g7cards[0].querySelectorAll("input[data-topic]");
+  eq(g7topics.length, 1, "Maths 7 Ch 1 has a single topic (one exercise per chapter)");
+  ok(g7cards[0].textContent.indexOf("Exercise 1") >= 0, "Maths 7 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+  $("changeFlowBtn").click();
+
+  /* ================= Grade 8 banks (Middle pattern, 80 marks) ================= */
+  console.log("— Grade 8: all seven subjects (Middle 80) —");
+  gradeBtn(8).click();
+  [["Mathematics", "maths-8"], ["English", "english-8"], ["Urdu", "urdu-8"], ["Islamiat", "islamiat-8"], ["General Science", "science-8"], ["Social Studies", "social-8"], ["Computer Science", "computer-8"]].forEach(function(pair) {
+    const name = pair[0], key = pair[1];
+    ok(subjBtn(name).querySelector(".badge").textContent === "Bank ready", "Grade 8 " + name + " badge: Bank ready");
+    subjBtn(name).click();
+    ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 8 " + name + " opens setup + pattern steps");
+    ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, key + " pattern: Total Marks 80 (Middle)");
+    const pool = win.PG_BANKS[key].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+    eq(availMcqs(), pool, key + " available pool = full bank (" + pool + ")");
+    $("genBtn").click();
+    ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, key + " paper header: Total Marks 80");
+    eq(paperEl().querySelectorAll(".opts").length, 20, key + " paper has 20 MCQs (Middle pattern)");
+    ok(paperEl().textContent.indexOf("8th") >= 0, key + " paper class label is 8th");
+    $("changeFlowBtn").click();
+    gradeBtn(8).click();
+  });
+  subjBtn("Mathematics").click();
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let g8cards = doc.querySelectorAll("#chapList .chap");
+  eq(g8cards.length, win.PG_BANKS["maths-8"].chapters.length, "Maths 8 chapter-wise: one card per chapter");
+  g8cards[0].querySelector("input[data-ch]").click();
+  g8cards = doc.querySelectorAll("#chapList .chap");
+  const g8topics = g8cards[0].querySelectorAll("input[data-topic]");
+  eq(g8topics.length, 1, "Maths 8 Ch 1 has a single topic (one exercise per chapter)");
+  ok(g8cards[0].textContent.indexOf("Exercise 1") >= 0, "Maths 8 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+  $("changeFlowBtn").click();
+
+  /* ================= Grade 1 banks (Primary pattern, no longs, 30 marks) ================= */
+  console.log("— Grade 1: all five subjects (Primary 30, no Section C) —");
+  gradeBtn(1).click();
+  [["Mathematics", "maths-1"], ["English", "english-1"], ["Urdu", "urdu-1"], ["Islamiat", "islamiat-1"], ["General Science", "science-1"]].forEach(function(pair) {
+    const name = pair[0], key = pair[1];
+    ok(subjBtn(name).querySelector(".badge").textContent === "Bank ready", "Grade 1 " + name + " badge: Bank ready");
+    subjBtn(name).click();
+    ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 1 " + name + " opens setup + pattern steps");
+    ok($("patternBox").textContent.indexOf("Total Marks: 30") >= 0, key + " pattern: Total Marks 30 (Primary, no longs)");
+    ok($("patternBox").textContent.indexOf("no long questions") >= 0, key + " pattern notes no long questions at this level");
+    const pool = win.PG_BANKS[key].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+    eq(availMcqs(), pool, key + " available pool = full bank (" + pool + ")");
+    $("genBtn").click();
+    ok(paperEl().innerHTML.indexOf("Total Marks: 30") >= 0, key + " paper header: Total Marks 30");
+    eq(paperEl().querySelectorAll(".opts").length, 10, key + " paper has 10 MCQs (Primary pattern)");
+    ok(paperEl().textContent.indexOf("SECTION C") < 0, key + " paper omits Section C (no longs)");
+    ok(paperEl().textContent.indexOf("1st") >= 0, key + " paper class label is 1st");
+    $("changeFlowBtn").click();
+    gradeBtn(1).click();
+  });
+  subjBtn("Mathematics").click();
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let g1cards = doc.querySelectorAll("#chapList .chap");
+  eq(g1cards.length, win.PG_BANKS["maths-1"].chapters.length, "Maths 1 chapter-wise: one card per chapter");
+  g1cards[0].querySelector("input[data-ch]").click();
+  g1cards = doc.querySelectorAll("#chapList .chap");
+  const g1topics = g1cards[0].querySelectorAll("input[data-topic]");
+  eq(g1topics.length, 1, "Maths 1 Ch 1 has a single topic (one exercise per chapter)");
+  ok(g1cards[0].textContent.indexOf("Exercise 1") >= 0, "Maths 1 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+  $("changeFlowBtn").click();
+
+  /* ================= Grade 2 banks (Primary pattern, no longs, 30 marks) ================= */
+  console.log("— Grade 2: all five subjects (Primary 30, no Section C) —");
+  gradeBtn(2).click();
+  [["Mathematics", "maths-2"], ["English", "english-2"], ["Urdu", "urdu-2"], ["Islamiat", "islamiat-2"], ["General Science", "science-2"]].forEach(function(pair) {
+    const name = pair[0], key = pair[1];
+    ok(subjBtn(name).querySelector(".badge").textContent === "Bank ready", "Grade 2 " + name + " badge: Bank ready");
+    subjBtn(name).click();
+    ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 2 " + name + " opens setup + pattern steps");
+    ok($("patternBox").textContent.indexOf("Total Marks: 30") >= 0, key + " pattern: Total Marks 30 (Primary, no longs)");
+    ok($("patternBox").textContent.indexOf("no long questions") >= 0, key + " pattern notes no long questions at this level");
+    const pool = win.PG_BANKS[key].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+    eq(availMcqs(), pool, key + " available pool = full bank (" + pool + ")");
+    $("genBtn").click();
+    ok(paperEl().innerHTML.indexOf("Total Marks: 30") >= 0, key + " paper header: Total Marks 30");
+    eq(paperEl().querySelectorAll(".opts").length, 10, key + " paper has 10 MCQs (Primary pattern)");
+    ok(paperEl().textContent.indexOf("SECTION C") < 0, key + " paper omits Section C (no longs)");
+    ok(paperEl().textContent.indexOf("2nd") >= 0, key + " paper class label is 2nd");
+    $("changeFlowBtn").click();
+    gradeBtn(2).click();
+  });
+  subjBtn("Mathematics").click();
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let g2cards = doc.querySelectorAll("#chapList .chap");
+  eq(g2cards.length, win.PG_BANKS["maths-2"].chapters.length, "Maths 2 chapter-wise: one card per chapter");
+  g2cards[0].querySelector("input[data-ch]").click();
+  g2cards = doc.querySelectorAll("#chapList .chap");
+  const g2topics = g2cards[0].querySelectorAll("input[data-topic]");
+  eq(g2topics.length, 1, "Maths 2 Ch 1 has a single topic (one exercise per chapter)");
+  ok(g2cards[0].textContent.indexOf("Exercise 1") >= 0, "Maths 2 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+  $("changeFlowBtn").click();
+
+  /* ================= Grade 3 banks (Primary pattern, 50 marks) ================= */
+  console.log("— Grade 3: five subjects ready (Primary 50); Social Studies + Computer stay Coming soon —");
+  gradeBtn(3).click();
+  ok(subjBtn("Social Studies").querySelector(".badge").textContent === "Coming soon", "Grade 3 Social Studies badge: Coming soon (no book on file)");
+  ok(subjBtn("Computer").querySelector(".badge").textContent === "Coming soon", "Grade 3 Computer badge: Coming soon (no book on file)");
+  [["Mathematics", "maths-3"], ["English", "english-3"], ["Urdu", "urdu-3"], ["Islamiat", "islamiat-3"], ["General Science", "science-3"]].forEach(function(pair) {
+    const name = pair[0], key = pair[1];
+    ok(subjBtn(name).querySelector(".badge").textContent === "Bank ready", "Grade 3 " + name + " badge: Bank ready");
+    subjBtn(name).click();
+    ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 3 " + name + " opens setup + pattern steps");
+    ok($("patternBox").textContent.indexOf("Total Marks: 50") >= 0, key + " pattern: Total Marks 50 (Primary)");
+    const pool = win.PG_BANKS[key].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+    eq(availMcqs(), pool, key + " available pool = full bank (" + pool + ")");
+    $("genBtn").click();
+    ok(paperEl().innerHTML.indexOf("Total Marks: 50") >= 0, key + " paper header: Total Marks 50");
+    eq(paperEl().querySelectorAll(".opts").length, 10, key + " paper has 10 MCQs (Primary pattern)");
+    ok(paperEl().textContent.indexOf("SECTION C") >= 0, key + " paper includes Section C (longs present)");
+    ok(paperEl().textContent.indexOf("3rd") >= 0, key + " paper class label is 3rd");
+    $("changeFlowBtn").click();
+    gradeBtn(3).click();
+  });
+  subjBtn("Mathematics").click();
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let g3cards = doc.querySelectorAll("#chapList .chap");
+  eq(g3cards.length, win.PG_BANKS["maths-3"].chapters.length, "Maths 3 chapter-wise: one card per chapter");
+  g3cards[0].querySelector("input[data-ch]").click();
+  g3cards = doc.querySelectorAll("#chapList .chap");
+  const g3topics = g3cards[0].querySelectorAll("input[data-topic]");
+  eq(g3topics.length, 1, "Maths 3 Ch 1 has a single topic (one exercise per chapter)");
+  ok(g3cards[0].textContent.indexOf("Exercise 1") >= 0, "Maths 3 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+  $("changeFlowBtn").click();
+
+  /* ================= Grade 4 banks (Primary pattern, 50 marks) ================= */
+  console.log("— Grade 4: six subjects ready (Primary 50); Computer stays Coming soon —");
+  gradeBtn(4).click();
+  ok(subjBtn("Computer").querySelector(".badge").textContent === "Coming soon", "Grade 4 Computer badge: Coming soon (no book on file)");
+  [["Mathematics", "maths-4"], ["English", "english-4"], ["Urdu", "urdu-4"], ["Islamiat", "islamiat-4"], ["General Science", "science-4"], ["Social Studies", "social-4"]].forEach(function(pair) {
+    const name = pair[0], key = pair[1];
+    ok(subjBtn(name).querySelector(".badge").textContent === "Bank ready", "Grade 4 " + name + " badge: Bank ready");
+    subjBtn(name).click();
+    ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 4 " + name + " opens setup + pattern steps");
+    ok($("patternBox").textContent.indexOf("Total Marks: 50") >= 0, key + " pattern: Total Marks 50 (Primary)");
+    const pool = win.PG_BANKS[key].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+    eq(availMcqs(), pool, key + " available pool = full bank (" + pool + ")");
+    $("genBtn").click();
+    ok(paperEl().innerHTML.indexOf("Total Marks: 50") >= 0, key + " paper header: Total Marks 50");
+    eq(paperEl().querySelectorAll(".opts").length, 10, key + " paper has 10 MCQs (Primary pattern)");
+    ok(paperEl().textContent.indexOf("SECTION C") >= 0, key + " paper includes Section C (longs present)");
+    ok(paperEl().textContent.indexOf("4th") >= 0, key + " paper class label is 4th");
+    $("changeFlowBtn").click();
+    gradeBtn(4).click();
+  });
+  subjBtn("Mathematics").click();
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let g4cards = doc.querySelectorAll("#chapList .chap");
+  eq(g4cards.length, win.PG_BANKS["maths-4"].chapters.length, "Maths 4 chapter-wise: one card per chapter");
+  g4cards[0].querySelector("input[data-ch]").click();
+  g4cards = doc.querySelectorAll("#chapList .chap");
+  const g4topics = g4cards[0].querySelectorAll("input[data-topic]");
+  eq(g4topics.length, 1, "Maths 4 Ch 1 has a single topic (one exercise per chapter)");
+  ok(g4cards[0].textContent.indexOf("Exercise 1") >= 0, "Maths 4 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+  $("changeFlowBtn").click();
 
   /* ================= Editable overrides still work ================= */
   console.log("— Editable overrides —");
