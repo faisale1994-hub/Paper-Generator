@@ -594,6 +594,54 @@ function runAll() {
   ok(ps9cards[0].textContent.indexOf("Exercise 1") >= 0, "Pakistan Studies 9 Ch 1 topic labelled 'Exercise 1'");
   doc.querySelector('input[name=ptype][value=full]').click();
 
+  /* ================= Economics 11 & 12 (new subject, with Urdu companion) ================= */
+  console.log("— Economics 11 & 12 (Intermediate 80, bilingual companion) —");
+  gradeBtn(11).click();
+  ok(subjBtn("Economics").querySelector(".badge").textContent === "Bank ready", "Grade 11 Economics badge: Bank ready");
+  subjBtn("Economics").click();
+  ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 11 Economics opens setup + pattern steps");
+  eq($("subjSel").value, "economics", "subject select set to economics by the flow");
+  ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, "Economics 11 pattern: Total Marks 80 (generic Intermediate)");
+  const poolEc11 = win.PG_BANKS["economics-11"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolEc11, "Economics 11 available pool = full bank (" + poolEc11 + ")");
+  eq(win.PG_BANKS["economics-11"].chapters.length, 12, "Economics 11 has 12 chapters");
+  ok(win.PG_BANKS["economics-11"].chapters.every(c => c.mcqs.length === 20), "Economics 11: exactly 20 MCQs per chapter");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, "Economics 11 paper header: Total Marks 80");
+  eq(paperEl().querySelectorAll(".opts").length, 20, "Economics 11 paper has 20 MCQs");
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let eccards = doc.querySelectorAll("#chapList .chap");
+  eq(eccards.length, win.PG_BANKS["economics-11"].chapters.length, "Economics 11 chapter-wise: one card per chapter");
+  eccards[0].querySelector("input[data-ch]").click();
+  eccards = doc.querySelectorAll("#chapList .chap");
+  const ectopics = eccards[0].querySelectorAll("input[data-topic]");
+  eq(ectopics.length, 1, "Economics 11 Ch 1 has a single topic (one exercise per chapter)");
+  ok(eccards[0].textContent.indexOf("Exercise 1") >= 0, "Economics 11 Ch 1 topic labelled 'Exercise 1'");
+  doc.querySelector('input[name=ptype][value=full]').click();
+  // Urdu companion merged onto the live bank (qu/ou on MCQs, qu on shorts, au/bu on longs)
+  ok(win.PG_BANKS_UR && !!win.PG_BANKS_UR["economics-11"], "Economics 11 Urdu companion bank loaded");
+  ok(win.PG_BANKS["economics-11"].chapters.every(c => c.mcqs.every(m => typeof m.qu === "string" && m.qu && Array.isArray(m.ou) && m.ou.length === m.o.length)),
+    "Economics 11: every MCQ carries qu + ou after companion merge");
+  ok(win.PG_BANKS["economics-11"].chapters.every(c => (c.short || []).every(s => typeof s.qu === "string" && s.qu) && (c.long || []).every(l => l.au && l.bu)),
+    "Economics 11: every short carries qu and every long carries au/bu after companion merge");
+
+  gradeBtn(12).click();
+  ok(subjBtn("Economics").querySelector(".badge").textContent === "Bank ready", "Grade 12 Economics badge: Bank ready");
+  subjBtn("Economics").click();
+  ok(vis("setupCard") && vis("patternCard") && !vis("soonCard"), "Grade 12 Economics opens setup + pattern steps");
+  eq($("subjSel").value, "economics", "subject select set to economics by the flow (12)");
+  ok($("patternBox").textContent.indexOf("Total Marks: 80") >= 0, "Economics 12 pattern: Total Marks 80 (generic Intermediate)");
+  const poolE12 = win.PG_BANKS["economics-12"].chapters.reduce((s, c) => s + c.mcqs.length, 0);
+  eq(availMcqs(), poolE12, "Economics 12 available pool = full bank (" + poolE12 + ")");
+  eq(win.PG_BANKS["economics-12"].chapters.length, 13, "Economics 12 has 13 chapters");
+  ok(win.PG_BANKS["economics-12"].chapters.every(c => c.mcqs.length === 20), "Economics 12: exactly 20 MCQs per chapter");
+  $("genBtn").click();
+  ok(paperEl().innerHTML.indexOf("Total Marks: 80") >= 0, "Economics 12 paper header: Total Marks 80");
+  eq(paperEl().querySelectorAll(".opts").length, 20, "Economics 12 paper has 20 MCQs");
+  ok(win.PG_BANKS_UR && !!win.PG_BANKS_UR["economics-12"], "Economics 12 Urdu companion bank loaded");
+  ok(win.PG_BANKS["economics-12"].chapters.every(c => c.mcqs.every(m => typeof m.qu === "string" && m.qu && Array.isArray(m.ou) && m.ou.length === m.o.length)),
+    "Economics 12: every MCQ carries qu + ou after companion merge");
+
   /* ================= Grade 5 banks (Primary pattern, 50 marks) ================= */
   console.log("— Grade 5: Mathematics / English / Urdu / Islamiat / General Science / Social Studies (Primary 50) —");
   gradeBtn(5).click();

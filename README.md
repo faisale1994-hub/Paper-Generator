@@ -141,6 +141,8 @@ and exercise-tagged short questions; long questions remain chapter-level (at lea
 | Pakistan Studies 9 | 4 | 4 | 80 | 48 | 12 |
 | Pakistan Studies 10 | 8 | 8 | 160 | 134 | 26 |
 | Pakistan Studies 12 | 6 | 6 | 120 | 72 | 18 |
+| Economics 11 | 12 | 12 | 240 | 151 | 36 |
+| Economics 12 | 13 | 13 | 260 | 162 | 39 |
 | Maths 1 | 6 | 6 | 120 | 61 | 0 |
 | English 1 | 11 | 11 | 220 | 110 | 0 |
 | Urdu 1 | 15 | 15 | 300 | 137 | 0 |
@@ -189,7 +191,7 @@ and exercise-tagged short questions; long questions remain chapter-level (at lea
 | General Science 8 | 12 | 12 | 240 | 122 | 36 |
 | Social Studies 8 | 11 | 11 | 220 | 110 | 33 |
 | Computer Science 8 | 8 | 8 | 160 | 80 | 24 |
-| **Total** | **975** | **1,124** | **24,701** | **14,550** | **2,611** |
+| **Total** | **1,000** | **1,149** | **25,201** | **14,863** | **2,686** |
 
 **Pakistan Studies 9–10 + Maths 10 rebuild (2026-12-09):** two new banks —
 Pakistan Studies 9 (PCTB, English Medium, 4 chapters, 80 MCQs / 48 shorts /
@@ -227,6 +229,27 @@ Primary (Grades 1–5, 50 marks; 30 without longs) and Middle (Grades 6–8,
 24,701 MCQs, 14,550 shorts, 2,611 longs**. Still "Coming soon": Computer
 Grades 3, 4 and 5 and Social Studies Grade 3 (no textbooks on file).
 Per-grade detail: see `grades1-8-progress.md`.
+
+**Economics 11–12 (2026-12-10):** two new banks — Economics 11 (12 chapters,
+240 MCQs / 151 shorts / 36 long pairs) and Economics 12 (13 chapters,
+260 MCQs / 162 shorts / 39 long pairs) — built from the official textbooks
+themselves, with full Urdu companion banks (`bank-economics-11-ur.js`,
+`bank-economics-12-ur.js`) so Economics papers generate in English, Urdu and
+Both modes. Punjab board publishes Inter Economics in **Urdu Medium only** —
+no official English-Medium edition exists — so the Urdu companion carries the
+book's OWN printed Urdu for every book item, and the English bank is a
+faithful English rendering of the same content (the same relation the board's
+own bilingual paper bears to the book). Book MCQs come first in book order,
+keyed from the book's printed objective answer key and cross-checked against
+the chapter text (the few key/text conflicts are logged in the bank headers;
+chapter text wins, except where the key's option is the only viable one);
+every chapter is topped up to exactly 20 MCQs with authored items from the
+same chapter. Shorts are the book's complete printed set plus authored
+additions; longs are exactly 3 (a)/(b) pairs per chapter from the book's
+تفصیلی سوالات. Economics uses the generic Intermediate pattern (80 marks) and
+one topic per chapter ("Exercise N"). Site totals are now **86 banks,
+1,000 chapters, 1,149 exercises, 25,201 MCQs, 14,863 shorts, 2,686 longs**.
+Per-grade detail: see `economics-progress.md`.
 
 **Short-question expansion (2026-12-09):** every exercise/topic of the
 seven original subjects (Maths, Statistics, Physics, Chemistry, Biology,
