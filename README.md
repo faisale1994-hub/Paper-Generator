@@ -116,7 +116,11 @@ questions; long questions remain chapter-level (at least 3 per chapter).
 | Chemistry 10 | 8 | 8 | 171 | 76 | 24 |
 | Chemistry 11 | 16 | 16 | 336 | 153 | 48 |
 | Chemistry 12 | 17 | 17 | 340 | 124 | 51 |
-| **Total** | **159** | **308** | **7,888** | **1,508** | **497** |
+| Biology 9 | 11 | 11 | 220 | 96 | 33 |
+| Biology 10 | 9 | 9 | 192 | 60 | 27 |
+| Biology 11 | 12 | 12 | 240 | 110 | 36 |
+| Biology 12 | 13 | 13 | 260 | 96 | 39 |
+| **Total** | **204** | **353** | **8,800** | **1,870** | **632** |
 
 **Physics banks (added 2026-12-09, Batch 1 of the all-books bank build):**
 built directly from the official textbooks on file (PECTAA Physics 9
@@ -168,6 +172,38 @@ points wrongly blame carbonates for permanent hardness (the book's own
 Na₃PO₄ neutral (it is basic); Chemistry 9 Ch 6 calls CaCO₃ decomposition
 "exothermic" (it is endothermic). Chemistry uses the generic patterns:
 SSC 75 marks for Grades 9/10, Intermediate 80 marks for Grades 11/12.
+
+**Biology banks (added 2026-12-09, Batch 3 of the all-books bank build):**
+built the same way from the official textbooks on file (PECTAA Biology 9
+2025-26; PCTB Biology 10, eLearn Punjab; PECTAA Biology 11, NCP-2023;
+PECTAA Biology 12, new 2026-27). 501 of the 912 MCQs are the books' own
+end-of-chapter questions (Biology 9 Ex A, Biology 11/12 Section 1);
+every chapter was topped up to **at least 20 MCQs** with authored
+questions from the same chapter (NORMAL + LOGICAL mix; Biostatistics
+answers computed and checked numerically). The exception is **Biology
+10, whose exercises contain no MCQ section at all** (only "Understanding
+the Concept" long questions and Short Questions), so all 192 of its MCQs
+are authored from chapter content and the bank file says so in its
+header. Biology chapters have exactly **one exercise each**, so each
+chapter carries a single topic ("Exercise N") in `data/exercises.js`
+under the book's own chapter number — Biology 10's chapters are the
+book's Chapters 10–18 and Biology 12's are Chapters 13–25 (each Class 12
+book is the second half of its course). Shorts are harvested from the
+books' own exercise short questions (≥ 5 per chapter) and longs are
+(a)/(b) pairs from the books' long/comprehensive questions (3 per
+chapter). The Biology 9 and 11 books are scans, so their exercises were
+read from rendered page images; the Biology 12 text layer carries
+taleem360 watermark garble, so garbled items were cleaned or replaced.
+Flawed book items were corrected, never copied: e.g. Biology 12 Ch 18's
+BbCc × BbCc question lacks its correct 3/16 option (supplied) and its
+Ch 22 dependent-variable question offers no correct option (supplied);
+Biology 9 Ch 3 prints "Chromatin" twice in one MCQ (duplicate replaced)
+and its Ch 4 Key Points call anaphase-I sets "diploid" (they are
+haploid); Biology 10's eye chapter gives rod/cone counts in lakhs that
+are ~10× too small (kept out of the bank) and its co-dominance definition
+contradicts its own AB blood-group example. Biology uses the generic
+patterns: SSC 75 marks for Grades 9/10, Intermediate 80 marks for
+Grades 11/12.
 
 The authoritative exercise list (`data/exercises.js`) follows the textbooks:
 Maths 9–11 from the PECTAA books / MathsGuru structure (Maths 10 Ch 3 really
@@ -372,3 +408,14 @@ cti.ac.pk (hosts the official PDFs).
   Units 9–16, Chemistry 12 = Units 17–33), with MCQs ≥ 20 and ≥ 3 shorts
   per chapter, and chapter header counts equal topic sums. All earlier
   Maths/Statistics/Physics checks still pass unchanged.
+- Biology update (2026-12-09) re-verified in the DOM harness
+  (**128 + 3,173 checks, all passing** — the exercises suite now covers
+  all 18 banks / 353 authoritative exercises): Biology badges read
+  "Bank ready" for Grades 9–12; Biology 9 generates a valid SSC paper
+  (Total Marks 75, 15 MCQs, full-bank pool of 220); Biology 11 generates
+  a valid Intermediate paper (Total Marks 80, 20 MCQs, pool of 240);
+  every Biology chapter's single topic is its book exercise (Biology 10
+  = Chapters 10–18, Biology 12 = Chapters 13–25), with MCQs ≥ 20 and
+  ≥ 3 shorts per chapter, and chapter header counts equal topic sums.
+  All earlier Maths/Statistics/Physics/Chemistry checks still pass
+  unchanged.
