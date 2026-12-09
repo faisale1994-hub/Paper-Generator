@@ -127,7 +127,7 @@
   <div class="card no-print" id="booksCard">
     <h2>1. Books — Choose a Grade</h2>
     <div class="grades" id="gradeGrid"></div>
-    <div class="hint">Pick a grade to see its subjects, then check the paper pattern and generate the paper. Question banks are ready for <b>Mathematics</b>, <b>Physics</b>, <b>Chemistry</b>, <b>Biology</b>, <b>Computer Science (Grades 9–12)</b> and <b>English (Grades 9–12)</b> and <b>Urdu (Grades 9–12)</b> and <b>Statistics (Grades 11–12)</b> and <b>Islamiat (Grades 9–11)</b> and <b>Pakistan Studies (Grades 9, 10, 12)</b>; banks for the other subjects are coming soon.</div>
+    <div class="hint">Pick a grade to see its subjects, then check the paper pattern and generate the paper. Question banks are ready for <b>Mathematics</b>, <b>English</b> and <b>Urdu (Grades 1–12)</b>, <b>Islamiat (Grades 1–11)</b>, <b>General Science (Grades 1–8)</b>, <b>Social Studies (Grades 4–8)</b>, <b>Computer Science (Grades 6–12)</b>, <b>Physics</b>, <b>Chemistry</b> and <b>Biology (Grades 9–12)</b>, <b>Statistics (Grades 11–12)</b> and <b>Pakistan Studies (Grades 9, 10, 12)</b>; only Computer (Grades 3–5) and Social Studies (Grade 3) are still coming soon.</div>
   </div>
 
   <!-- ================= BOOKS: SUBJECTS ================= -->
@@ -166,6 +166,14 @@
       <div>
         <label class="lbl" for="classSel">Class</label>
         <select id="classSel">
+          <option value="1">Class 1</option>
+          <option value="2">Class 2</option>
+          <option value="3">Class 3</option>
+          <option value="4">Class 4</option>
+          <option value="5">Class 5</option>
+          <option value="6">Class 6</option>
+          <option value="7">Class 7</option>
+          <option value="8">Class 8</option>
           <option value="9">Class 9</option>
           <option value="10">Class 10</option>
           <option value="11" selected>Class 11</option>
@@ -249,7 +257,7 @@
   <!-- ================= PAPER ================= -->
   <div id="paperArea"></div>
 
-  <div class="footer-note no-print">Paper Generator — Books flow: Grade → Subject → Paper Pattern → Paper. Question banks ready for Mathematics, Physics, Chemistry, Biology, Computer Science, English and Urdu (Grades 9–12), Statistics (Grades 11–12), Islamiat (Grades 9–11) and Pakistan Studies (Grade 12); more subjects are being added.</div>
+  <div class="footer-note no-print">Paper Generator — Books flow: Grade → Subject → Paper Pattern → Paper. Question banks ready for Mathematics, English and Urdu (Grades 1–12), Islamiat (Grades 1–11), General Science (Grades 1–8), Social Studies (Grades 4–8), Computer Science (Grades 6–12), Physics, Chemistry and Biology (Grades 9–12), Statistics (Grades 11–12) and Pakistan Studies (Grades 9, 10, 12).</div>
 </div>
 
 <script src="data/bank-maths-9.js"></script>
@@ -288,6 +296,54 @@
 <script src="data/bank-pakstudies-9.js"></script>
 <script src="data/bank-pakstudies-10.js"></script>
 <script src="data/bank-pakstudies-12.js"></script>
+<script src="data/bank-maths-2.js"></script>
+<script src="data/bank-maths-3.js"></script>
+<script src="data/bank-maths-1.js"></script>
+<script src="data/bank-maths-4.js"></script>
+<script src="data/bank-maths-5.js"></script>
+<script src="data/bank-english-2.js"></script>
+<script src="data/bank-english-3.js"></script>
+<script src="data/bank-english-1.js"></script>
+<script src="data/bank-english-4.js"></script>
+<script src="data/bank-english-5.js"></script>
+<script src="data/bank-urdu-2.js"></script>
+<script src="data/bank-urdu-3.js"></script>
+<script src="data/bank-urdu-1.js"></script>
+<script src="data/bank-urdu-4.js"></script>
+<script src="data/bank-urdu-5.js"></script>
+<script src="data/bank-islamiat-2.js"></script>
+<script src="data/bank-islamiat-3.js"></script>
+<script src="data/bank-islamiat-1.js"></script>
+<script src="data/bank-islamiat-4.js"></script>
+<script src="data/bank-islamiat-5.js"></script>
+<script src="data/bank-science-2.js"></script>
+<script src="data/bank-science-3.js"></script>
+<script src="data/bank-science-1.js"></script>
+<script src="data/bank-science-4.js"></script>
+<script src="data/bank-science-5.js"></script>
+<script src="data/bank-social-4.js"></script>
+<script src="data/bank-social-5.js"></script>
+<script src="data/bank-maths-6.js"></script>
+<script src="data/bank-english-6.js"></script>
+<script src="data/bank-urdu-6.js"></script>
+<script src="data/bank-islamiat-6.js"></script>
+<script src="data/bank-science-6.js"></script>
+<script src="data/bank-social-6.js"></script>
+<script src="data/bank-computer-6.js"></script>
+<script src="data/bank-maths-7.js"></script>
+<script src="data/bank-maths-8.js"></script>
+<script src="data/bank-english-7.js"></script>
+<script src="data/bank-english-8.js"></script>
+<script src="data/bank-urdu-7.js"></script>
+<script src="data/bank-urdu-8.js"></script>
+<script src="data/bank-islamiat-7.js"></script>
+<script src="data/bank-islamiat-8.js"></script>
+<script src="data/bank-science-7.js"></script>
+<script src="data/bank-science-8.js"></script>
+<script src="data/bank-social-7.js"></script>
+<script src="data/bank-social-8.js"></script>
+<script src="data/bank-computer-7.js"></script>
+<script src="data/bank-computer-8.js"></script>
 <script src="data/bank-maths-9-sl.js"></script>
 <script src="data/bank-maths-10-sl.js"></script>
 <script src="data/bank-maths-11-sl.js"></script>
@@ -324,6 +380,54 @@
 <script src="data/bank-pakstudies-9-sl.js"></script>
 <script src="data/bank-pakstudies-10-sl.js"></script>
 <script src="data/bank-pakstudies-12-sl.js"></script>
+<script src="data/bank-maths-2-sl.js"></script>
+<script src="data/bank-maths-3-sl.js"></script>
+<script src="data/bank-maths-1-sl.js"></script>
+<script src="data/bank-maths-4-sl.js"></script>
+<script src="data/bank-maths-5-sl.js"></script>
+<script src="data/bank-english-2-sl.js"></script>
+<script src="data/bank-english-3-sl.js"></script>
+<script src="data/bank-english-1-sl.js"></script>
+<script src="data/bank-english-4-sl.js"></script>
+<script src="data/bank-english-5-sl.js"></script>
+<script src="data/bank-urdu-2-sl.js"></script>
+<script src="data/bank-urdu-3-sl.js"></script>
+<script src="data/bank-urdu-1-sl.js"></script>
+<script src="data/bank-urdu-4-sl.js"></script>
+<script src="data/bank-urdu-5-sl.js"></script>
+<script src="data/bank-islamiat-2-sl.js"></script>
+<script src="data/bank-islamiat-3-sl.js"></script>
+<script src="data/bank-islamiat-1-sl.js"></script>
+<script src="data/bank-islamiat-4-sl.js"></script>
+<script src="data/bank-islamiat-5-sl.js"></script>
+<script src="data/bank-science-2-sl.js"></script>
+<script src="data/bank-science-3-sl.js"></script>
+<script src="data/bank-science-1-sl.js"></script>
+<script src="data/bank-science-4-sl.js"></script>
+<script src="data/bank-science-5-sl.js"></script>
+<script src="data/bank-social-4-sl.js"></script>
+<script src="data/bank-social-5-sl.js"></script>
+<script src="data/bank-maths-6-sl.js"></script>
+<script src="data/bank-english-6-sl.js"></script>
+<script src="data/bank-urdu-6-sl.js"></script>
+<script src="data/bank-islamiat-6-sl.js"></script>
+<script src="data/bank-science-6-sl.js"></script>
+<script src="data/bank-social-6-sl.js"></script>
+<script src="data/bank-computer-6-sl.js"></script>
+<script src="data/bank-maths-7-sl.js"></script>
+<script src="data/bank-maths-8-sl.js"></script>
+<script src="data/bank-english-7-sl.js"></script>
+<script src="data/bank-english-8-sl.js"></script>
+<script src="data/bank-urdu-7-sl.js"></script>
+<script src="data/bank-urdu-8-sl.js"></script>
+<script src="data/bank-islamiat-7-sl.js"></script>
+<script src="data/bank-islamiat-8-sl.js"></script>
+<script src="data/bank-science-7-sl.js"></script>
+<script src="data/bank-science-8-sl.js"></script>
+<script src="data/bank-social-7-sl.js"></script>
+<script src="data/bank-social-8-sl.js"></script>
+<script src="data/bank-computer-7-sl.js"></script>
+<script src="data/bank-computer-8-sl.js"></script>
 <script src="data/smart-syllabus.js"></script>
 <script src="data/exercises.js"></script>
 <script>
@@ -339,6 +443,16 @@
      Q.4 any 9 of 13 × 2 = 18 (short total 50); long questions any 3 of 5
      × 10 marks (parts a/b of 5 + 5) = 30 — total exactly 100. */
   function patternFor(cls, subj){
+    if (cls === "1" || cls === "2" || cls === "3" || cls === "4" || cls === "5") {
+      return { name:"School Pattern — Primary (Grades 1–5)", mcq:10,
+        shortSpecs:[{each:7, attempt:5}, {each:7, attempt:5}],
+        longEach:3, longAttempt:2, mcqMarks:1, shortMarks:2, longMarks:10, longSplit:"5 + 5" };
+    }
+    if (cls === "6" || cls === "7" || cls === "8") {
+      return { name:"School Pattern — Middle (Grades 6–8)", mcq:20,
+        shortSpecs:[{each:9, attempt:6}, {each:9, attempt:6}, {each:9, attempt:6}],
+        longEach:5, longAttempt:3, mcqMarks:1, shortMarks:2, longMarks:8, longSplit:"4 + 4" };
+    }
     if (cls === "9" || cls === "10") {
       return { name:"Punjab Board (BISE) SSC Pattern", mcq:15,
         shortSpecs:[{each:9, attempt:6}, {each:9, attempt:6}, {each:9, attempt:6}],
@@ -362,6 +476,8 @@
   var DEFAULT_INST = "Lakes International College for Boys & Girls Multan";
   var headerDirty = { subjLine:false, classLabel:false, marks:false };
   function classLabelFor(cls){
+    var primary = { "1":"1st", "2":"2nd", "3":"3rd", "4":"4th", "5":"5th", "6":"6th", "7":"7th", "8":"8th" };
+    if (primary[cls]) return primary[cls];
     return cls === "12" ? "2nd Year" : cls === "11" ? "1st Year" : cls === "10" ? "10th" : "9th";
   }
   function currentSubjName(){
@@ -399,6 +515,14 @@
     return b;
   }
   function subjectsFor(cls){
+    if (cls === "1" || cls === "2" || cls === "3" || cls === "4" || cls === "5" || cls === "6" || cls === "7" || cls === "8") {
+      var pout = [{v:"urdu", t:"Urdu"}, {v:"english", t:"English"}, {v:"maths", t:"Mathematics"}, {v:"science", t:"General Science"}, {v:"islamiat", t:"Islamiat"}];
+      if (cls !== "1" && cls !== "2") {
+        pout.push({v:"social", t:"Social Studies"});
+        pout.push({v:"computer", t:(cls === "6" || cls === "7" || cls === "8") ? "Computer Science" : "Computer"});
+      }
+      return pout;
+    }
     var out = [{v:"maths", t:"Mathematics"}, {v:"physics", t:"Physics"}, {v:"chemistry", t:"Chemistry"}, {v:"biology", t:"Biology"}, {v:"computer", t:"Computer Science"}, {v:"english", t:"English"}, {v:"urdu", t:"Urdu"}];
     if (cls === "11" || cls === "12") out.push({v:"stats", t:"Statistics"});
     if (cls === "9" || cls === "10" || cls === "11") out.push({v:"islamiat", t:"Islamiat"});
@@ -572,13 +696,13 @@
     var mcqN = Math.min(p.mcq, mcqPool);
     var groups = planShortGroups(chs, p);
     var longN = Math.min(p.longEach, longPool);
-    var longAttempt = longN >= 4 ? p.longAttempt : Math.max(1, longN - 1);
+    var longAttempt = longN === 0 ? 0 : (longN >= 4 ? p.longAttempt : Math.max(1, longN - 1));
     var tot = totalMarks(p, mcqN, groups, longAttempt);
     $("patternBox").innerHTML =
       "<b>" + p.name + "</b> — Class " + cls + "<br>" +
       "Section A (Objective): <b>" + mcqN + "</b> MCQs × " + p.mcqMarks + " = <b>" + (mcqN * p.mcqMarks) + "</b> marks<br>" +
       "Section B (Short Questions): " + (groups.length ? groups.map(function(g, gi){ return "Q." + (gi + 2) + " — attempt any " + g.attempt + " of " + g.items.length + " (" + (g.attempt * p.shortMarks) + " marks)"; }).join(" • ") : "—") + "<br>" +
-      "Section C (Long Questions): attempt any <b>" + longAttempt + "</b> of " + longN + " × " + p.longMarks + " marks (" + p.longSplit + " parts) = <b>" + (longAttempt * p.longMarks) + "</b> marks<br>" +
+      "Section C (Long Questions): " + (longN ? "attempt any <b>" + longAttempt + "</b> of " + longN + " × " + p.longMarks + " marks (" + p.longSplit + " parts) = <b>" + (longAttempt * p.longMarks) + "</b> marks" : "— (no long questions at this level)") + "<br>" +
       "<b>Total Marks: " + tot + "</b> &nbsp;|&nbsp; Time Allowed: " + esc($("timeInp").value || "3 Hours") +
       "<br><span style='color:#666'>Available in selected chapters &amp; topics: " + mcqPool + " MCQs, " + shortPool + " short, " + longPool + " long questions.</span>";
     syncHeaderDefaults();
@@ -640,7 +764,7 @@
     var longPool = [];
     chs.forEach(function(c){ c.long.forEach(function(l){ longPool.push(l); }); });
     var longs = shuffle(longPool).slice(0, Math.min(p.longEach, longPool.length));
-    var longAttempt = longs.length >= 4 ? p.longAttempt : Math.max(1, longs.length - 1);
+    var longAttempt = longs.length === 0 ? 0 : (longs.length >= 4 ? p.longAttempt : Math.max(1, longs.length - 1));
     var tot = totalMarks(p, mcqs.length, groups, longAttempt);
     var marksOverride = parseInt($("marksInp").value, 10);
     if (isFinite(marksOverride) && marksOverride > 0) tot = marksOverride;
@@ -716,10 +840,10 @@
       });
     });
 
-    /* Section C */
+    /* Section C (skipped entirely when the level has no long questions, e.g. Grades 1–2) */
     var firstLongQ = groups.length + 2;
-    h += "<h3 class='sec'>SECTION C — LONG QUESTIONS</h3>";
-    h += "<p class='secnote'>Attempt any " + longAttempt + " questions out of " + longs.length + ". Each question carries " + p.longMarks + " marks (" + p.longSplit + ").</p>";
+    if (longs.length) h += "<h3 class='sec'>SECTION C — LONG QUESTIONS</h3>";
+    if (longs.length) h += "<p class='secnote'>Attempt any " + longAttempt + " questions out of " + longs.length + ". Each question carries " + p.longMarks + " marks (" + p.longSplit + ").</p>";
     longs.forEach(function(l, i){
       h += "<p class='grp'>Q." + (firstLongQ + i) + " <span class='marks'>(" + p.longMarks + ")</span></p>";
       h += "<p class='sub'><span class='sno'>(a)</span> " + esc(l.a) + "</p>";
@@ -799,7 +923,7 @@
     "11": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Islamiat"],
     "12": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Pakistan Studies"]
   };
-  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats", "Physics": "physics", "Chemistry": "chemistry", "Biology": "biology", "Computer Science": "computer", "English": "english", "Urdu": "urdu", "Islamiat": "islamiat", "Pakistan Studies": "pakstudies" };
+  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats", "Physics": "physics", "Chemistry": "chemistry", "Biology": "biology", "Computer Science": "computer", "Computer": "computer", "English": "english", "Urdu": "urdu", "Islamiat": "islamiat", "Pakistan Studies": "pakstudies", "General Science": "science", "Social Studies": "social" };
   var chosenGrade = null;
   function bankFor(grade, subjectName){
     var b = BANK_FOR[subjectName];
@@ -842,7 +966,7 @@
     if (!b){
       $("soonText").innerHTML = "The question bank for <b>" + esc(name) + "</b> (Grade " + esc(chosenGrade) + ") is not ready yet — it is <b>coming soon</b>. " +
         "The structure is in place; as soon as its bank is added, papers for this subject will generate here exactly like the ready subjects. " +
-        "Right now you can generate papers for <b>Mathematics (Grades 9–12)</b>, <b>Physics (Grades 9–12)</b>, <b>Chemistry (Grades 9–12)</b>, <b>Biology (Grades 9–12)</b>, <b>Computer Science (Grades 9–12)</b>, <b>English (Grades 9–12)</b>, <b>Urdu (Grades 9–12)</b>, <b>Statistics (Grades 11–12)</b>, <b>Islamiat (Grades 9–11)</b> and <b>Pakistan Studies (Grade 12)</b>.";
+        "Right now you can generate papers for <b>Mathematics (Grades 1–12)</b>, <b>English (Grades 1–12)</b>, <b>Urdu (Grades 1–12)</b>, <b>Islamiat (Grades 1–11)</b>, <b>General Science (Grades 1–8)</b>, <b>Social Studies (Grades 4–8)</b>, <b>Computer Science (Grades 6–12)</b>, <b>Physics (Grades 9–12)</b>, <b>Chemistry (Grades 9–12)</b>, <b>Biology (Grades 9–12)</b>, <b>Statistics (Grades 11–12)</b> and <b>Pakistan Studies (Grades 9, 10, 12)</b>.";
       showOnly(["booksCard", "subjectsCard", "soonCard"]);
       $("soonCard").scrollIntoView({ behavior: "smooth" });
       return;
