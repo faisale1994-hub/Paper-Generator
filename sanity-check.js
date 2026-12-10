@@ -893,6 +893,113 @@ function runAll() {
   doc.querySelector('input[name=ptype][value=full]').click();
   $("changeFlowBtn").click();
 
+  /* ================= Teacher-chosen counts ================= */
+  console.log("— Teacher-chosen question counts —");
+  function setCount(id, v) {
+    const el = $(id);
+    el.value = String(v);
+    el.dispatchEvent(new win.Event("input", { bubbles: true }));
+  }
+  // SSC (Maths 9), English mode: inputs prefill with the pattern defaults
+  gradeBtn(9).click();
+  subjBtn("Mathematics").click();
+  eq($("cntMcq").value, "15", "counts: Maths 9 MCQ input prefilled with pattern default 15");
+  eq($("cntShort").value, "27", "counts: Maths 9 short input prefilled with pattern default 27 (9+9+9)");
+  eq($("cntLong").value, "5", "counts: Maths 9 long input prefilled with pattern default 5");
+  ok($("cntLongWrap").style.display !== "none", "counts: Long input visible for Maths 9 (longs exist)");
+  setCount("cntMcq", 10); setCount("cntShort", 6); setCount("cntLong", 2);
+  // 10×1 + 3 groups × (2 printed, attempt round(2×6/9)=1) × 2 + long attempt round(2×3/5)=1 × 8 = 24
+  ok($("patternBox").textContent.indexOf("Total Marks: 24") >= 0, "counts: Maths 9 pattern total recomputes to 24 (10 MCQ + 3×1×2 short + 1×8 long)");
+  eq($("marksInp").value, "24", "counts: Total Marks field follows the recomputed total (24)");
+  $("genBtn").click();
+  eq(paperEl().querySelectorAll(".opts").length, 10, "counts: Maths 9 paper prints exactly 10 MCQs");
+  eq(sectionSubTexts("SECTION B").length, 6, "counts: Maths 9 paper prints exactly 6 short questions (2 per group)");
+  eq(sectionSubTexts("SECTION C").length, 4, "counts: Maths 9 paper prints exactly 2 long questions × (a)/(b)");
+  ok(paperEl().innerHTML.indexOf("Total Marks: 24") >= 0, "counts: Maths 9 paper header shows Total Marks: 24");
+  ok(paperEl().textContent.indexOf("Attempt any 1 questions out of 2") >= 0, "counts: attempt-any scales proportionally (any 1 of 2)");
+
+  // Both mode: the same chosen counts drive the bilingual paper
+  doc.querySelector('input[name=lang][value=both]').click();
+  ok($("patternBox").textContent.indexOf("Total Marks: 24") >= 0, "counts (Both): Maths 9 pattern total stays 24 after the language switch");
+  $("genBtn").click();
+  eq(paperEl().querySelectorAll(".opts").length, 10, "counts (Both): Maths 9 paper prints 10 MCQs");
+  eq(sectionSubTexts("SECTION B").length, 6, "counts (Both): Maths 9 paper prints 6 short questions");
+  eq(sectionSubTexts("SECTION C").length, 4, "counts (Both): Maths 9 paper prints 2 long questions × (a)/(b)");
+  ok(paperEl().querySelector(".tmarks").textContent.indexOf("24") >= 0, "counts (Both): Maths 9 paper header Total Marks cell shows 24");
+  doc.querySelector('input[name=lang][value=en]').click();
+
+  // Intermediate (Maths 11): switching subject resets the counts to the new pattern
+  gradeBtn(11).click();
+  subjBtn("Mathematics").click();
+  eq($("cntMcq").value, "20", "counts: Maths 11 MCQ input resets to pattern default 20");
+  eq($("cntShort").value, "37", "counts: Maths 11 short input resets to pattern default 37 (12+12+13)");
+  eq($("cntLong").value, "5", "counts: Maths 11 long input resets to pattern default 5");
+  setCount("cntMcq", 10); setCount("cntShort", 6); setCount("cntLong", 2);
+  // groups scale to 2/2/2 printed with attempts round(2×8/12)=1, round(2×8/12)=1, round(2×9/13)=1 → 3×1×2 = 6; long attempt round(2×3/5)=1 × 10 → total 10+6+10 = 26
+  ok($("patternBox").textContent.indexOf("Total Marks: 26") >= 0, "counts: Maths 11 pattern total recomputes to 26");
+  eq($("marksInp").value, "26", "counts: Total Marks field follows the recomputed total (26)");
+  $("genBtn").click();
+  eq(paperEl().querySelectorAll(".opts").length, 10, "counts: Maths 11 paper prints exactly 10 MCQs");
+  eq(sectionSubTexts("SECTION B").length, 6, "counts: Maths 11 paper prints exactly 6 short questions (2+2+2)");
+  eq(sectionSubTexts("SECTION C").length, 4, "counts: Maths 11 paper prints exactly 2 long questions × (a)/(b)");
+  ok(paperEl().innerHTML.indexOf("Total Marks: 26") >= 0, "counts: Maths 11 paper header shows Total Marks: 26");
+  doc.querySelector('input[name=lang][value=both]').click();
+  $("genBtn").click();
+  eq(paperEl().querySelectorAll(".opts").length, 10, "counts (Both): Maths 11 paper prints 10 MCQs");
+  eq(sectionSubTexts("SECTION B").length, 6, "counts (Both): Maths 11 paper prints 6 short questions");
+  ok(paperEl().querySelector(".tmarks").textContent.indexOf("26") >= 0, "counts (Both): Maths 11 paper header Total Marks cell shows 26");
+  doc.querySelector('input[name=lang][value=en]').click();
+
+  // Grades 1–2 banks carry no long questions → the Long input hides
+  gradeBtn(1).click();
+  subjBtn("Mathematics").click();
+  eq($("cntLongWrap").style.display, "none", "counts: Long input hidden for Grade 1 (no longs at this level)");
+  $("changeFlowBtn").click();
+
+  /* ================= MCQ picker ================= */
+  console.log("— MCQ picker —");
+  gradeBtn(9).click();
+  subjBtn("Mathematics").click();
+  doc.querySelector('input[name=ptype][value=chapter]').click();
+  let pkCards = doc.querySelectorAll("#chapList .chap");
+  pkCards[0].querySelector("input[data-ch]").click();
+  const bank9 = win.PG_BANKS["maths-9"];
+  const ch1Pool = smartFilteredMcqs("maths-9", bank9.chapters[0]);
+  ok(ch1Pool.length >= 10, "picker: Maths 9 Ch 1 smart-filtered pool is usable (" + ch1Pool.length + ")");
+  eq($("pickCount").textContent, "0 selected of 15 MCQs", "picker: counter starts at 0 selected of 15");
+  $("pickToggle").click();
+  const pickLabelFor = q => [...doc.querySelectorAll("#pickList .pick-item")].find(l => l.querySelector(".pick-txt").textContent === q);
+  const seenQ = new Set(), distinctPool = [];
+  for (const m of ch1Pool) { if (!seenQ.has(m.q)) { seenQ.add(m.q); distinctPool.push(m); } }
+  const pickTargets = [distinctPool[0], distinctPool[1], distinctPool[2]];
+  ok(pickTargets.every(m => !!pickLabelFor(m.q)), "picker: lists the ticked chapter's MCQs (Smart-filtered pool)");
+  const exOut1 = (((win.PG_SMART["maths-9"].chapters || {})["1"] || {}).exOut) || [];
+  if (exOut1.length) {
+    const removedQ = bank9.chapters[0].mcqs.find(m => m.e === exOut1[0]);
+    ok(!!removedQ && !pickLabelFor(removedQ.q), "picker: Smart-removed exercise (" + exOut1[0] + ") MCQs are absent from the picker");
+  }
+  // pick in a non-pool order: 3rd target, 1st, 2nd — the paper must follow pick order
+  const clickOrder = [pickTargets[2], pickTargets[0], pickTargets[1]];
+  clickOrder.forEach(m => pickLabelFor(m.q).querySelector("input[data-pick]").click());
+  eq($("pickCount").textContent, "3 selected of 15 MCQs", "picker: counter shows 3 selected of 15");
+  $("genBtn").click();
+  const secA = sectionSubTexts("SECTION A");
+  eq(secA.length, Math.min(15, ch1Pool.length), "picker: paper MCQ total is right (" + Math.min(15, ch1Pool.length) + ")");
+  ok(secA[0] === clickOrder[0].q && secA[1] === clickOrder[1].q && secA[2] === clickOrder[2].q,
+    "picker: the 3 hand-picked MCQs appear first, in pick order");
+  // auto-raise: drop the count below the number of picks — the count follows the picks
+  setCount("cntMcq", 2);
+  eq($("cntMcq").value, "3", "picker: count auto-raises to the number selected (3)");
+  eq($("pickCount").textContent, "3 selected of 3 MCQs", "picker: counter follows the auto-raised count");
+  $("genBtn").click();
+  eq(paperEl().querySelectorAll(".opts").length, 3, "picker: paper prints exactly the 3 picked MCQs");
+  ok(sectionSubTexts("SECTION A").join("|") === clickOrder.map(m => m.q).join("|"), "picker: paper is exactly the 3 picks, in pick order");
+  // changing a topic clears the picks
+  pkCards = doc.querySelectorAll("#chapList .chap");
+  pkCards[0].querySelector("input[data-topic]:not([disabled])").click();
+  eq($("pickCount").textContent.indexOf("0 selected"), 0, "picker: changing topics clears the picks");
+  doc.querySelector('input[name=ptype][value=full]').click();
+
   /* ================= Editable overrides still work ================= */
   console.log("— Editable overrides —");
   gradeBtn(11).click();
