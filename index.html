@@ -28,7 +28,7 @@
   .card{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
   .card h2{ margin:0 0 12px; font-size:17px; color:var(--brand); }
   label.lbl{ display:block; font-size:13px; font-weight:600; margin:10px 0 5px; color:#333; }
-  input[type=text], input[type=date], select{ width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; background:#fff; }
+  input[type=text], input[type=date], input[type=number], select{ width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; background:#fff; }
   .row{ display:flex; gap:12px; flex-wrap:wrap; }
   .row > div{ flex:1 1 200px; }
   .radio-row{ display:flex; gap:18px; flex-wrap:wrap; margin-top:4px; font-size:14px; }
@@ -135,6 +135,20 @@
   .langsel label{ display:flex; gap:6px; align-items:center; background:#f2f8fc; border:1.5px solid var(--line); border-radius:20px; padding:5px 14px; font-size:13.5px; font-weight:600; color:var(--ink); cursor:pointer; }
   .langsel label:hover{ border-color:var(--brand2); background:#e8f3fa; }
   .langsel label:has(input:checked){ border-color:var(--brand); background:#dceefb; }
+  /* ---------- teacher-chosen question counts + MCQ picker (Pattern card) ---------- */
+  .counts-row{ margin-top:2px; }
+  .counts-row .lbl{ margin-top:4px; }
+  .picker{ margin-top:14px; border:1px dashed var(--brand2); border-radius:8px; padding:10px 12px; background:#fbfdff; }
+  .picker-head{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .picker-toggle{ padding:7px 14px; font-size:13.5px; }
+  #pickCount{ font-size:13px; font-weight:600; color:var(--brand); }
+  #pickSearch{ margin-top:10px; }
+  #pickList{ margin-top:6px; max-height:360px; overflow:auto; border-top:1px solid var(--line); }
+  .pick-grp{ font-weight:700; color:var(--brand); font-size:13px; margin:10px 0 2px; }
+  .pick-item{ display:block; font-size:13.5px; padding:5px 6px; border-bottom:1px solid #eef3f7; cursor:pointer; line-height:1.45; }
+  .pick-item:hover{ background:#f2f8fc; }
+  .pick-item input{ margin-right:8px; }
+  .pick-ur{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; font-size:13px; line-height:1.9; margin:2px 24px 0 0; }
   body.lang-ur header.top{ direction:rtl; }
   body.lang-ur .wrap .card{ direction:rtl; text-align:right; }
   body.lang-ur .footer-note{ direction:rtl; }
@@ -487,6 +501,23 @@
     <label class="lbl" id="lblPattern">Pattern (auto — Punjab Board / BISE)</label>
     <div class="pattern-box" id="patternBox"></div>
 
+    <label class="lbl" id="lblCounts">Question Counts (change the numbers — the paper and totals follow)</label>
+    <div class="row counts-row">
+      <div>
+        <label class="lbl" id="lblCntMcq" for="cntMcq">Number of MCQs</label>
+        <input type="number" id="cntMcq" min="0" step="1" inputmode="numeric">
+      </div>
+      <div>
+        <label class="lbl" id="lblCntShort" for="cntShort">Number of Short Questions</label>
+        <input type="number" id="cntShort" min="0" step="1" inputmode="numeric">
+      </div>
+      <div id="cntLongWrap">
+        <label class="lbl" id="lblCntLong" for="cntLong">Number of Long Questions</label>
+        <input type="number" id="cntLong" min="0" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <div class="hint" id="cntHint"></div>
+
     <label class="lbl" id="lblPaperType">Paper Type</label>
     <div class="radio-row">
       <label><input type="radio" name="ptype" value="full" checked> <span id="ptypeFullTxt">Full Book Paper</span></label>
@@ -510,6 +541,18 @@
     <div class="chapters" id="chapList"></div>
     <div class="hint" id="chapHint"></div>
     <div class="hint" id="topicHint"><b>Topic filter:</b> MCQs <b>and</b> short questions are filtered exactly by exercise (topic) — every exercise of every chapter is listed with its own questions. Long questions are stored chapter-wise, so they are drawn from the whole chapter while at least one of its topics is ticked — untick <b>all</b> topics of a chapter to leave that chapter out completely.</div>
+
+    <div class="picker" id="pickerBox">
+      <div class="picker-head">
+        <button type="button" class="btn-ghost picker-toggle" id="pickToggle" aria-expanded="false"><span id="pickToggleArrow">▸</span> <span id="pickToggleTxt">Choose MCQs (optional)</span></button>
+        <span id="pickCount"></span>
+      </div>
+      <div id="pickBody" style="display:none">
+        <input type="text" id="pickSearch" placeholder="Search MCQs…">
+        <div class="hint" id="pickHint"></div>
+        <div id="pickList"></div>
+      </div>
+    </div>
 
     <div class="radio-row" style="margin-top:12px">
       <label><input type="checkbox" id="keyChk" checked> <span id="keyChkTxt">Include Answer Key (MCQs) — printed on a separate page</span></label>
@@ -884,6 +927,116 @@
     return mcqN * p.mcqMarks + s + longAttempt * p.longMarks;
   }
 
+  /* ---------- teacher-chosen question counts ----------
+     The three number inputs in the Pattern card. A null field means
+     "follow the pattern"; the counts reset to the pattern's defaults
+     whenever the grade/subject changes. Per-question marks always come
+     from the pattern; only how many questions are printed changes. */
+  var countState = { mcq: null, short: null, long: null };
+  function resetCounts(){ countState.mcq = null; countState.short = null; countState.long = null; }
+  function patternShortTotal(p){ return p.shortSpecs.reduce(function(s, g){ return s + g.each; }, 0); }
+  function chosenCounts(p){
+    return {
+      mcq: countState.mcq != null ? countState.mcq : p.mcq,
+      short: countState.short != null ? countState.short : patternShortTotal(p),
+      long: countState.long != null ? countState.long : p.longEach
+    };
+  }
+  // "Attempt any" for a scaled section: proportional to the pattern's own
+  // attempt/printed ratio, clamped to 1..count. A section whose pattern
+  // attempts everything it prints keeps doing so.
+  function scaledAttempt(count, patAttempt, patPrinted){
+    if (count <= 0) return 0;
+    if (patAttempt >= patPrinted) return count;
+    var a = Math.round(count * patAttempt / patPrinted);
+    return Math.max(1, Math.min(count, a));
+  }
+  // Short-group specs scaled so the groups together offer `total`
+  // questions, keeping the pattern's proportions between groups
+  // (largest-remainder rounding, so the parts sum exactly to `total`).
+  function scaledShortSpecs(p, total){
+    var base = patternShortTotal(p);
+    if (total == null || total === base) return p.shortSpecs;
+    if (total <= 0) return p.shortSpecs.map(function(){ return { each: 0, attempt: 0 }; });
+    var raw = p.shortSpecs.map(function(g){ return total * g.each / base; });
+    var each = raw.map(function(x){ return Math.floor(x); });
+    var left = total - each.reduce(function(s, x){ return s + x; }, 0);
+    var order = raw.map(function(x, i){ return i; }).sort(function(a, b){ return (raw[b] - each[b]) - (raw[a] - each[a]); });
+    for (var k = 0; k < order.length && left > 0; k++, left--) each[order[k]]++;
+    return p.shortSpecs.map(function(g, i){ return { each: each[i], attempt: scaledAttempt(each[i], g.attempt, g.each) }; });
+  }
+  // The pattern with the teacher's counts applied (marks fields untouched).
+  function effPattern(p){
+    var c = chosenCounts(p), ep = {}, k;
+    for (k in p) ep[k] = p[k];
+    ep.mcq = c.mcq;
+    ep.longEach = c.long;
+    ep.shortSpecs = scaledShortSpecs(p, c.short);
+    return ep;
+  }
+  // Long-question attempt count. With a teacher-chosen long count the
+  // attempt scales proportionally (see scaledAttempt); with the pattern
+  // default the long-standing rule stands (full attempt at 4+, else one
+  // fewer than printed) so shortage behaviour is unchanged.
+  function longAttemptFor(p, printed){
+    if (printed <= 0) return 0;
+    if (countState.long != null) return scaledAttempt(printed, p.longAttempt, p.longEach);
+    return printed >= 4 ? p.longAttempt : Math.max(1, printed - 1);
+  }
+  // Reflect the effective counts in the inputs (never clobber the field
+  // being typed in) and hide the Long input when this selection has no
+  // long questions at all (e.g. Grades 1–2 banks carry none).
+  function syncCountInputs(p, ep, longPool){
+    var ae = document.activeElement;
+    if (ae !== $("cntMcq")) $("cntMcq").value = ep.mcq;
+    if (ae !== $("cntShort")) $("cntShort").value = patternShortTotal(ep);
+    if (ae !== $("cntLong")) $("cntLong").value = ep.longEach;
+    var showLong = p.longEach > 0 && longPool > 0;
+    $("cntLongWrap").style.display = showLong ? "" : "none";
+    $("cntLong").disabled = !showLong;
+  }
+
+  /* ---------- MCQ picker ----------
+     mcqPicks holds the actual bank MCQ objects the teacher ticked, in
+     tick order. Any change to the pool (chapters, topics, Smart Syllabus,
+     paper type, grade/subject) clears the picks, so a pick can never go
+     stale; the picker list itself is rendered lazily, only while open. */
+  var mcqPicks = [];
+  var pickerOpen = false;
+  var pickerEntries = [];   // [{m, ch}] of the last render, aligned with data-pick indexes
+  function clearMcqPicks(){ mcqPicks = []; }
+  // Picking more MCQs than the chosen count raises the count to match —
+  // a teacher's pick is never silently dropped.
+  function applyPickRaise(p){
+    if (mcqPicks.length > chosenCounts(p).mcq) countState.mcq = mcqPicks.length;
+  }
+  function updatePickCounter(){
+    var el = $("pickCount"); if (!el) return;
+    var p = patternFor($("classSel").value, $("subjSel").value);
+    el.textContent = TB("pickCounter", { x: mcqPicks.length, n: Math.max(chosenCounts(p).mcq, mcqPicks.length) });
+  }
+  function pickerPool(){
+    var out = [];
+    selectedChapters().forEach(function(ch){ effMcqs(ch).forEach(function(m){ out.push({ m: m, ch: ch }); }); });
+    return out;
+  }
+  function renderMcqPicker(){
+    var host = $("pickList"); if (!host || !pickerOpen) return;
+    var q = ($("pickSearch").value || "").trim().toLowerCase();
+    pickerEntries = pickerPool();
+    var html = "", lastCh = null;
+    pickerEntries.forEach(function(en, idx){
+      var m = en.m;
+      if (q && (String(m.q) + " " + String(m.qu || "")).toLowerCase().indexOf(q) < 0) return;
+      if (en.ch !== lastCh){ lastCh = en.ch; html += "<div class='pick-grp'>Ch " + en.ch.n + ": " + esc(en.ch.title) + "</div>"; }
+      var stmt = LANG === "ur" ? esc(m.qu || m.q) : esc(m.q);
+      var urLine = (LANG === "both" && m.qu) ? "<div class='pick-ur' dir='rtl' lang='ur'>" + esc(m.qu) + "</div>" : "";
+      html += "<label class='pick-item'><input type='checkbox' data-pick='" + idx + "'" + (mcqPicks.indexOf(m) >= 0 ? " checked" : "") + "><span class='pick-txt'>" + stmt + "</span>" + urLine + "</label>";
+    });
+    host.innerHTML = html || "<div class='hint'>" + esc(T("pickNone")) + "</div>";
+    updatePickCounter();
+  }
+
   /* ---------- printable-header fields (every line editable in the form) ---------- */
   var DEFAULT_INST = "Lakes International College for Boys & Girls Multan";
   var headerDirty = { subjLine:false, classLabel:false, marks:false };
@@ -1159,6 +1312,7 @@
     refreshSmartHint();
     $("chapHint").textContent = full ? T("chapHintFull") : T("chapHintChapter");
     refreshPattern();
+    renderMcqPicker();
   }
   function selectedChapters(){
     var b = getBank(); if (!b) return [];
@@ -1171,14 +1325,16 @@
   }
   function refreshPattern(){
     var cls = $("classSel").value, p = patternFor(cls, $("subjSel").value);
+    applyPickRaise(p);
+    var ep = effPattern(p);
     var chs = selectedChapters();
     var mcqPool = 0, shortPool = 0, longPool = 0;
     chs.forEach(function(c){ mcqPool += effMcqs(c).length; shortPool += effShorts(c).length; longPool += c.long.length; });
-    var mcqN = Math.min(p.mcq, mcqPool);
-    var groups = planShortGroups(chs, p);
-    var longN = Math.min(p.longEach, longPool);
-    var longAttempt = longN === 0 ? 0 : (longN >= 4 ? p.longAttempt : Math.max(1, longN - 1));
-    var tot = totalMarks(p, mcqN, groups, longAttempt);
+    var mcqN = Math.min(ep.mcq, mcqPool);
+    var groups = planShortGroups(chs, ep);
+    var longN = Math.min(ep.longEach, longPool);
+    var longAttempt = longAttemptFor(p, longN);
+    var tot = totalMarks(ep, mcqN, groups, longAttempt);
     var timeTxt = esc($("timeInp").value || "3 Hours");
     var pbEn =
       "<b>" + p.name + "</b> — " + Ten("pbClass", { cls: cls }) + "<br>" +
@@ -1203,6 +1359,8 @@
     }
     syncHeaderDefaults();
     if (!headerDirty.marks) $("marksInp").value = tot;
+    syncCountInputs(p, ep, longPool);
+    updatePickCounter();
   }
 
   /* ---------- generation ---------- */
@@ -1247,27 +1405,38 @@
       warn.textContent = T("warnSelect");
       return;
     }
+    applyPickRaise(p);
+    var ep = effPattern(p);
     // Section A: MCQs from the selected chapters AND topics (options shuffled, key tracked).
     // Optional Urdu fields (qu/ou) are shuffled along with the English ones so
     // the answer key stays aligned; a missing ou simply means no Urdu options.
+    // The teacher's hand-picked MCQs go in FIRST, in pick order; the rest of
+    // the chosen count is drawn at random from the unpicked pool.
     var pool = [];
     chs.forEach(function(c){ effMcqs(c).forEach(function(m){ pool.push(m); }); });
-    var mcqs = shuffle(pool).slice(0, Math.min(p.mcq, pool.length)).map(function(m){
+    var picks = mcqPicks.filter(function(m){ return pool.indexOf(m) >= 0; });
+    var want = Math.min(Math.max(ep.mcq, picks.length), pool.length);
+    var chosen = picks.slice();
+    if (chosen.length < want){
+      var rest = shuffle(pool.filter(function(m){ return chosen.indexOf(m) < 0; }));
+      chosen = chosen.concat(rest.slice(0, want - chosen.length));
+    }
+    var mcqs = chosen.map(function(m){
       var order = shuffle(m.o.map(function(_, i){ return i; }));
       var ouOk = !!(m.ou && m.ou.length === m.o.length);
       return { q: m.q, qu: m.qu || null, o: order.map(function(i){ return m.o[i]; }), ou: ouOk ? order.map(function(i){ return m.ou[i]; }) : null, a: order.indexOf(m.a) };
     });
     // Section B
-    var groups = planShortGroups(chs, p);
+    var groups = planShortGroups(chs, ep);
     // Section C
     var longPool = [];
     chs.forEach(function(c){ c.long.forEach(function(l){ longPool.push(l); }); });
-    var longs = shuffle(longPool).slice(0, Math.min(p.longEach, longPool.length));
-    var longAttempt = longs.length === 0 ? 0 : (longs.length >= 4 ? p.longAttempt : Math.max(1, longs.length - 1));
-    var tot = totalMarks(p, mcqs.length, groups, longAttempt);
+    var longs = shuffle(longPool).slice(0, Math.min(ep.longEach, longPool.length));
+    var longAttempt = longAttemptFor(p, longs.length);
+    var tot = totalMarks(ep, mcqs.length, groups, longAttempt);
     var marksOverride = parseInt($("marksInp").value, 10);
     if (isFinite(marksOverride) && marksOverride > 0) tot = marksOverride;
-    render(mcqs, groups, longs, longAttempt, tot, p);
+    render(mcqs, groups, longs, longAttempt, tot, ep);
   }
 
   function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
@@ -1478,11 +1647,13 @@
   function roman(n){ var r = ["i","ii","iii","iv","v","vi","vii","viii","ix","x","xi","xii","xiii","xiv","xv","xvi","xvii","xviii","xix","xx"]; return r[n - 1] || ("" + n); }
 
   /* ---------- events ---------- */
-  $("classSel").addEventListener("change", refreshSubjects);
-  $("subjSel").addEventListener("change", refreshChapters);
+  // A grade/subject change restarts the counts from the new pattern's
+  // defaults and clears any MCQ picks (they belong to the old pool).
+  $("classSel").addEventListener("change", function(){ resetCounts(); clearMcqPicks(); refreshSubjects(); });
+  $("subjSel").addEventListener("change", function(){ resetCounts(); clearMcqPicks(); refreshChapters(); });
   $("timeInp").addEventListener("input", refreshPattern);
-  $("smartChk").addEventListener("change", refreshChapters);
-  document.querySelectorAll('input[name=ptype]').forEach(function(r){ r.addEventListener("change", refreshChapters); });
+  $("smartChk").addEventListener("change", function(){ clearMcqPicks(); refreshChapters(); });
+  document.querySelectorAll('input[name=ptype]').forEach(function(r){ r.addEventListener("change", function(){ clearMcqPicks(); refreshChapters(); }); });
   // Chapter ticks and topic (exercise) ticks update the saved selection state.
   $("chapList").addEventListener("change", function(ev){
     var t = ev.target, b = getBank(); if (!b || !t.hasAttribute) return;
@@ -1493,11 +1664,41 @@
       topicState[keyT][t.getAttribute("data-topic")] = t.checked;
       var cntEl = $("chapCnt" + t.getAttribute("data-tch"));
       if (cntEl) cntEl.textContent = T("countsLine", { m: effMcqs(chT).length, s: effShorts(chT).length, l: chT.long.length });
+      clearMcqPicks();
       refreshPattern();
+      renderMcqPicker();
     } else if (t.hasAttribute("data-ch")){
       chapState[stateKey(b.chapters[+t.getAttribute("data-ch")])] = t.checked;
+      clearMcqPicks();
       refreshChapters();
     }
+  });
+  // Count inputs: a valid non-negative number becomes the teacher's count;
+  // an emptied/invalid field falls back to the pattern default.
+  [["cntMcq", "mcq"], ["cntShort", "short"], ["cntLong", "long"]].forEach(function(pair){
+    $(pair[0]).addEventListener("input", function(){
+      var v = parseInt($(pair[0]).value, 10);
+      countState[pair[1]] = (isFinite(v) && v >= 0) ? v : null;
+      refreshPattern();
+    });
+    $(pair[0]).addEventListener("change", refreshPattern);
+  });
+  // MCQ picker: lazy render on first expand; search re-filters the list.
+  $("pickToggle").addEventListener("click", function(){
+    pickerOpen = !pickerOpen;
+    $("pickBody").style.display = pickerOpen ? "block" : "none";
+    $("pickToggle").setAttribute("aria-expanded", pickerOpen ? "true" : "false");
+    $("pickToggleArrow").textContent = pickerOpen ? "▾" : "▸";
+    if (pickerOpen) renderMcqPicker(); else updatePickCounter();
+  });
+  $("pickSearch").addEventListener("input", renderMcqPicker);
+  $("pickList").addEventListener("change", function(ev){
+    var t = ev.target; if (!t.hasAttribute || !t.hasAttribute("data-pick")) return;
+    var en = pickerEntries[+t.getAttribute("data-pick")]; if (!en) return;
+    var i = mcqPicks.indexOf(en.m);
+    if (t.checked && i < 0) mcqPicks.push(en.m);
+    if (!t.checked && i >= 0) mcqPicks.splice(i, 1);
+    refreshPattern();
   });
   // Once the teacher edits a header field by hand, auto defaults stop overwriting it.
   $("subjLineInp").addEventListener("input", function(){ headerDirty.subjLine = true; });
@@ -1607,6 +1808,15 @@
     $("lblMarks").textContent = TB("lblMarks");
     $("changeFlowBtn").textContent = TB("changeFlow");
     $("lblPattern").textContent = TB("lblPattern");
+    $("lblCounts").textContent = TB("cntHead");
+    $("lblCntMcq").textContent = TB("cntMcq");
+    $("lblCntShort").textContent = TB("cntShort");
+    $("lblCntLong").textContent = TB("cntLong");
+    $("cntHint").innerHTML = blockHtml("cntHint");
+    $("pickToggleTxt").textContent = TB("pickTitle");
+    $("pickSearch").placeholder = T("pickSearchPh");
+    $("pickHint").innerHTML = blockHtml("pickHint");
+    updatePickCounter();
     $("lblPaperType").textContent = TB("lblPaperType");
     $("ptypeFullTxt").textContent = TB("ptypeFull");
     $("ptypeChapterTxt").textContent = TB("ptypeChapter");
@@ -1749,6 +1959,8 @@
       $("soonCard").scrollIntoView({ behavior: "smooth" });
       return;
     }
+    resetCounts();
+    clearMcqPicks();
     $("classSel").value = chosenGrade;
     refreshSubjects();
     $("subjSel").value = b;
