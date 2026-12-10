@@ -1366,31 +1366,90 @@
   /* ---------- generation ---------- */
   function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-  // Split selected chapters into one pool per short-question group (round-robin
-  // by chapter order), then take up to spec.each shorts per group, topping up
-  // from leftovers if a group is short. Groups may differ in size (BISE Maths
-  // 11/12: Q.2/Q.3 offer 12, Q.4 offers 13).
+  // Short-question groups are ARRANGED like a real board paper. The selected
+  // chapters (in book order) are divided into contiguous blocks — one block
+  // per group, sized in proportion to the groups' `each` counts (groups may
+  // differ in size: BISE Maths 11/12 Q.2/Q.3 offer 12, Q.4 offers 13) — and
+  // each group draws its shorts ONLY from its own block. A group whose block
+  // cannot fill spec.each is topped up from unused shorts of the other
+  // selected chapters, as before. Within a group the printed order is
+  // arranged — chapter by chapter (book order), then by exercise tag in
+  // natural order — never shuffled (shuffling is used only to SELECT which
+  // questions fill a group from its block).
+  function shortTagOf(q){ return (q && typeof q === "object" && q.e != null) ? String(q.e) : ""; }
+  // Natural order for exercise tags: "1.2" < "1.10" < "2.1", "9" < "10".
+  function natTagCmp(a, b){
+    var pa = String(a).match(/\d+|\D+/g) || [], pb = String(b).match(/\d+|\D+/g) || [], i;
+    for (i = 0; i < Math.min(pa.length, pb.length); i++){
+      var x = pa[i], y = pb[i], xn = /^\d+$/.test(x), yn = /^\d+$/.test(y);
+      if (xn && yn){ if (+x !== +y) return +x - +y; }
+      else if (!xn && !yn){ if (x !== y) return x < y ? -1 : 1; }
+      else return xn ? -1 : 1;
+    }
+    return pa.length - pb.length;
+  }
+  // Integer chapter counts per group, proportional to spec.each (largest
+  // remainder). A group that asks for questions gets at least 1 chapter when
+  // there are enough chapters to go round; a spec.each of 0 gets no block.
+  function shortBlockSizes(nCh, specs){
+    var sizes = specs.map(function(){ return 0; });
+    var act = [];
+    specs.forEach(function(s, i){ if (s.each > 0) act.push(i); });
+    if (!act.length || nCh <= 0) return sizes;
+    var W = act.reduce(function(s, i){ return s + specs[i].each; }, 0);
+    var raw = act.map(function(i){ return nCh * specs[i].each / W; });
+    var base = raw.map(function(r){ return Math.floor(r); });
+    var rem = nCh - base.reduce(function(s, b){ return s + b; }, 0), t;
+    var order = act.map(function(_, k){ return k; }).sort(function(a, b){ return (raw[b] - base[b]) - (raw[a] - base[a]); });
+    for (t = 0; t < rem; t++) base[order[t]]++;
+    if (nCh >= act.length){
+      act.forEach(function(_, k){
+        if (base[k] > 0) return;
+        var big = 0;
+        base.forEach(function(b, j){ if (b > base[big]) big = j; });
+        if (base[big] > 1){ base[big]--; base[k] = 1; }
+      });
+    }
+    act.forEach(function(gi, k){ sizes[gi] = base[k]; });
+    return sizes;
+  }
   function planShortGroups(chs, p){
-    var specs = p.shortSpecs, pools = [], i;
-    for (i = 0; i < specs.length; i++) pools.push([]);
-    chs.forEach(function(ch, idx){
-      effShorts(ch).forEach(function(q){ pools[idx % specs.length].push(q); });
+    var specs = p.shortSpecs;
+    var sizes = shortBlockSizes(chs.length, specs);
+    // One pool per group, drawn only from its contiguous chapter block.
+    // Items are wrapped with their chapter's position (ci) so the final
+    // presentation order can be arranged after selection and top-up.
+    var pools = [], at = 0;
+    specs.forEach(function(spec, gi){
+      var pool = [];
+      for (var k = 0; k < sizes[gi]; k++){
+        var ci = at + k;
+        effShorts(chs[ci]).forEach(function(q){ pool.push({ q: q, ci: ci }); });
+      }
+      at += sizes[gi];
+      pools.push(pool);
     });
     var groups = [], used = {};
     pools.forEach(function(pool, gi){
       var items = shuffle(pool).slice(0, specs[gi].each);
-      items.forEach(function(q){ used[shortText(q)] = true; });
+      items.forEach(function(w){ used[shortText(w.q)] = true; });
       groups.push({ items: items, spec: specs[gi] });
     });
     // top-up short groups from any unused shorts of the selected chapters
     var leftovers = [];
-    chs.forEach(function(ch){ effShorts(ch).forEach(function(q){ if (!used[shortText(q)]) leftovers.push(q); }); });
+    chs.forEach(function(ch, ci){ effShorts(ch).forEach(function(q){ if (!used[shortText(q)]) leftovers.push({ q: q, ci: ci }); }); });
     leftovers = shuffle(leftovers);
     groups.forEach(function(g){
       while (g.items.length < g.spec.each && leftovers.length){ g.items.push(leftovers.pop()); }
     });
     groups = groups.filter(function(g){ return g.items.length > 0; });
     groups.forEach(function(g){
+      // Arranged presentation: chapter (book order), then exercise tag.
+      g.items.sort(function(a, b){
+        if (a.ci !== b.ci) return a.ci - b.ci;
+        return natTagCmp(shortTagOf(a.q), shortTagOf(b.q));
+      });
+      g.items = g.items.map(function(w){ return w.q; });
       g.attempt = g.items.length >= g.spec.each ? g.spec.attempt : Math.max(1, Math.min(g.items.length, Math.ceil(g.items.length * g.spec.attempt / g.spec.each)));
     });
     return groups;
@@ -1562,10 +1621,11 @@
        line with the attempt note, and the marks scheme (05 x 02 = 10) at
        the right. Each short question is a row with its roman numeral at
        BOTH ends (i. on the left, .i mirrored on the right), the English
-       question and its Urdu translation side by side — per language mode:
-       Both fills both cells, Urdu fills only the Urdu cell, English only
-       the English cell (a missing translation falls back to the banked
-       text in Urdu mode, as before). */
+       question and its Urdu translation side by side in Both mode. In a
+       single-language mode ONLY that language's cell is rendered (it
+       spans both middle columns) — the other language's box does not
+       appear at all. A missing Urdu translation falls back to the banked
+       English text in Urdu mode, as before. */
     h += secHead("secB");
     groups.forEach(function(g, gi){
       var noteEn = esc(Ten("secBNote", { a: g.attempt, n: g.items.length, m: p.shortMarks }));
@@ -1579,12 +1639,19 @@
       h += "<tr class='subj-head'><td class='qh'>" + grpLabel(gi + 2) + "</td><td class='instr-cell' colspan='2'>" + instr + "</td><td class='scheme'>" + scheme + "</td></tr>";
       g.items.forEach(function(q, i){
         var qEn = shortText(q), qUr = shortUrText(q);
-        var enTxt = "", urTxt = "";
-        if (LANG === "ur"){ urTxt = qUr || qEn; }
-        else { enTxt = qEn; if (LANG === "both") urTxt = qUr || ""; }
-        h += "<tr class='shortq'><td class='sno-l'>" + roman(i + 1) + ".</td>" +
-             "<td class='sq-en sub' dir='auto'>" + esc(enTxt) + "</td>" +
-             "<td class='sq-ur' dir='auto'>" + esc(urTxt) + "</td>" +
+        // Single-language modes render ONLY that language's cell (spanning
+        // both middle columns) — the other language's box must not appear
+        // at all, not even empty. Both mode keeps the side-by-side pair.
+        var mid;
+        if (LANG === "ur"){
+          mid = "<td class='sq-ur' colspan='2' dir='auto'>" + esc(qUr || qEn) + "</td>";
+        } else if (LANG === "both"){
+          mid = "<td class='sq-en sub' dir='auto'>" + esc(qEn) + "</td>" +
+                "<td class='sq-ur' dir='auto'>" + esc(qUr || "") + "</td>";
+        } else {
+          mid = "<td class='sq-en sub' colspan='2' dir='auto'>" + esc(qEn) + "</td>";
+        }
+        h += "<tr class='shortq'><td class='sno-l'>" + roman(i + 1) + ".</td>" + mid +
              "<td class='sno-r'>." + roman(i + 1) + "</td></tr>";
       });
       h += "</table>";
@@ -1592,8 +1659,10 @@
 
     /* Section C (skipped entirely when the level has no long questions,
        e.g. Grades 1–2) — long questions in the same bordered grid: a head
-       row per question, then one row per (a)/(b) part with the English
-       text and its Urdu translation side by side, per language mode. */
+       row per question, then one row per (a)/(b) part. Both mode shows
+       the English text and its Urdu translation side by side; a
+       single-language mode renders only that language's cell (spanning
+       both text columns), never an empty other-language box. */
     var firstLongQ = groups.length + 2;
     if (longs.length) h += secHead("secC");
     if (longs.length) h += note(esc(Ten("secCNote", { a: longAttempt, n: longs.length, m: p.longMarks, split: p.longSplit })), esc(Tur("secCNote", { a: longAttempt, n: longs.length, m: p.longMarks, split: p.longSplit })), false);
@@ -1602,12 +1671,19 @@
       longs.forEach(function(l, i){
         h += "<tr class='long-head'><td colspan='3'>" + grpLabel(firstLongQ + i) + " <span class='marks'>(" + p.longMarks + ")</span></td></tr>";
         [["a", l.a, l.au], ["b", l.b, l.bu]].forEach(function(part){
-          var enTxt = "", urTxt = "";
-          if (LANG === "ur"){ urTxt = part[2] || part[1]; }
-          else { enTxt = part[1]; if (LANG === "both") urTxt = part[2] || ""; }
-          h += "<tr class='longq'><td class='pno'>(" + part[0] + ")</td>" +
-               "<td class='lq-en sub' dir='auto'>" + esc(enTxt) + "</td>" +
-               "<td class='lq-ur' dir='auto'>" + esc(urTxt) + "</td></tr>";
+          // Same single-language rule as Section B: only the active
+          // language's cell is rendered (spanning both text columns);
+          // Both mode keeps the side-by-side pair.
+          var mid;
+          if (LANG === "ur"){
+            mid = "<td class='lq-ur' colspan='2' dir='auto'>" + esc(part[2] || part[1]) + "</td>";
+          } else if (LANG === "both"){
+            mid = "<td class='lq-en sub' dir='auto'>" + esc(part[1]) + "</td>" +
+                  "<td class='lq-ur' dir='auto'>" + esc(part[2] || "") + "</td>";
+          } else {
+            mid = "<td class='lq-en sub' colspan='2' dir='auto'>" + esc(part[1]) + "</td>";
+          }
+          h += "<tr class='longq'><td class='pno'>(" + part[0] + ")</td>" + mid + "</tr>";
         });
       });
       h += "</table>";
