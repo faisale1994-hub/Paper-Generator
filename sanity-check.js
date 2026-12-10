@@ -160,6 +160,62 @@ function runAll() {
   eq(sectionSubTexts("SECTION C").length, 10, "paper Section C holds 5 long questions × (a)/(b)");
   ok(paper.textContent.indexOf("Smart Syllabus (ALP) 2027") >= 0, "paper states Smart Syllabus (ALP) 2027");
 
+  /* ================= Arranged short sections (contiguous blocks) ================= */
+  console.log("— Arranged short-question sections (Maths 11) —");
+  {
+    // Short texts are unique per chapter in the bank, so a printed short maps
+    // back to exactly one chapter.
+    const chOfText = {};
+    bank11All.chapters.forEach(c => ((win.PG_SL["maths-11"] || {})[String(c.n)] || { short: [] }).short.forEach(s => { chOfText[String(s.q).trim()] = c.n; }));
+    // Selected chapters under Full Book + Smart ON (whole-chapter exclusions only).
+    const smart11 = win.PG_SMART["maths-11"];
+    const selChs = bank11All.chapters.filter(c => {
+      const e = (smart11.chapters || {})[String(c.n)];
+      return !(e && e.s === "out");
+    });
+    eq(selChs.length, 13, "arranged: Maths 11 Smart-ON selects 13 chapters (Ch 8 out)");
+    // Independent block computation: contiguous blocks weighted 12:12:13
+    // (largest remainder) over the 13 selected chapters.
+    const specsA = [12, 12, 13], WA = 37;
+    const rawA = specsA.map(e => selChs.length * e / WA);
+    const sizesA = rawA.map(r => Math.floor(r));
+    let remA = selChs.length - sizesA.reduce((s, b) => s + b, 0);
+    rawA.map((r, i) => [r - sizesA[i], i]).sort((a, b) => b[0] - a[0]).forEach(pair => { if (remA > 0) { sizesA[pair[1]]++; remA--; } });
+    eq(JSON.stringify(sizesA), JSON.stringify([4, 4, 5]), "arranged: block sizes are 4/4/5 chapters for 13 chapters at 12:12:13");
+    const blocksA = [];
+    { let at = 0; sizesA.forEach(sz => { blocksA.push(selChs.slice(at, at + sz).map(c => c.n)); at += sz; }); }
+    // Eligible short pool of a chapter under Smart ON (exercise exclusions),
+    // computed independently of the page (mirrors the MCQ smart filter).
+    const smartShortCount = c => {
+      const e = (smart11.chapters || {})[String(c.n)];
+      const sl = (win.PG_SL["maths-11"] || {})[String(c.n)] || { short: [] };
+      return sl.short.filter(s => !(e && e.exOut && e.exOut.indexOf(s.e) >= 0)).length;
+    };
+    // Group tables of Section B in order (Q.2, Q.3, Q.4) and their chapters.
+    const bTables = [...paperEl().querySelectorAll("table.subjtab")];
+    eq(bTables.length, 3, "arranged: Section B has 3 group tables");
+    const groupChs = bTables.map(t => [...t.querySelectorAll(".sq-en")].map(td => chOfText[td.textContent.trim()]));
+    ok(groupChs.every(arr => arr.every(n => typeof n === "number")), "arranged: every printed short maps back to a bank chapter");
+    // (c) group sizes and attempt counts still match the pattern specs.
+    eq(JSON.stringify(bTables.map(t => t.querySelectorAll("tr.shortq").length)), JSON.stringify([12, 12, 13]),
+      "arranged: group sizes still 12/12/13");
+    ok(bTables[0].textContent.indexOf("any 8") >= 0 && bTables[1].textContent.indexOf("any 8") >= 0 && bTables[2].textContent.indexOf("any 9") >= 0,
+      "arranged: attempt counts still 8/8/9");
+    // (a) each group draws only from its own contiguous block — valid without
+    // top-up because every block's own eligible pool far exceeds its spec.
+    blocksA.forEach((blk, gi) => {
+      const pool = selChs.filter(c => blk.indexOf(c.n) >= 0).reduce((s, c) => s + smartShortCount(c), 0);
+      ok(pool >= specsA[gi], "arranged: block " + (gi + 1) + " pool (" + pool + ") fills Q." + (gi + 2) + " alone, no top-up");
+      ok(groupChs[gi].every(n => blk.indexOf(n) >= 0),
+        "arranged: every Q." + (gi + 2) + " question comes from its block (Ch " + blk.join(", ") + ")");
+    });
+    // (b) within a group, questions run in non-decreasing chapter order.
+    groupChs.forEach((arr, gi) => {
+      ok(arr.every((n, i) => i === 0 || arr[i - 1] <= n),
+        "arranged: Q." + (gi + 2) + " questions are in chapter order (" + arr.join(",") + ")");
+    });
+  }
+
   /* ================= Topics (exercises) ================= */
   console.log("— Topic (exercise) selection —");
   const bank11 = win.PG_BANKS["maths-11"];
@@ -999,6 +1055,69 @@ function runAll() {
   pkCards[0].querySelector("input[data-topic]:not([disabled])").click();
   eq($("pickCount").textContent.indexOf("0 selected"), 0, "picker: changing topics clears the picks");
   doc.querySelector('input[name=ptype][value=full]').click();
+
+  /* ============ Single-language papers: no empty other-language boxes ============ */
+  console.log("— Single-language layout (no empty other-language cells) —");
+  gradeBtn(9).click();
+  subjBtn("Mathematics").click();
+  // English only
+  $("genBtn").click();
+  eq(paperEl().querySelectorAll(".sq-ur").length, 0, "EN paper: subjective table has NO Urdu cells");
+  eq(paperEl().querySelectorAll(".lq-ur").length, 0, "EN paper: long table has NO Urdu cells");
+  ok(paperEl().querySelectorAll(".sq-en").length > 0 && paperEl().querySelectorAll(".lq-en").length > 0, "EN paper: English cells present in Sections B and C");
+  ok([...paperEl().querySelectorAll(".shortq .sq-en")].every(td => td.getAttribute("colspan") === "2"), "EN paper: each English short cell spans both middle columns");
+  ok([...paperEl().querySelectorAll(".longq .lq-en")].every(td => td.getAttribute("colspan") === "2"), "EN paper: each English long cell spans both text columns");
+  eq(paperEl().querySelectorAll(".q-ur").length + paperEl().querySelectorAll(".o-ur").length, 0, "EN paper: MCQ grid carries no Urdu statement/option lines");
+  // Urdu only
+  doc.querySelector('input[name=lang][value=ur]').click();
+  $("genBtn").click();
+  eq(paperEl().querySelectorAll(".sq-en").length, 0, "UR paper: subjective table has NO English cells");
+  eq(paperEl().querySelectorAll(".lq-en").length, 0, "UR paper: long table has NO English cells");
+  ok(paperEl().querySelectorAll(".sq-ur").length > 0 && paperEl().querySelectorAll(".lq-ur").length > 0, "UR paper: Urdu cells present in Sections B and C");
+  ok([...paperEl().querySelectorAll(".shortq .sq-ur")].every(td => td.getAttribute("colspan") === "2"), "UR paper: each Urdu short cell spans both middle columns");
+  ok([...paperEl().querySelectorAll(".longq .lq-ur")].every(td => td.getAttribute("colspan") === "2"), "UR paper: each Urdu long cell spans both text columns");
+  // Both mode unchanged: side-by-side pairs remain
+  doc.querySelector('input[name=lang][value=both]').click();
+  $("genBtn").click();
+  ok(paperEl().querySelectorAll(".sq-en").length > 0 && paperEl().querySelectorAll(".sq-ur").length > 0, "Both paper: subjective rows keep English + Urdu side by side");
+  ok(paperEl().querySelectorAll(".lq-en").length > 0 && paperEl().querySelectorAll(".lq-ur").length > 0, "Both paper: long rows keep English + Urdu side by side");
+  doc.querySelector('input[name=lang][value=en]').click();
+
+  /* ============ Smart Syllabus toggle: ON filters, OFF restores the full book ============ */
+  console.log("— Smart Syllabus toggle ON vs OFF (Maths 9) —");
+  gradeBtn(9).click();
+  subjBtn("Mathematics").click();
+  doc.querySelector('input[name=ptype][value="chapter"]').click();
+  const tgBank9 = win.PG_BANKS["maths-9"];
+  const tgCh1 = tgBank9.chapters[0];
+  const tgSmart1 = smartFilteredMcqs("maths-9", tgCh1).length;
+  const tgEx13 = new Set(tgCh1.mcqs.filter(m => m.e === "1.3").map(m => m.q.replace(/\s+/g, " ").trim()));
+  const tgPaperMcqs = () => [...paperEl().querySelectorAll(".mcq .stmt")].map(el => el.textContent.replace(/\s+/g, " ").trim());
+  // Normalize selection state (earlier blocks leave chapState/topicState
+  // behind): Ch 1 ticked with all its live topics on, every other chapter off.
+  const tgChapBox = i => doc.querySelectorAll("#chapList .chap")[i].querySelector("input[data-ch]");
+  if (!tgChapBox(0).checked) tgChapBox(0).click();
+  for (let i = 1; i < tgBank9.chapters.length; i++) { const b = tgChapBox(i); if (b.checked && !b.disabled) b.click(); }
+  doc.querySelectorAll("#chapList .chap")[0].querySelectorAll("input[data-topic]").forEach(t => { if (!t.disabled && !t.checked) t.click(); });
+  let tgCards = doc.querySelectorAll("#chapList .chap");
+  ok($("smartChk").checked, "toggle: Smart Syllabus starts ON (ticked by default)");
+  eq(availMcqs(), tgSmart1, "toggle ON: available pool excludes Ex 1.3");
+  setCount("cntMcq", 500);
+  $("genBtn").click();
+  ok(!tgPaperMcqs().some(t => tgEx13.has(t)), "toggle ON: paper contains NO Ex 1.3 question");
+  $("smartChk").click(); // OFF
+  eq(availMcqs(), tgCh1.mcqs.length, "toggle OFF: available pool is the FULL Ch 1 (Ex 1.3 back)");
+  tgCards = doc.querySelectorAll("#chapList .chap");
+  ok(tgCards[7].className.indexOf("out") < 0 && !tgCards[7].querySelector("input[data-ch]").disabled,
+    "toggle OFF: Ch 8 (Logic) is no longer marked out and can be ticked");
+  $("genBtn").click();
+  ok(tgPaperMcqs().some(t => tgEx13.has(t)), "toggle OFF: Ex 1.3 questions appear in the paper again");
+  $("smartChk").click(); // ON again
+  tgCards = doc.querySelectorAll("#chapList .chap");
+  ok(tgCards[7].className.indexOf("out") >= 0 && tgCards[7].querySelector("input[data-ch]").disabled,
+    "toggle ON again: Ch 8 (Logic) marked out + disabled again");
+  eq(availMcqs(), tgSmart1, "toggle ON again: pool back to the smart-filtered size");
+  doc.querySelector('input[name=ptype][value="full"]').click();
 
   /* ================= Editable overrides still work ================= */
   console.log("— Editable overrides —");
