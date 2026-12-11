@@ -77,12 +77,14 @@
   .saved-item .saved-btns button{ padding:6px 14px; font-size:13px; }
   .saved-empty{ color:var(--mut); font-size:13.5px; }
 
-  /* ---------- 10-second ad gate (shown before print/download) ---------- */
-  #adGate{ position:fixed; inset:0; z-index:9999; background:rgba(10,25,40,.72); align-items:center; justify-content:center; padding:16px; }
-  .adgate-box{ background:#fff; border-radius:14px; max-width:420px; width:100%; padding:22px 20px; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+  /* ---------- video ad gates (40s before print/download, 30s on entry) ---------- */
+  #adGate, #entryGate{ position:fixed; inset:0; z-index:9999; background:rgba(10,25,40,.72); align-items:center; justify-content:center; padding:16px; }
+  .adgate-box{ background:#fff; border-radius:14px; max-width:420px; width:100%; max-height:calc(100vh - 32px); overflow-y:auto; padding:22px 20px; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.35); }
   .adgate-box h2{ margin:0 0 6px; font-size:19px; color:var(--brand); }
   .adgate-sub{ margin:0 0 14px; font-size:13.5px; color:var(--mut); }
-  #ad-gate-slot{ width:300px; max-width:100%; height:250px; margin:0 auto; }
+  .adgate-video{ display:block; height:300px; aspect-ratio:9/16; max-width:100%; object-fit:contain; background:#000; border-radius:10px; margin:0 auto 12px; }
+  .adgate-adlabel{ margin:0 0 6px; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--mut); }
+  #ad-gate-slot, #entry-gate-slot{ width:300px; max-width:100%; height:250px; margin:0 auto; }
   .adgate-placeholder{ width:300px; max-width:100%; height:250px; margin:0 auto; border:1.5px dashed var(--line); border-radius:8px; background:#f7fafc; color:var(--mut); display:flex; align-items:center; justify-content:center; font-size:13px; letter-spacing:2px; text-transform:uppercase; }
   .adgate-count{ font-size:44px; font-weight:800; color:var(--brand); margin:12px 0 6px; line-height:1; }
   .adgate-btn{ width:100%; }
@@ -284,7 +286,7 @@
   @media print{
     body{ background:#fff; }
     header.top, .no-print{ display:none !important; }
-    #adGate{ display:none !important; }
+    #adGate, #entryGate{ display:none !important; }
     #coverPage, #verifyPage, #actionPage, #account{ display:none !important; }
     .wrap{ max-width:none; padding:0; }
     #paperArea{ display:block !important; }
@@ -601,18 +603,35 @@
   <!-- ================= PAPER ================= -->
   <div id="paperArea"></div>
 
-  <!-- ================= AD GATE: 10-second ad before print/download ================= -->
+  <!-- ================= AD GATE: 40-second video + ad before print/download ================= -->
   <div id="adGate" class="no-print" role="dialog" aria-modal="true" aria-labelledby="adGateTitle" style="display:none">
     <div class="adgate-box">
       <h2 id="adGateTitle">Your paper is being prepared…</h2>
-      <p class="adgate-sub">Please wait <b><span id="adGateCount">10</span> seconds</b> — your paper will be ready to download / print right after this short ad.</p>
+      <p class="adgate-sub"><span id="adGateWaitTxt">Please wait</span> <b><span id="adGateCount">40</span> <span id="adGateSecTxt">seconds</span></b><span id="adGateReadyTxt"> — your paper will be ready to download / print right after this short ad.</span></p>
+      <video id="adGateVideo" class="adgate-video" src="gate-video.mp4" autoplay muted loop playsinline preload="auto"></video>
+      <p class="adgate-adlabel" id="adGateAdLbl">Advertisement</p>
       <!-- AD SLOT: Adsterra 300x250 unit (key 384400253b786a6727142265d7be94a8),
            loaded lazily by loadAdGateAd() the first time the gate opens. -->
       <div id="ad-gate-slot"></div>
-      <div class="adgate-count" id="adGateBig">10</div>
+      <div class="adgate-count" id="adGateBig">40</div>
       <button class="btn-print adgate-btn" id="adGateBtn" disabled>Please wait…</button>
       <br>
       <button class="adgate-close" id="adGateClose" style="display:none">✕ Close</button>
+    </div>
+  </div>
+
+  <!-- ================= ENTRY GATE: 30-second video when the generator opens ================= -->
+  <div id="entryGate" class="no-print" role="dialog" aria-modal="true" aria-labelledby="entryGateTitle" style="display:none">
+    <div class="adgate-box">
+      <h2 id="entryGateTitle">Welcome to the Paper Generator</h2>
+      <p class="adgate-sub"><span id="entryGateWaitTxt">Please wait</span> <b><span id="entryGateCount">30</span> <span id="entryGateSecTxt">seconds</span></b><span id="entryGateReadyTxt"> — watch this short video, then choose your chapters and generate your paper.</span></p>
+      <video id="entryGateVideo" class="adgate-video" src="gate-video.mp4" autoplay muted loop playsinline preload="auto"></video>
+      <p class="adgate-adlabel" id="entryGateAdLbl">Advertisement</p>
+      <!-- AD SLOT: a second lazy instance of the same Adsterra 300x250 unit,
+           loaded by loadEntryGateAd() the first time the entry gate opens. -->
+      <div id="entry-gate-slot"></div>
+      <div class="adgate-count" id="entryGateBig">30</div>
+      <button class="btn-print adgate-btn" id="entryGateBtn" disabled>Please wait…</button>
     </div>
   </div>
 
@@ -2132,11 +2151,13 @@
   if (!$("dateInp").value) $("dateInp").value = todayValue();
   $("genBtn").addEventListener("click", generate);
   $("reBtn").addEventListener("click", generate);
-  /* ---------- 10-second ad gate before print/download ----------
-     Clicking "Print Paper" opens #adGate: an ad shows with a 10-second
-     countdown and the proceed button stays disabled until it reaches 0.
-     Only then can the visitor continue to the original window.print(). */
-  var AD_GATE_SECONDS = 10;
+  /* ---------- 40-second video ad gate before print/download ----------
+     Clicking "Print Paper" opens #adGate: the promo video + an ad show
+     with a 40-second countdown and the proceed button stays disabled
+     until it reaches 0. Only then can the visitor continue to the
+     original window.print(). If the video fails to load, the countdown,
+     the ad and the button still work exactly the same. */
+  var AD_GATE_SECONDS = 40;
   var adGateTimer = null, adGateLoaded = false, adGateDone = null;
   function loadAdGateAd(){
     if (adGateLoaded) return; adGateLoaded = true;
@@ -2162,8 +2183,9 @@
     loadAdGateAd();
     $("adGate").style.display = "flex";
     document.body.style.overflow = "hidden";
+    gateVideoPlay($("adGateVideo"));
     btn.disabled = true;
-    btn.textContent = "Please wait…";
+    btn.textContent = TB("gateWaitBtn");
     close.style.display = "none";
     $("adGateBig").textContent = left;
     $("adGateCount").textContent = left;
@@ -2175,7 +2197,7 @@
       if (left <= 0){
         clearInterval(adGateTimer); adGateTimer = null;
         btn.disabled = false;
-        btn.textContent = "⬇️ Download / Print Paper";
+        btn.textContent = TB("gateDownloadBtn");
         close.style.display = "inline-block";
         btn.focus();
       }
@@ -2183,6 +2205,7 @@
   }
   function closeAdGate(proceed){
     if (adGateTimer){ clearInterval(adGateTimer); adGateTimer = null; }
+    gateVideoPause($("adGateVideo"));
     $("adGate").style.display = "none";
     document.body.style.overflow = "";
     var cb = adGateDone; adGateDone = null;
@@ -2194,6 +2217,95 @@
     if ($("paperArea").style.display !== "block") generate();
     openAdGate(function(){ setTimeout(function(){ window.print(); }, 60); });
   });
+
+  /* ---------- gate videos (shared by the print gate and the entry gate) ----------
+     Both gates show gate-video.mp4 (the MathsGuru promo). Playback is
+     driven explicitly on open/close so nothing plays behind the cover or
+     behind a closed gate; a video that fails to load is simply hidden —
+     the countdowns, ads and buttons never depend on it. */
+  function gateVideoPlay(v){
+    if (!v) return;
+    try { var p = v.play(); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+  }
+  function gateVideoPause(v){
+    if (!v) return;
+    try { v.pause(); } catch (e) {}
+  }
+  ["adGateVideo", "entryGateVideo"].forEach(function(id){
+    var v = $(id);
+    if (!v) return;
+    v.addEventListener("error", function(){ v.style.display = "none"; }, true);
+    gateVideoPause(v); // markup autoplays; stay paused until a gate opens
+  });
+
+  /* ---------- 30-second entry gate (shown once per browser session) ----------
+     When the signed-in generator first opens (showApp), #entryGate shows
+     the promo video + an ad with a 30-second countdown. There is NO close
+     or skip control: the only way out is the "Continue to Paper Generator"
+     button, which enables when the countdown reaches 0. Completing it
+     sets sessionStorage "pg_entry_gate_seen", so back-navigation and
+     re-renders never replay it in the same session; a fresh visit (new
+     tab/session) shows it again. */
+  var ENTRY_GATE_SECONDS = 30;
+  var entryGateTimer = null, entryGateAdLoaded = false;
+  function entryGateSeen(){
+    try { return sessionStorage.getItem("pg_entry_gate_seen") === "1"; } catch (e) { return false; }
+  }
+  function markEntryGateSeen(){
+    try { sessionStorage.setItem("pg_entry_gate_seen", "1"); } catch (e) {}
+  }
+  function loadEntryGateAd(){
+    if (entryGateAdLoaded) return; entryGateAdLoaded = true;
+    // A second instance of the same Adsterra 300x250 unit as the print
+    // gate (key 384400253b786a6727142265d7be94a8), loaded lazily the first
+    // time the entry gate opens, into its own slot — the same atOptions +
+    // invoke.js pattern the page's other units use.
+    window.atOptions = {
+      'key' : '384400253b786a6727142265d7be94a8',
+      'format' : 'iframe',
+      'height' : 250,
+      'width' : 300,
+      'params' : {}
+    };
+    var s = document.createElement("script");
+    s.setAttribute("data-cfasync", "false");
+    s.src = "https://bauval.org/22/384400253b786a6727142265d7be94a8";
+    $("entry-gate-slot").appendChild(s);
+  }
+  function maybeShowEntryGate(){
+    if (entryGateSeen()) return;
+    if ($("entryGate").style.display === "flex") return; // already open
+    var left = ENTRY_GATE_SECONDS;
+    var btn = $("entryGateBtn");
+    loadEntryGateAd();
+    $("entryGate").style.display = "flex";
+    document.body.style.overflow = "hidden";
+    gateVideoPlay($("entryGateVideo"));
+    btn.disabled = true;
+    btn.textContent = TB("gateWaitBtn");
+    $("entryGateBig").textContent = left;
+    $("entryGateCount").textContent = left;
+    if (entryGateTimer) clearInterval(entryGateTimer);
+    entryGateTimer = setInterval(function(){
+      left--;
+      $("entryGateBig").textContent = Math.max(left, 0);
+      $("entryGateCount").textContent = Math.max(left, 0);
+      if (left <= 0){
+        clearInterval(entryGateTimer); entryGateTimer = null;
+        btn.disabled = false;
+        btn.textContent = TB("entryGateBtn");
+        btn.focus();
+      }
+    }, 1000);
+  }
+  function closeEntryGate(){
+    if (entryGateTimer){ clearInterval(entryGateTimer); entryGateTimer = null; }
+    gateVideoPause($("entryGateVideo"));
+    $("entryGate").style.display = "none";
+    document.body.style.overflow = "";
+    markEntryGateSeen();
+  }
+  $("entryGateBtn").addEventListener("click", closeEntryGate);
   // remember institute / exam names
   ["instName","examName"].forEach(function(id){
     var v = localStorage.getItem("pg_" + id); if (v) $(id).value = v;
@@ -2262,6 +2374,18 @@
     $("savedH").textContent = TB("savedH");
     $("savedClearAllBtn").textContent = TB("savedClearAll");
     renderSavedList();
+    /* video ad gates (print gate + entry gate) */
+    $("adGateTitle").textContent = TB("gatePaperTitle");
+    $("adGateWaitTxt").textContent = T("gateWait");
+    $("adGateSecTxt").textContent = T("gateSeconds");
+    $("adGateReadyTxt").textContent = T("gateReadyPrint");
+    $("adGateAdLbl").textContent = TB("gateAdLabel");
+    $("adGateClose").textContent = TB("gateClose");
+    $("entryGateTitle").textContent = TB("entryGateTitle");
+    $("entryGateWaitTxt").textContent = T("gateWait");
+    $("entryGateSecTxt").textContent = T("gateSeconds");
+    $("entryGateReadyTxt").textContent = T("entryGateReady");
+    $("entryGateAdLbl").textContent = TB("gateAdLabel");
     $("footerNote").innerHTML = blockHtml("footerNote");
     var cs = $("classSel");
     for (var i = 0; i < cs.options.length; i++) cs.options[i].textContent = TB("classOpt", { n: cs.options[i].value });
@@ -2434,6 +2558,9 @@
     document.body.classList.remove("gate-auth");
     document.body.classList.remove("gate-verify");
     document.body.classList.remove("gate-action");
+    /* The generator just opened for a signed-in, verified user: show the
+       30-second entry video gate (once per browser session). */
+    maybeShowEntryGate();
   }
   function showVerify(email){
     document.body.classList.add("gate-locked");
