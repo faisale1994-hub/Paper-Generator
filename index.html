@@ -126,6 +126,9 @@
   .paper .endline{ text-align:center; margin-top:22px; font-size:14px; letter-spacing:2px; }
   .keypage{ page-break-before:always; }
   .keygrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:5px 14px; font-size:14.5px; margin-top:10px; }
+  .sol-list{ margin:10px 0 0; padding-left:22px; font-size:14.5px; }
+  .sol-list li{ margin-bottom:7px; break-inside:avoid; }
+  .sol-list li b{ font-weight:700; }
   .footer-note{ text-align:center; color:var(--mut); font-size:12px; padding:10px; }
 
   /* ---------- language option (English / اردو / Both) — sits in the Paper
@@ -767,6 +770,8 @@
 <script src="data/bank-english-12-sl.js"></script>
 <script src="data/bank-english-9-ur.js"></script>
 <script src="data/bank-english-10-ur.js"></script>
+<script src="data/solutions-english-9.js"></script>
+<script src="data/solutions-english-10.js"></script>
 <script src="data/bank-urdu-9-sl.js"></script>
 <script src="data/bank-urdu-10-sl.js"></script>
 <script src="data/bank-urdu-11-sl.js"></script>
@@ -1113,6 +1118,28 @@
           var ul = (u.long || [])[j]; if (!ul) return;
           if (ul.au != null) l.au = ul.au;
           if (ul.bu != null) l.bu = ul.bu;
+        });
+      });
+    });
+  })();
+
+  /* ---------- MCQ solutions: merge onto the live banks ----------
+     data/solutions-*.js register window.PG_SOLUTIONS, keyed by bank then
+     chapter number, strictly parallel to the English banks (same chapter
+     order, same item order). Each solution is a short explanation of why
+     the keyed answer is correct — not just the option letter. Copied onto
+     m.s here, carried through generate(), and printed in the answer key
+     under "MCQ Solutions". Banks without a solutions file print the plain
+     key only, unchanged. */
+  (function mergeMcqSolutions(){
+    var SOL = window.PG_SOLUTIONS || {};
+    Object.keys(SOL).forEach(function(key){
+      var B = (window.PG_BANKS || {})[key], S = SOL[key];
+      if (!B || !S || !B.chapters) return;
+      B.chapters.forEach(function(ch){
+        var arr = S[String(ch.n)]; if (!arr) return;
+        (ch.mcqs || []).forEach(function(m, j){
+          if (arr[j] != null) m.s = arr[j];
         });
       });
     });
@@ -1485,7 +1512,7 @@
     var mcqs = chosen.map(function(m){
       var order = shuffle(m.o.map(function(_, i){ return i; }));
       var ouOk = !!(m.ou && m.ou.length === m.o.length);
-      return { q: m.q, qu: m.qu || null, o: order.map(function(i){ return m.o[i]; }), ou: ouOk ? order.map(function(i){ return m.ou[i]; }) : null, a: order.indexOf(m.a) };
+      return { q: m.q, qu: m.qu || null, o: order.map(function(i){ return m.o[i]; }), ou: ouOk ? order.map(function(i){ return m.ou[i]; }) : null, a: order.indexOf(m.a), s: m.s || null };
     });
     // Section B
     var groups = planShortGroups(chs, ep);
@@ -1713,6 +1740,19 @@
         else ansTxt = esc(m.o[m.a]);
         return "<span><b>Q.1 (" + roman(i + 1) + "):</b> (" + LET[m.a] + ") " + ansTxt + "</span>";
       }).join("") + "</div>";
+      /* MCQ Solutions: full explanation per question, not just the option
+         letter — shown only for banks that carry solutions (English 9/10
+         for now); other subjects keep the plain key above, unchanged. */
+      if (mcqs.some(function(m){ return !!m.s; })){
+        h += "<h3 class='sec'>MCQ Solutions</h3>";
+        h += "<ol class='sol-list'>" + mcqs.map(function(m, i){
+          var ansTxt;
+          if (LANG === "ur") ansTxt = esc((m.ou || m.o)[m.a]);
+          else if (LANG === "both" && m.ou) ansTxt = esc(m.o[m.a]) + " — <span class='urchrome'>" + esc(m.ou[m.a]) + "</span>";
+          else ansTxt = esc(m.o[m.a]);
+          return "<li><b>Q.1 (" + roman(i + 1) + "): (" + LET[m.a] + ") " + ansTxt + "</b> — " + (m.s ? esc(m.s) : "") + "</li>";
+        }).join("") + "</ol>";
+      }
       h += secHead("keySecBC");
       if (LANG !== "ur") h += "<p style='font-size:14.5px'>" + esc(Ten("keyNote", { chs: chNames })) + "</p>";
       if (LANG !== "en") h += "<p class='keynote-ur' dir='rtl' lang='ur'>" + esc(Tur("keyNote", { chs: chNames })) + "</p>";
