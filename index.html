@@ -65,6 +65,17 @@
   .btn-print{ background:#1e8449; color:#fff; }
   .hint{ font-size:12.5px; color:var(--mut); margin-top:8px; }
   .warn{ background:#fdf3e3; border:1px solid #f0d9a8; color:#7a5b12; border-radius:8px; padding:9px 12px; font-size:13px; margin-top:10px; display:none; }
+  /* ---------- Generated Papers (saved list) ---------- */
+  .saved-list{ display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+  .saved-item{ border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:#fbfdff; font-size:13.5px; }
+  .saved-item .saved-head{ display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .saved-item .saved-title{ font-weight:700; color:var(--brand); }
+  .saved-item .saved-date{ color:var(--mut); font-size:12.5px; }
+  .saved-item .saved-meta{ margin-top:3px; }
+  .saved-item .saved-chaps{ margin-top:3px; color:var(--mut); font-size:12.5px; }
+  .saved-item .saved-btns{ display:flex; gap:8px; margin-top:8px; }
+  .saved-item .saved-btns button{ padding:6px 14px; font-size:13px; }
+  .saved-empty{ color:var(--mut); font-size:13.5px; }
 
   /* ---------- 10-second ad gate (shown before print/download) ---------- */
   #adGate{ position:fixed; inset:0; z-index:9999; background:rgba(10,25,40,.72); align-items:center; justify-content:center; padding:16px; }
@@ -504,6 +515,13 @@
     <label class="lbl" id="lblPattern">Pattern (auto — Punjab Board / BISE)</label>
     <div class="pattern-box" id="patternBox"></div>
 
+    <label class="lbl" id="lblTypes">Include in Paper (tick the question types)</label>
+    <div class="radio-row">
+      <label><input type="checkbox" id="tickMcq" checked> <span id="tickMcqTxt">MCQs</span></label>
+      <label><input type="checkbox" id="tickShort" checked> <span id="tickShortTxt">Short Questions</span></label>
+      <label id="tickLongWrap"><input type="checkbox" id="tickLong" checked> <span id="tickLongTxt">Long Questions</span></label>
+    </div>
+
     <label class="lbl" id="lblCounts">Question Counts (change the numbers — the paper and totals follow)</label>
     <div class="row counts-row">
       <div>
@@ -569,6 +587,15 @@
       <button class="btn-print" id="printBtn">🖨️ Print Paper</button>
     </div>
     <div class="hint" id="genTip">Tip: “Regenerate” picks a fresh set of questions every time. In the print dialog, the setup form is hidden automatically — only the paper (and the answer key, if ticked) prints.</div>
+  </div>
+
+  <!-- ================= GENERATED PAPERS (saved list) ================= -->
+  <div class="card no-print" id="savedCard">
+    <h2 id="savedH">5. Generated Papers</h2>
+    <div class="saved-list" id="savedList"></div>
+    <div class="btns" id="savedClearWrap" style="display:none">
+      <button type="button" class="btn-ghost" id="savedClearAllBtn">Clear all</button>
+    </div>
   </div>
 
   <!-- ================= PAPER ================= -->
@@ -940,7 +967,16 @@
      whenever the grade/subject changes. Per-question marks always come
      from the pattern; only how many questions are printed changes. */
   var countState = { mcq: null, short: null, long: null };
-  function resetCounts(){ countState.mcq = null; countState.short = null; countState.long = null; }
+  function resetCounts(){ countState.mcq = null; countState.short = null; countState.long = null; resetTypes(); }
+
+  /* ---------- section tick-boxes (MCQs / Short / Long) ----------
+     The three checkboxes above the count inputs. A type left unticked is
+     excluded from the paper entirely — no section, no marks, no answer
+     key — while its teacher-chosen count is kept untouched in countState
+     and comes back when the type is re-ticked. All three start ticked and
+     reset to ticked wherever the counts reset (grade/subject change). */
+  var typeState = { mcq: true, short: true, long: true };
+  function resetTypes(){ typeState.mcq = true; typeState.short = true; typeState.long = true; }
   function patternShortTotal(p){ return p.shortSpecs.reduce(function(s, g){ return s + g.each; }, 0); }
   function chosenCounts(p){
     return {
@@ -973,12 +1009,15 @@
     return p.shortSpecs.map(function(g, i){ return { each: each[i], attempt: scaledAttempt(each[i], g.attempt, g.each) }; });
   }
   // The pattern with the teacher's counts applied (marks fields untouched).
+  // An unticked question type is zeroed here, so every downstream consumer
+  // (totals, pattern box, generation) simply sees an empty section for it.
   function effPattern(p){
     var c = chosenCounts(p), ep = {}, k;
     for (k in p) ep[k] = p[k];
-    ep.mcq = c.mcq;
-    ep.longEach = c.long;
-    ep.shortSpecs = scaledShortSpecs(p, c.short);
+    ep.mcq = typeState.mcq ? c.mcq : 0;
+    ep.longEach = typeState.long ? c.long : 0;
+    ep.shortSpecs = typeState.short ? scaledShortSpecs(p, c.short)
+      : p.shortSpecs.map(function(){ return { each: 0, attempt: 0 }; });
     return ep;
   }
   // Long-question attempt count. With a teacher-chosen long count the
@@ -992,15 +1031,26 @@
   }
   // Reflect the effective counts in the inputs (never clobber the field
   // being typed in) and hide the Long input when this selection has no
-  // long questions at all (e.g. Grades 1–2 banks carry none).
+  // long questions at all (e.g. Grades 1–2 banks carry none). An unticked
+  // type's input is disabled and keeps showing the teacher's chosen count
+  // (which returns to the paper on re-tick); the section tick-boxes mirror
+  // typeState, and the Long tick hides exactly where the Long input hides.
   function syncCountInputs(p, ep, longPool){
     var ae = document.activeElement;
-    if (ae !== $("cntMcq")) $("cntMcq").value = ep.mcq;
-    if (ae !== $("cntShort")) $("cntShort").value = patternShortTotal(ep);
-    if (ae !== $("cntLong")) $("cntLong").value = ep.longEach;
+    var c = chosenCounts(p);
+    if (ae !== $("cntMcq")) $("cntMcq").value = typeState.mcq ? ep.mcq : c.mcq;
+    if (ae !== $("cntShort")) $("cntShort").value = typeState.short ? patternShortTotal(ep) : c.short;
+    if (ae !== $("cntLong")) $("cntLong").value = typeState.long ? ep.longEach : c.long;
     var showLong = p.longEach > 0 && longPool > 0;
     $("cntLongWrap").style.display = showLong ? "" : "none";
-    $("cntLong").disabled = !showLong;
+    $("cntLong").disabled = !showLong || !typeState.long;
+    $("tickMcq").checked = typeState.mcq;
+    $("tickShort").checked = typeState.short;
+    $("tickLong").checked = typeState.long;
+    $("tickLongWrap").style.display = showLong ? "" : "none";
+    $("tickLong").disabled = !showLong;
+    $("cntMcq").disabled = !typeState.mcq;
+    $("cntShort").disabled = !typeState.short;
   }
 
   /* ---------- MCQ picker ----------
@@ -1365,23 +1415,27 @@
     var longAttempt = longAttemptFor(p, longN);
     var tot = totalMarks(ep, mcqN, groups, longAttempt);
     var timeTxt = esc($("timeInp").value || "3 Hours");
-    var pbEn =
-      "<b>" + p.name + "</b> — " + Ten("pbClass", { cls: cls }) + "<br>" +
-      Ten("pbSecA", { n: mcqN, mm: p.mcqMarks, t: mcqN * p.mcqMarks }) + "<br>" +
-      Ten("pbSecBIntro") + (groups.length ? groups.map(function(g, gi){ return Ten("pbSecBGroup", { q: gi + 2, a: g.attempt, n: g.items.length, m: g.attempt * p.shortMarks }); }).join(" • ") : "—") + "<br>" +
-      (longN ? Ten("pbSecC", { a: longAttempt, n: longN, m: p.longMarks, split: p.longSplit, t: longAttempt * p.longMarks }) : Ten("pbSecCNone")) + "<br>" +
-      "<b>" + Ten("pbTotal", { t: tot }) + "</b> &nbsp;|&nbsp; " + Ten("pbTime", { time: timeTxt }) +
-      "<br><span style='color:#666'>" + Ten("pbAvail", { m: mcqPool, s: shortPool, l: longPool }) + "</span>";
+    // One line per section actually in the paper: an unticked type leaves
+    // no line at all, and the short groups are numbered from Q.1 when the
+    // MCQ section is out (the paper renumbers the same way).
+    var pbQBase = mcqN > 0 ? 2 : 1;
+    var pbLinesEn = ["<b>" + p.name + "</b> — " + Ten("pbClass", { cls: cls })];
+    if (typeState.mcq) pbLinesEn.push(Ten("pbSecA", { n: mcqN, mm: p.mcqMarks, t: mcqN * p.mcqMarks }));
+    if (typeState.short) pbLinesEn.push(Ten("pbSecBIntro") + (groups.length ? groups.map(function(g, gi){ return Ten("pbSecBGroup", { q: pbQBase + gi, a: g.attempt, n: g.items.length, m: g.attempt * p.shortMarks }); }).join(" • ") : "—"));
+    if (typeState.long) pbLinesEn.push(longN ? Ten("pbSecC", { a: longAttempt, n: longN, m: p.longMarks, split: p.longSplit, t: longAttempt * p.longMarks }) : Ten("pbSecCNone"));
+    pbLinesEn.push("<b>" + Ten("pbTotal", { t: tot }) + "</b> &nbsp;|&nbsp; " + Ten("pbTime", { time: timeTxt }));
+    pbLinesEn.push("<span style='color:#666'>" + Ten("pbAvail", { m: mcqPool, s: shortPool, l: longPool }) + "</span>");
+    var pbEn = pbLinesEn.join("<br>");
     if (LANG === "en"){
       $("patternBox").innerHTML = pbEn;
     } else {
-      var pbUr =
-        "<b>" + (p.nameUr || p.name) + "</b> — " + Tur("pbClass", { cls: cls }) + "<br>" +
-        Tur("pbSecA", { n: mcqN, mm: p.mcqMarks, t: mcqN * p.mcqMarks }) + "<br>" +
-        Tur("pbSecBIntro") + (groups.length ? groups.map(function(g, gi){ return Tur("pbSecBGroup", { q: gi + 2, a: g.attempt, n: g.items.length, m: g.attempt * p.shortMarks }); }).join(" • ") : "—") + "<br>" +
-        (longN ? Tur("pbSecC", { a: longAttempt, n: longN, m: p.longMarks, split: p.longSplit, t: longAttempt * p.longMarks }) : Tur("pbSecCNone")) + "<br>" +
-        "<b>" + Tur("pbTotal", { t: tot }) + "</b> &nbsp;|&nbsp; " + Tur("pbTime", { time: timeTxt }) +
-        "<br><span style='color:#666'>" + Tur("pbAvail", { m: mcqPool, s: shortPool, l: longPool }) + "</span>";
+      var pbLinesUr = ["<b>" + (p.nameUr || p.name) + "</b> — " + Tur("pbClass", { cls: cls })];
+      if (typeState.mcq) pbLinesUr.push(Tur("pbSecA", { n: mcqN, mm: p.mcqMarks, t: mcqN * p.mcqMarks }));
+      if (typeState.short) pbLinesUr.push(Tur("pbSecBIntro") + (groups.length ? groups.map(function(g, gi){ return Tur("pbSecBGroup", { q: pbQBase + gi, a: g.attempt, n: g.items.length, m: g.attempt * p.shortMarks }); }).join(" • ") : "—"));
+      if (typeState.long) pbLinesUr.push(longN ? Tur("pbSecC", { a: longAttempt, n: longN, m: p.longMarks, split: p.longSplit, t: longAttempt * p.longMarks }) : Tur("pbSecCNone"));
+      pbLinesUr.push("<b>" + Tur("pbTotal", { t: tot }) + "</b> &nbsp;|&nbsp; " + Tur("pbTime", { time: timeTxt }));
+      pbLinesUr.push("<span style='color:#666'>" + Tur("pbAvail", { m: mcqPool, s: shortPool, l: longPool }) + "</span>");
+      var pbUr = pbLinesUr.join("<br>");
       $("patternBox").innerHTML = LANG === "ur"
         ? "<span class='pb-ur' style='text-align:right'>" + pbUr + "</span>"
         : pbEn + "<span class='pb-ur'>" + pbUr + "</span>";
@@ -1484,6 +1538,214 @@
     return groups;
   }
 
+  /* ---------- Generated Papers List (saved papers) ----------
+     Every generated paper is saved to localStorage ("pg_saved_papers",
+     newest first, max 20) as a small record: display info (date, class,
+     subject, marks, counts, language, Smart Syllabus) + the FULL
+     generation spec (form state) needed to rebuild the same paper.
+     Only the spec is stored — never rendered paper HTML — so a record
+     stays a few KB. A failed save (full/unavailable storage) is silent
+     and never breaks generation. */
+  var SAVED_KEY = "pg_saved_papers";
+  var SAVED_MAX = 20;
+  var suppressNextSave = false;   // Opening a saved paper regenerates it — that must not save a duplicate.
+  function loadSavedPapers(){
+    try {
+      var raw = localStorage.getItem(SAVED_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function storeSavedPapers(list){
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); return true; }
+    catch (e) { return false; }
+  }
+  // Readable date/time in Pakistan time (PKT).
+  function fmtSavedAt(d){
+    try {
+      return d.toLocaleString("en-GB", { timeZone: "Asia/Karachi", day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
+    } catch (e) { return d.toLocaleString(); }
+  }
+  // Capture the full generation spec from the form state (never by
+  // re-running generation): grade/subject, paper type, Smart Syllabus,
+  // language, teacher counts, section tick-boxes, chapter + topic ticks, hand-picked MCQs
+  // (identified by chapter + exercise + question text), answer-key
+  // choice and the printable-header fields with their dirty flags.
+  function captureSpec(){
+    var b = getBank();
+    var spec = {
+      grade: $("classSel").value,
+      subject: $("subjSel").value,
+      ptype: document.querySelector('input[name=ptype]:checked').value,
+      smart: smartOn(),
+      lang: LANG,
+      counts: { mcq: countState.mcq, short: countState.short, long: countState.long },
+      types: { mcq: typeState.mcq, short: typeState.short, long: typeState.long },
+      chapTicks: {},
+      topicTicks: {},
+      picks: [],
+      key: $("keyChk").checked,
+      header: {
+        inst: $("instName").value, exam: $("examName").value, time: $("timeInp").value,
+        date: $("dateInp").value, subjLine: $("subjLineInp").value,
+        classLabel: $("classLabelInp").value, marks: $("marksInp").value,
+        dirty: { subjLine: headerDirty.subjLine, classLabel: headerDirty.classLabel, marks: headerDirty.marks }
+      }
+    };
+    if (b) b.chapters.forEach(function(ch){
+      var k = stateKey(ch);
+      spec.chapTicks[ch.n] = chapState[k] === true;
+      if (topicState[k]) spec.topicTicks[ch.n] = topicState[k];
+    });
+    mcqPicks.forEach(function(m){
+      var chN = null;
+      if (b) b.chapters.forEach(function(ch){ if (chN == null && ch.mcqs.indexOf(m) >= 0) chN = ch.n; });
+      if (chN != null) spec.picks.push({ ch: chN, e: m.e, q: m.q });
+    });
+    return spec;
+  }
+  function saveCurrentPaper(mcqs, groups, longs, tot){
+    if (suppressNextSave){ suppressNextSave = false; return; }
+    try {
+      var spec = captureSpec();
+      var shortN = 0;
+      groups.forEach(function(g){ shortN += g.items.length; });
+      var rec = {
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        savedAt: fmtSavedAt(new Date()),
+        grade: spec.grade,
+        subject: spec.subject,
+        subjectLabel: currentSubjEnName(),
+        chapters: selectedChapters().map(function(c){ return "Ch " + c.n + ": " + c.title; }),
+        counts: { mcq: mcqs.length, short: shortN, long: longs.length },
+        totalMarks: tot,
+        lang: spec.lang,
+        smart: spec.smart,
+        spec: spec
+      };
+      var list = loadSavedPapers();
+      list.unshift(rec);
+      if (list.length > SAVED_MAX) list.length = SAVED_MAX;
+      if (storeSavedPapers(list)) renderSavedList();
+    } catch (e) { /* a failed save never breaks paper generation */ }
+  }
+  function renderSavedList(){
+    var host = $("savedList"); if (!host) return;
+    var list = loadSavedPapers();
+    $("savedClearWrap").style.display = list.length ? "" : "none";
+    if (!list.length){ host.innerHTML = "<div class='saved-empty'>" + esc(T("savedEmpty")) + "</div>"; return; }
+    var html = "";
+    list.forEach(function(rec){
+      var langTxt = rec.lang === "ur" ? "اردو" : rec.lang === "both" ? "English + اردو" : "English";
+      var smartTxt = rec.smart ? T("savedSmart") : T("savedFull");
+      html += "<div class='saved-item' data-saved-id='" + esc(rec.id) + "'>" +
+        "<div class='saved-head'><span class='saved-title'>" + esc(TB("classOpt", { n: rec.grade })) + " — " + esc(subjDisplay(rec.subjectLabel || rec.subject)) + "</span>" +
+        "<span class='saved-date'>" + esc(rec.savedAt || "") + "</span></div>" +
+        "<div class='saved-meta'>" + esc(T("savedMeta", { t: rec.totalMarks, m: rec.counts.mcq, s: rec.counts.short, l: rec.counts.long })) +
+        " • " + esc(langTxt) + " • " + esc(smartTxt) + "</div>" +
+        "<div class='saved-chaps'>" + esc((rec.chapters || []).join(", ")) + "</div>" +
+        "<div class='saved-btns'><button type='button' class='btn-main' data-act='open'>" + esc(TB("savedOpen")) + "</button>" +
+        "<button type='button' class='btn-ghost' data-act='del'>" + esc(TB("savedDelete")) + "</button></div>" +
+        "</div>";
+    });
+    host.innerHTML = html;
+  }
+  function deleteSavedPaper(id){
+    storeSavedPapers(loadSavedPapers().filter(function(r){ return String(r.id) !== String(id); }));
+    renderSavedList();
+  }
+  // Restore a saved spec into the form and regenerate the same paper
+  // (same chapters/topics/counts/language/syllabus — the questions are
+  // drawn fresh, as with Regenerate). A spec whose bank is gone, or a
+  // subject no longer offered for its grade, bails out quietly.
+  function openSavedPaper(id){
+    var list = loadSavedPapers(), rec = null;
+    for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) { rec = list[i]; break; }
+    if (!rec || !rec.spec) return;
+    var spec = rec.spec;
+    try {
+      if (spec.lang && LANG !== spec.lang){
+        var lr = document.querySelector('input[name=lang][value="' + spec.lang + '"]');
+        if (lr){ lr.checked = true; onLangChange(); }
+      }
+      $("classSel").value = spec.grade;
+      refreshSubjects();
+      if ($("subjSel").value !== spec.subject){
+        var offered = false;
+        [].some.call($("subjSel").options, function(o){ if (o.value === spec.subject){ offered = true; return true; } return false; });
+        if (!offered) return;
+        $("subjSel").value = spec.subject;
+      }
+      var pt = document.querySelector('input[name=ptype][value="' + spec.ptype + '"]');
+      if (pt) pt.checked = true;
+      $("smartChk").checked = !!spec.smart;
+      if (spec.counts){
+        countState.mcq = spec.counts.mcq;
+        countState.short = spec.counts.short;
+        countState.long = spec.counts.long;
+      }
+      // Section ticks restore with the counts; records saved before the
+      // tick-boxes existed carry no `types` and open with all types in.
+      typeState.mcq = !spec.types || spec.types.mcq !== false;
+      typeState.short = !spec.types || spec.types.short !== false;
+      typeState.long = !spec.types || spec.types.long !== false;
+      $("keyChk").checked = spec.key !== false;
+      var b = getBank();
+      if (!b) return;
+      b.chapters.forEach(function(ch){
+        var k = stateKey(ch);
+        if (spec.chapTicks && spec.chapTicks[String(ch.n)] != null) chapState[k] = !!spec.chapTicks[String(ch.n)];
+        if (spec.topicTicks && spec.topicTicks[String(ch.n)]) topicState[k] = spec.topicTicks[String(ch.n)];
+        else delete topicState[k];
+      });
+      if (spec.header){
+        var hd = spec.header;
+        $("instName").value = hd.inst || "";
+        $("examName").value = hd.exam || "";
+        $("timeInp").value = hd.time || "";
+        if (hd.date) $("dateInp").value = hd.date;
+        $("subjLineInp").value = hd.subjLine || "";
+        $("classLabelInp").value = hd.classLabel || "";
+        $("marksInp").value = hd.marks || "";
+        if (hd.dirty){
+          headerDirty.subjLine = !!hd.dirty.subjLine;
+          headerDirty.classLabel = !!hd.dirty.classLabel;
+          headerDirty.marks = !!hd.dirty.marks;
+        }
+      }
+      clearMcqPicks();
+      refreshChapters();
+      if (spec.picks) spec.picks.forEach(function(pk){
+        var ch = null;
+        (getBank() || { chapters: [] }).chapters.forEach(function(c){ if (String(c.n) === String(pk.ch)) ch = c; });
+        if (!ch) return;
+        var found = null;
+        effMcqs(ch).forEach(function(m){ if (!found && m.q === pk.q && String(m.e) === String(pk.e)) found = m; });
+        if (found) mcqPicks.push(found);
+      });
+      refreshPattern();
+      suppressNextSave = true;
+      generate();
+      showOnly(["booksCard", "subjectsCard", "setupCard", "patternCard"]);
+      $("paperArea").scrollIntoView({ behavior: "smooth" });
+    } catch (e) { /* a failed restore leaves the form as-is */ }
+  }
+  // Saved-list clicks (delegated: the list re-renders on every save).
+  $("savedList").addEventListener("click", function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
+    if (!btn) return;
+    var item = btn.closest ? btn.closest(".saved-item") : null;
+    if (!item) return;
+    var id = item.getAttribute("data-saved-id");
+    if (btn.getAttribute("data-act") === "open") openSavedPaper(id);
+    else if (btn.getAttribute("data-act") === "del") deleteSavedPaper(id);
+  });
+  $("savedClearAllBtn").addEventListener("click", function(){
+    storeSavedPapers([]);
+    renderSavedList();
+  });
+
   function generate(){
     var cls = $("classSel").value, p = patternFor(cls, $("subjSel").value);
     var chs = selectedChapters();
@@ -1491,6 +1753,15 @@
     if (!chs.length){
       warn.style.display = "block";
       warn.textContent = T("warnSelect");
+      return;
+    }
+    // No ticked question type at all -> no paper (an empty sheet is never
+    // generated or saved). The Long tick only counts where this level
+    // actually has long questions (Grades 1–2 carry none).
+    var longAvail = p.longEach > 0 && chs.some(function(c){ return c.long && c.long.length > 0; });
+    if (!typeState.mcq && !typeState.short && !(typeState.long && longAvail)){
+      warn.style.display = "block";
+      warn.textContent = T("warnNoType");
       return;
     }
     applyPickRaise(p);
@@ -1502,7 +1773,8 @@
     // the chosen count is drawn at random from the unpicked pool.
     var pool = [];
     chs.forEach(function(c){ effMcqs(c).forEach(function(m){ pool.push(m); }); });
-    var picks = mcqPicks.filter(function(m){ return pool.indexOf(m) >= 0; });
+    // Hand-picked MCQs count only while the MCQ type itself is ticked in.
+    var picks = typeState.mcq ? mcqPicks.filter(function(m){ return pool.indexOf(m) >= 0; }) : [];
     var want = Math.min(Math.max(ep.mcq, picks.length), pool.length);
     var chosen = picks.slice();
     if (chosen.length < want){
@@ -1525,6 +1797,7 @@
     var marksOverride = parseInt($("marksInp").value, 10);
     if (isFinite(marksOverride) && marksOverride > 0) tot = marksOverride;
     render(mcqs, groups, longs, longAttempt, tot, ep);
+    saveCurrentPaper(mcqs, groups, longs, tot);
   }
 
   function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
@@ -1563,6 +1836,18 @@
       if (LANG === "ur") return "سوال " + n;
       if (LANG === "both") return "Q." + n + " — سوال " + n;
       return "Q." + n;
+    }
+    // Section heading whose LETTER follows the sections actually printed:
+    // the first printed section is A, the next B, the next C (الف، ب، ج in
+    // Urdu). With all three sections in, these are exactly the long-standing
+    // SECTION A — OBJECTIVE / SECTION B — SUBJECTIVE / SECTION C headings.
+    var SEC_LET_EN = ["A", "B", "C"], SEC_LET_UR = ["الف", "ب", "ج"];
+    function secHeadDyn(kind, pos){
+      var e = "SECTION " + SEC_LET_EN[pos] + " — " + Ten("secTtl" + kind);
+      var u = "حصہ " + SEC_LET_UR[pos] + " — " + Tur("secTtl" + kind);
+      if (LANG === "ur") return "<h3 class='sec'><span class='urchrome'>" + esc(u) + "</span></h3>";
+      if (LANG === "both") return "<h3 class='sec'>" + esc(e) + "<span class='urchrome'>" + esc(u) + "</span></h3>";
+      return "<h3 class='sec'>" + esc(e) + "</h3>";
     }
     var smartApplied = smartOn() && !!smartInfo() && smartInfo().status !== "none";
     var smartNone = smartOn() && !!smartInfo() && smartInfo().status === "none";
@@ -1609,9 +1894,17 @@
     else if (LANG === "both") h += "<div class='instr'>" + instrEn + "<span class='urchrome'>" + instrUr + "</span></div>";
     else h += "<div class='instr'>" + instrEn + "</div>";
 
+    /* Which sections are in this paper at all (an unticked question type
+       arrives here empty) and where the numbering starts: the printed
+       sections take the letters A, B, C in order, and the short groups are
+       numbered after the MCQ question when there is one. */
+    var hasA = mcqs.length > 0, hasB = groups.length > 0, hasC = longs.length > 0;
+    var secPos = 0;
+    var qBase = hasA ? 2 : 1;
     /* Section A — the objective is Question 1, opened by the Urdu instruction
        line exactly as on the college paper; MCQs are its (i), (ii), … parts. */
-    h += secHead("secA");
+    if (hasA){
+    h += secHeadDyn("A", secPos++);
     h += "<p class='urdu' dir='rtl' lang='ur'>سوال نمبر 1: درست جواب پر دائرہ لگائیں</p>";
     h += "<p class='grp'>" + grpLabel(1) + " <span class='marks'>(" + (mcqs.length * p.mcqMarks) + ")</span></p>";
     h += note(esc(Ten("secANote", { n: mcqs.length, m: p.mcqMarks })), esc(Tur("secANote", { n: mcqs.length, m: p.mcqMarks })), true);
@@ -1644,6 +1937,7 @@
       h += "</tr></tbody>";
     });
     h += "</table>";
+    }
 
     /* Section B — subjective grid (Lakes format): one bordered table per
        group. The head row carries the group label (Q.2), the instruction
@@ -1655,7 +1949,7 @@
        spans both middle columns) — the other language's box does not
        appear at all. A missing Urdu translation falls back to the banked
        English text in Urdu mode, as before. */
-    h += secHead("secB");
+    if (hasB) h += secHeadDyn("B", secPos++);
     groups.forEach(function(g, gi){
       var noteEn = esc(Ten("secBNote", { a: g.attempt, n: g.items.length, m: p.shortMarks }));
       var noteUr = esc(Tur("secBNote", { a: g.attempt, n: g.items.length, m: p.shortMarks }));
@@ -1665,7 +1959,7 @@
       else instr = esc(Ten("secBInstr")) + "<br><span class='attnote'>" + noteEn + "</span>";
       var scheme = ("0" + g.attempt).slice(-2) + " x " + ("0" + p.shortMarks).slice(-2) + " = " + (g.attempt * p.shortMarks);
       h += "<table class='ptab subjtab'><colgroup><col style='width:5%'><col style='width:45%'><col style='width:45%'><col style='width:5%'></colgroup>";
-      h += "<tr class='subj-head'><td class='qh'>" + grpLabel(gi + 2) + "</td><td class='instr-cell' colspan='2'>" + instr + "</td><td class='scheme'>" + scheme + "</td></tr>";
+      h += "<tr class='subj-head'><td class='qh'>" + grpLabel(qBase + gi) + "</td><td class='instr-cell' colspan='2'>" + instr + "</td><td class='scheme'>" + scheme + "</td></tr>";
       g.items.forEach(function(q, i){
         var qEn = shortText(q), qUr = shortUrText(q);
         // Single-language modes render ONLY that language's cell (spanning
@@ -1692,8 +1986,8 @@
        the English text and its Urdu translation side by side; a
        single-language mode renders only that language's cell (spanning
        both text columns), never an empty other-language box. */
-    var firstLongQ = groups.length + 2;
-    if (longs.length) h += secHead("secC");
+    var firstLongQ = qBase + groups.length;
+    if (longs.length) h += secHeadDyn("C", secPos++);
     if (longs.length) h += note(esc(Ten("secCNote", { a: longAttempt, n: longs.length, m: p.longMarks, split: p.longSplit })), esc(Tur("secCNote", { a: longAttempt, n: longs.length, m: p.longMarks, split: p.longSplit })), false);
     if (longs.length){
       h += "<table class='ptab longtab'><colgroup><col style='width:6%'><col style='width:47%'><col style='width:47%'></colgroup>";
@@ -1732,6 +2026,7 @@
       if (LANG === "ur") h += "<div class='meta'><span class='urchrome'>" + keyMetaUr + "</span><span class='urchrome'>" + esc(Tur("teachersCopy")) + "</span></div>";
       else if (LANG === "both") h += "<div class='meta'><span>" + keyMetaEn + " — <span class='urchrome'>" + keyMetaUr + "</span></span><span>" + esc(Ten("teachersCopy")) + " — <span class='urchrome'>" + esc(Tur("teachersCopy")) + "</span></span></div>";
       else h += "<div class='meta'><span>" + keyMetaEn + "</span><span>" + esc(Ten("teachersCopy")) + "</span></div>";
+      if (mcqs.length){
       h += secHead("keySecA");
       h += "<div class='keygrid'>" + mcqs.map(function(m, i){
         var ansTxt;
@@ -1753,9 +2048,12 @@
           return "<li><b>Q.1 (" + roman(i + 1) + "): (" + LET[m.a] + ") " + ansTxt + "</b> — " + (m.s ? esc(m.s) : "") + "</li>";
         }).join("") + "</ol>";
       }
+      }
+      if (groups.length || longs.length){
       h += secHead("keySecBC");
       if (LANG !== "ur") h += "<p style='font-size:14.5px'>" + esc(Ten("keyNote", { chs: chNames })) + "</p>";
       if (LANG !== "en") h += "<p class='keynote-ur' dir='rtl' lang='ur'>" + esc(Tur("keyNote", { chs: chNames })) + "</p>";
+      }
       h += "</div>";
     }
     $("paperArea").innerHTML = h;
@@ -1800,6 +2098,15 @@
       refreshPattern();
     });
     $(pair[0]).addEventListener("change", refreshPattern);
+  });
+  // Section tick-boxes: unticking a type excludes it from the paper
+  // entirely (section, marks and answer key follow); re-ticking brings
+  // it back with the count the teacher had chosen for it.
+  [["tickMcq", "mcq"], ["tickShort", "short"], ["tickLong", "long"]].forEach(function(pair){
+    $(pair[0]).addEventListener("change", function(){
+      typeState[pair[1]] = $(pair[0]).checked;
+      refreshPattern();
+    });
   });
   // MCQ picker: lazy render on first expand; search re-filters the list.
   $("pickToggle").addEventListener("click", function(){
@@ -1926,6 +2233,10 @@
     $("lblMarks").textContent = TB("lblMarks");
     $("changeFlowBtn").textContent = TB("changeFlow");
     $("lblPattern").textContent = TB("lblPattern");
+    $("lblTypes").textContent = TB("lblTypes");
+    $("tickMcqTxt").textContent = TB("tickMcq");
+    $("tickShortTxt").textContent = TB("tickShort");
+    $("tickLongTxt").textContent = TB("tickLong");
     $("lblCounts").textContent = TB("cntHead");
     $("lblCntMcq").textContent = TB("cntMcq");
     $("lblCntShort").textContent = TB("cntShort");
@@ -1948,6 +2259,9 @@
     $("reBtn").textContent = TB("reBtn");
     $("printBtn").textContent = TB("printBtn");
     $("genTip").innerHTML = blockHtml("genTip");
+    $("savedH").textContent = TB("savedH");
+    $("savedClearAllBtn").textContent = TB("savedClearAll");
+    renderSavedList();
     $("footerNote").innerHTML = blockHtml("footerNote");
     var cs = $("classSel");
     for (var i = 0; i < cs.options.length; i++) cs.options[i].textContent = TB("classOpt", { n: cs.options[i].value });
@@ -2428,6 +2742,7 @@
   applyLang();
   buildGrades();
   refreshSubjects();
+  renderSavedList();
 })();
 </script>
 </body>
