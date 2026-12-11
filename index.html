@@ -142,6 +142,10 @@
   .sol-list{ margin:10px 0 0; padding-left:22px; font-size:14.5px; }
   .sol-list li{ margin-bottom:7px; break-inside:avoid; }
   .sol-list li b{ font-weight:700; }
+  .model-list{ margin:10px 0 0; padding-left:22px; font-size:14.5px; }
+  .model-list li{ margin-bottom:12px; break-inside:avoid; }
+  .model-list li b{ font-weight:700; }
+  .model-ans{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; direction:rtl; text-align:right; line-height:2.1; font-size:15px; margin-top:2px; }
   .footer-note{ text-align:center; color:var(--mut); font-size:12px; padding:10px; }
 
   /* ---------- language option (English / اردو / Both) — sits in the Paper
@@ -820,6 +824,8 @@
 <script src="data/solutions-english-10.js"></script>
 <script src="data/bank-urdu-9-sl.js"></script>
 <script src="data/bank-urdu-10-sl.js"></script>
+<script src="data/solutions-urdu-9.js"></script>
+<script src="data/solutions-urdu-10.js"></script>
 <script src="data/bank-urdu-11-sl.js"></script>
 <script src="data/bank-urdu-12-sl.js"></script>
 <script src="data/bank-islamiat-9-sl.js"></script>
@@ -1209,6 +1215,33 @@
         var arr = S[String(ch.n)]; if (!arr) return;
         (ch.mcqs || []).forEach(function(m, j){
           if (arr[j] != null) m.s = arr[j];
+        });
+      });
+    });
+  })();
+
+  /* ---------- Urdu SL solutions: merge onto the live banks ----------
+     data/solutions-urdu-*.js register window.PG_SL_SOLUTIONS, keyed by
+     bank then chapter number, with {short, long} arrays strictly
+     parallel to the chapter's PG_SL arrays. They carry the model answers
+     for the special Urdu items appended to the Urdu 9/10 banks (khulasa
+     and talkhees longs, tashreeh shorts — the items carry a "k" marker).
+     Copied onto the bank items here (ans on shorts, ansA/ansB on longs),
+     carried through generate(), and printed in the answer key under
+     "Model Answers / نمونہ جوابات". Banks without an SL solutions file
+     are untouched. Null-safe throughout: a missing bank, chapter or item
+     is simply skipped. */
+  (function mergeSlSolutions(){
+    if (!window.PG_SL || !window.PG_SL_SOLUTIONS) return;
+    Object.keys(window.PG_SL_SOLUTIONS).forEach(function(bankKey){
+      var bank = window.PG_SL[bankKey], sol = window.PG_SL_SOLUTIONS[bankKey];
+      if (!bank || !sol) return;
+      Object.keys(sol).forEach(function(ch){
+        var B = bank[ch], S = sol[ch];
+        if (!B || !S) return;
+        (S.short || []).forEach(function(ans, i){ if (ans != null && B.short && B.short[i]) B.short[i].ans = ans; });
+        (S.long || []).forEach(function(ans, i){
+          if (ans != null && B.long && B.long[i]){ B.long[i].ansA = ans.a; B.long[i].ansB = ans.b; }
         });
       });
     });
@@ -2072,6 +2105,49 @@
       h += secHead("keySecBC");
       if (LANG !== "ur") h += "<p style='font-size:14.5px'>" + esc(Ten("keyNote", { chs: chNames })) + "</p>";
       if (LANG !== "en") h += "<p class='keynote-ur' dir='rtl' lang='ur'>" + esc(Tur("keyNote", { chs: chNames })) + "</p>";
+      }
+      /* Model Answers: full worked answers for the special Urdu items
+         (khulasa / talkhees longs, tashreeh shorts) whose model answers
+         were merged onto the bank items at startup from
+         data/solutions-urdu-*.js (ans on shorts, ansA/ansB on longs).
+         Only items actually drawn into this paper are listed — an
+         unticked section never reaches render(), so its answers cannot
+         appear — and the block is omitted entirely when no drawn item
+         carries an answer, leaving every other subject's key unchanged.
+         Entries follow the paper's own order (Section B shorts, then
+         Section C longs) and are identified by chapter + the question
+         number printed in the paper. */
+      var modelHtml = "";
+      var bankForKey = getBank();
+      function chapterNoOf(kind, item){
+        if (!bankForKey) return null;
+        for (var ci = 0; ci < bankForKey.chapters.length; ci++){
+          var arr = bankForKey.chapters[ci][kind] || [];
+          if (arr.indexOf(item) >= 0) return bankForKey.chapters[ci].n;
+        }
+        return null;
+      }
+      function ansDiv(txt){ return "<div class='model-ans' dir='rtl' lang='ur'>" + esc(txt).replace(/\n/g, "<br>") + "</div>"; }
+      groups.forEach(function(g, gi){
+        g.items.forEach(function(q, i){
+          if (!q || q.ans == null) return;
+          var cn = chapterNoOf("short", q);
+          modelHtml += "<li><b>" + (cn != null ? "Chapter " + cn + " — " : "") + "Q." + (qBase + gi) + " (" + roman(i + 1) + "):</b>" + ansDiv(q.ans) + "</li>";
+        });
+      });
+      longs.forEach(function(l, i){
+        if (!l || (l.ansA == null && l.ansB == null)) return;
+        var cn = chapterNoOf("long", l);
+        modelHtml += "<li><b>" + (cn != null ? "Chapter " + cn + " — " : "") + "Q." + (firstLongQ + i) + ":</b>";
+        if (l.ansA != null) modelHtml += "<div class='model-ans' dir='rtl' lang='ur'><b>(a)</b> " + esc(l.ansA).replace(/\n/g, "<br>") + "</div>";
+        if (l.ansB != null) modelHtml += "<div class='model-ans' dir='rtl' lang='ur'><b>(b)</b> " + esc(l.ansB).replace(/\n/g, "<br>") + "</div>";
+        modelHtml += "</li>";
+      });
+      if (modelHtml){
+        if (LANG === "ur") h += "<h3 class='sec'><span class='urchrome'>نمونہ جوابات</span></h3>";
+        else if (LANG === "both") h += "<h3 class='sec'>Model Answers<span class='urchrome'>نمونہ جوابات</span></h3>";
+        else h += "<h3 class='sec'>Model Answers / <span style=\"font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif\">نمونہ جوابات</span></h3>";
+        h += "<ol class='model-list'>" + modelHtml + "</ol>";
       }
       h += "</div>";
     }
