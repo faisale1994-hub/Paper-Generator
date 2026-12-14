@@ -208,6 +208,7 @@
   .paper .subjtab .sno-l, .paper .subjtab .sno-r{ text-align:center; font-weight:bold; }
   .paper .subjtab tr.shortq{ page-break-inside:avoid; break-inside:avoid; }
   .paper .ptab .sq-ur, .paper .ptab .lq-ur{ font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif; line-height:2; font-size:14.5px; }
+  .paper .ptab .sq-ar{ font-family:'Amiri','Scheherazade New','Noto Naskh Arabic','Noto Nastaliq Urdu',serif; line-height:2.1; font-size:16.5px; text-align:right; }
   .paper .longtab .long-head td{ font-weight:bold; }
   .paper .longtab tr.longq{ page-break-inside:avoid; break-inside:avoid; }
   .paper .longtab .pno{ text-align:center; font-weight:bold; }
@@ -526,6 +527,7 @@
       <label><input type="checkbox" id="tickMcq" checked> <span id="tickMcqTxt">MCQs</span></label>
       <label><input type="checkbox" id="tickShort" checked> <span id="tickShortTxt">Short Questions</span></label>
       <label id="tickLongWrap"><input type="checkbox" id="tickLong" checked> <span id="tickLongTxt">Long Questions</span></label>
+      <label id="tickAayatWrap" style="display:none"><input type="checkbox" id="tickAayat"> <span id="tickAayatTxt">Hadees &amp; Qur'ani Aayat</span></label>
     </div>
 
     <label class="lbl" id="lblCounts">Question Counts (change the numbers — the paper and totals follow)</label>
@@ -717,6 +719,9 @@
 <script src="data/bank-islamiat-9.js"></script>
 <script src="data/bank-islamiat-10.js"></script>
 <script src="data/bank-islamiat-11.js"></script>
+<script src="data/bank-islamiat-12.js"></script>
+<script src="data/bank-tarjuma-11.js"></script>
+<script src="data/bank-tarjuma-12.js"></script>
 <script src="data/bank-pakstudies-9.js"></script>
 <script src="data/bank-pakstudies-10.js"></script>
 <script src="data/bank-pakstudies-12.js"></script>
@@ -831,6 +836,14 @@
 <script src="data/bank-islamiat-9-sl.js"></script>
 <script src="data/bank-islamiat-10-sl.js"></script>
 <script src="data/bank-islamiat-11-sl.js"></script>
+<script src="data/bank-islamiat-12-sl.js"></script>
+<script src="data/bank-tarjuma-11-sl.js"></script>
+<script src="data/bank-tarjuma-12-sl.js"></script>
+<script src="data/bank-islamiat-11-ur.js"></script>
+<script src="data/bank-islamiat-12-ur.js"></script>
+<script src="data/bank-tarjuma-11-ur.js"></script>
+<script src="data/bank-tarjuma-12-ur.js"></script>
+<script src="data/bank-aayat.js"></script>
 <script src="data/bank-pakstudies-9-sl.js"></script>
 <script src="data/bank-pakstudies-9-ur.js"></script>
 <script src="data/bank-pakstudies-10-sl.js"></script>
@@ -1000,8 +1013,19 @@
      key — while its teacher-chosen count is kept untouched in countState
      and comes back when the type is re-ticked. All three start ticked and
      reset to ticked wherever the counts reset (grade/subject change). */
-  var typeState = { mcq: true, short: true, long: true };
-  function resetTypes(){ typeState.mcq = true; typeState.short = true; typeState.long = true; }
+  var typeState = { mcq: true, short: true, long: true, aayat: false };
+  function resetTypes(){ typeState.mcq = true; typeState.short = true; typeState.long = true; typeState.aayat = false; }
+  /* Hadees & Qur'ani Aayat section (Islamiat / Tarjuma-tul-Qur'an): an
+     opt-in extra section in the style of the college papers' Q.4 — Arabic
+     excerpts are printed and their translation is asked. Fixed scheme:
+     4 excerpts shown, any 2 attempted, 2 marks each (= 4 marks). The item
+     pool lives in data/bank-aayat.js (window.PG_AAYAT, keyed by bank key);
+     the tick only appears for banks that carry a pool. */
+  var AAYAT_SHOW = 4, AAYAT_ATTEMPT = 2, AAYAT_MARKS = 2;
+  function aayatPool(){
+    var k = bankKey();
+    return (k && window.PG_AAYAT && window.PG_AAYAT[k]) || [];
+  }
   function patternShortTotal(p){ return p.shortSpecs.reduce(function(s, g){ return s + g.each; }, 0); }
   function chosenCounts(p){
     return {
@@ -1072,6 +1096,8 @@
     $("tickMcq").checked = typeState.mcq;
     $("tickShort").checked = typeState.short;
     $("tickLong").checked = typeState.long;
+    $("tickAayat").checked = typeState.aayat;
+    $("tickAayatWrap").style.display = aayatPool().length ? "" : "none";
     $("tickLongWrap").style.display = showLong ? "" : "none";
     $("tickLong").disabled = !showLong;
     $("cntMcq").disabled = !typeState.mcq;
@@ -1272,7 +1298,8 @@
     var out = [{v:"maths", t:"Mathematics"}, {v:"physics", t:"Physics"}, {v:"chemistry", t:"Chemistry"}, {v:"biology", t:"Biology"}, {v:"computer", t:"Computer Science"}, {v:"english", t:"English"}, {v:"urdu", t:"Urdu"}];
     if (cls === "11" || cls === "12") out.push({v:"stats", t:"Statistics"});
     if (cls === "11" || cls === "12") out.push({v:"economics", t:"Economics"});
-    if (cls === "9" || cls === "10" || cls === "11") out.push({v:"islamiat", t:"Islamiat"});
+    if (cls === "9" || cls === "10" || cls === "11" || cls === "12") out.push({v:"islamiat", t:"Islamiat"});
+    if (cls === "11" || cls === "12") out.push({v:"tarjuma", t:"Tarjuma-tul-Qur'an"});
     if (cls === "9" || cls === "10" || cls === "12") out.push({v:"pakstudies", t:"Pakistan Studies"});
     return out;
   }
@@ -1466,6 +1493,8 @@
     var longN = Math.min(ep.longEach, longPool);
     var longAttempt = longAttemptFor(p, longN);
     var tot = totalMarks(ep, mcqN, groups, longAttempt);
+    var aayatOn = typeState.aayat && aayatPool().length > 0;
+    if (aayatOn) tot += AAYAT_ATTEMPT * AAYAT_MARKS;
     var timeTxt = esc($("timeInp").value || "3 Hours");
     // One line per section actually in the paper: an unticked type leaves
     // no line at all, and the short groups are numbered from Q.1 when the
@@ -1474,6 +1503,7 @@
     var pbLinesEn = ["<b>" + p.name + "</b> — " + Ten("pbClass", { cls: cls })];
     if (typeState.mcq) pbLinesEn.push(Ten("pbSecA", { n: mcqN, mm: p.mcqMarks, t: mcqN * p.mcqMarks }));
     if (typeState.short) pbLinesEn.push(Ten("pbSecBIntro") + (groups.length ? groups.map(function(g, gi){ return Ten("pbSecBGroup", { q: pbQBase + gi, a: g.attempt, n: g.items.length, m: g.attempt * p.shortMarks }); }).join(" • ") : "—"));
+    if (aayatOn) pbLinesEn.push(Ten("pbAayat", { a: AAYAT_ATTEMPT, n: AAYAT_SHOW, m: AAYAT_MARKS, t: AAYAT_ATTEMPT * AAYAT_MARKS }));
     if (typeState.long) pbLinesEn.push(longN ? Ten("pbSecC", { a: longAttempt, n: longN, m: p.longMarks, split: p.longSplit, t: longAttempt * p.longMarks }) : Ten("pbSecCNone"));
     pbLinesEn.push("<b>" + Ten("pbTotal", { t: tot }) + "</b> &nbsp;|&nbsp; " + Ten("pbTime", { time: timeTxt }));
     pbLinesEn.push("<span style='color:#666'>" + Ten("pbAvail", { m: mcqPool, s: shortPool, l: longPool }) + "</span>");
@@ -1484,6 +1514,7 @@
       var pbLinesUr = ["<b>" + (p.nameUr || p.name) + "</b> — " + Tur("pbClass", { cls: cls })];
       if (typeState.mcq) pbLinesUr.push(Tur("pbSecA", { n: mcqN, mm: p.mcqMarks, t: mcqN * p.mcqMarks }));
       if (typeState.short) pbLinesUr.push(Tur("pbSecBIntro") + (groups.length ? groups.map(function(g, gi){ return Tur("pbSecBGroup", { q: pbQBase + gi, a: g.attempt, n: g.items.length, m: g.attempt * p.shortMarks }); }).join(" • ") : "—"));
+      if (aayatOn) pbLinesUr.push(Tur("pbAayat", { a: AAYAT_ATTEMPT, n: AAYAT_SHOW, m: AAYAT_MARKS, t: AAYAT_ATTEMPT * AAYAT_MARKS }));
       if (typeState.long) pbLinesUr.push(longN ? Tur("pbSecC", { a: longAttempt, n: longN, m: p.longMarks, split: p.longSplit, t: longAttempt * p.longMarks }) : Tur("pbSecCNone"));
       pbLinesUr.push("<b>" + Tur("pbTotal", { t: tot }) + "</b> &nbsp;|&nbsp; " + Tur("pbTime", { time: timeTxt }));
       pbLinesUr.push("<span style='color:#666'>" + Tur("pbAvail", { m: mcqPool, s: shortPool, l: longPool }) + "</span>");
@@ -1633,7 +1664,7 @@
       smart: smartOn(),
       lang: LANG,
       counts: { mcq: countState.mcq, short: countState.short, long: countState.long },
-      types: { mcq: typeState.mcq, short: typeState.short, long: typeState.long },
+      types: { mcq: typeState.mcq, short: typeState.short, long: typeState.long, aayat: typeState.aayat },
       chapTicks: {},
       topicTicks: {},
       picks: [],
@@ -1742,6 +1773,7 @@
       typeState.mcq = !spec.types || spec.types.mcq !== false;
       typeState.short = !spec.types || spec.types.short !== false;
       typeState.long = !spec.types || spec.types.long !== false;
+      typeState.aayat = !!(spec.types && spec.types.aayat);
       $("keyChk").checked = spec.key !== false;
       var b = getBank();
       if (!b) return;
@@ -1811,7 +1843,7 @@
     // generated or saved). The Long tick only counts where this level
     // actually has long questions (Grades 1–2 carry none).
     var longAvail = p.longEach > 0 && chs.some(function(c){ return c.long && c.long.length > 0; });
-    if (!typeState.mcq && !typeState.short && !(typeState.long && longAvail)){
+    if (!typeState.mcq && !typeState.short && !(typeState.long && longAvail) && !(typeState.aayat && aayatPool().length)){
       warn.style.display = "block";
       warn.textContent = T("warnNoType");
       return;
@@ -1845,17 +1877,30 @@
     chs.forEach(function(c){ c.long.forEach(function(l){ longPool.push(l); }); });
     var longs = shuffle(longPool).slice(0, Math.min(ep.longEach, longPool.length));
     var longAttempt = longAttemptFor(p, longs.length);
+    // Hadees & Qur'ani Aayat section (opt-in): draw AAYAT_SHOW excerpts,
+    // preferring the selected chapters' items when they can fill the section.
+    var aayatItems = [], aayatAttempt = 0;
+    if (typeState.aayat){
+      var poolAll = aayatPool();
+      var selN = chs.map(function(c){ return c.n; });
+      var poolF = poolAll.filter(function(it){ return selN.indexOf(it.ch) >= 0; });
+      var usePool = poolF.length >= Math.min(AAYAT_SHOW, poolAll.length) ? poolF : poolAll;
+      aayatItems = shuffle(usePool).slice(0, Math.min(AAYAT_SHOW, usePool.length));
+      if (aayatItems.length) aayatAttempt = Math.min(AAYAT_ATTEMPT, aayatItems.length);
+    }
     var tot = totalMarks(ep, mcqs.length, groups, longAttempt);
+    if (aayatItems.length) tot += aayatAttempt * AAYAT_MARKS;
     var marksOverride = parseInt($("marksInp").value, 10);
     if (isFinite(marksOverride) && marksOverride > 0) tot = marksOverride;
-    render(mcqs, groups, longs, longAttempt, tot, ep);
+    render(mcqs, groups, longs, longAttempt, tot, ep, aayatItems, aayatAttempt);
     saveCurrentPaper(mcqs, groups, longs, tot);
   }
 
   function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
   var LET = ["A","B","C","D","E","F"];
 
-  function render(mcqs, groups, longs, longAttempt, tot, p){
+  function render(mcqs, groups, longs, longAttempt, tot, p, aayatItems, aayatAttempt){
+    aayatItems = aayatItems || []; aayatAttempt = aayatAttempt || 0;
     var cls = $("classSel").value;
     var subjName = $("subjSel").options[$("subjSel").selectedIndex].textContent;
     var inst = $("instName").value.trim() || DEFAULT_INST;
@@ -1950,7 +1995,7 @@
        arrives here empty) and where the numbering starts: the printed
        sections take the letters A, B, C in order, and the short groups are
        numbered after the MCQ question when there is one. */
-    var hasA = mcqs.length > 0, hasB = groups.length > 0, hasC = longs.length > 0;
+    var hasA = mcqs.length > 0, hasB = groups.length > 0, hasC = longs.length > 0, hasD = aayatItems.length > 0;
     var secPos = 0;
     var qBase = hasA ? 2 : 1;
     /* Section A — the objective is Question 1, opened by the Urdu instruction
@@ -2038,7 +2083,29 @@
        the English text and its Urdu translation side by side; a
        single-language mode renders only that language's cell (spanning
        both text columns), never an empty other-language box. */
-    var firstLongQ = qBase + groups.length;
+    /* Hadees & Qur'ani Aayat section — between the short groups and the
+       long questions, exactly where the college papers put their Q.4:
+       Arabic excerpts in a bordered grid, their translation asked. */
+    var aayatQ = qBase + groups.length;
+    if (hasD) h += secHeadDyn("D", secPos++);
+    if (hasD){
+      var aNoteEn = esc(Ten("aayatNote", { a: aayatAttempt, n: aayatItems.length, m: AAYAT_MARKS }));
+      var aNoteUr = esc(Tur("aayatNote", { a: aayatAttempt, n: aayatItems.length, m: AAYAT_MARKS }));
+      var aInstr;
+      if (LANG === "ur") aInstr = "<span class='urchrome'>" + esc(Tur("aayatInstr")) + "</span><br><span class='attnote urchrome'>" + aNoteUr + "</span>";
+      else if (LANG === "both") aInstr = esc(Ten("aayatInstr")) + " <span class='urchrome'>" + esc(Tur("aayatInstr")) + "</span><br><span class='attnote'>" + aNoteEn + "</span>";
+      else aInstr = esc(Ten("aayatInstr")) + "<br><span class='attnote'>" + aNoteEn + "</span>";
+      var aScheme = ("0" + aayatAttempt).slice(-2) + " x " + ("0" + AAYAT_MARKS).slice(-2) + " = " + (aayatAttempt * AAYAT_MARKS);
+      h += "<table class='ptab subjtab'><colgroup><col style='width:5%'><col style='width:90%'><col style='width:5%'></colgroup>";
+      h += "<tr class='subj-head'><td class='qh'>" + grpLabel(aayatQ) + "</td><td class='instr-cell'>" + aInstr + "</td><td class='scheme'>" + aScheme + "</td></tr>";
+      aayatItems.forEach(function(it, i){
+        h += "<tr class='shortq'><td class='sno-l'>" + roman(i + 1) + ".</td>" +
+             "<td class='sq-ar' dir='rtl' lang='ar'>" + esc(it.ar) + "</td>" +
+             "<td class='sno-r'>." + roman(i + 1) + "</td></tr>";
+      });
+      h += "</table>";
+    }
+    var firstLongQ = qBase + groups.length + (hasD ? 1 : 0);
     if (longs.length) h += secHeadDyn("C", secPos++);
     if (longs.length) h += note(esc(Ten("secCNote", { a: longAttempt, n: longs.length, m: p.longMarks, split: p.longSplit })), esc(Tur("secCNote", { a: longAttempt, n: longs.length, m: p.longMarks, split: p.longSplit })), false);
     if (longs.length){
@@ -2149,6 +2216,16 @@
         else h += "<h3 class='sec'>Model Answers / <span style=\"font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif\">نمونہ جوابات</span></h3>";
         h += "<ol class='model-list'>" + modelHtml + "</ol>";
       }
+      if (hasD){
+        h += secHead("keyAayat");
+        h += "<ol class='model-list'>" + aayatItems.map(function(it, i){
+          var trTxt;
+          if (LANG === "ur") trTxt = esc(it.ur);
+          else if (LANG === "both") trTxt = esc(it.en) + " — <span class='urchrome'>" + esc(it.ur) + "</span>";
+          else trTxt = esc(it.en);
+          return "<li><b>" + grpLabel(aayatQ) + " (" + roman(i + 1) + "):</b> <span dir='rtl' lang='ar'>" + esc(it.ar) + "</span><br>" + trTxt + " <i>(" + esc(it.ref) + ")</i></li>";
+        }).join("") + "</ol>";
+      }
       h += "</div>";
     }
     $("paperArea").innerHTML = h;
@@ -2197,7 +2274,7 @@
   // Section tick-boxes: unticking a type excludes it from the paper
   // entirely (section, marks and answer key follow); re-ticking brings
   // it back with the count the teacher had chosen for it.
-  [["tickMcq", "mcq"], ["tickShort", "short"], ["tickLong", "long"]].forEach(function(pair){
+  [["tickMcq", "mcq"], ["tickShort", "short"], ["tickLong", "long"], ["tickAayat", "aayat"]].forEach(function(pair){
     $(pair[0]).addEventListener("change", function(){
       typeState[pair[1]] = $(pair[0]).checked;
       refreshPattern();
@@ -2425,6 +2502,7 @@
     $("tickMcqTxt").textContent = TB("tickMcq");
     $("tickShortTxt").textContent = TB("tickShort");
     $("tickLongTxt").textContent = TB("tickLong");
+    $("tickAayatTxt").textContent = TB("tickAayat");
     $("lblCounts").textContent = TB("cntHead");
     $("lblCntMcq").textContent = TB("cntMcq");
     $("lblCntShort").textContent = TB("cntShort");
@@ -2534,10 +2612,10 @@
     "8": ["Urdu", "English", "Mathematics", "General Science", "Islamiat", "Social Studies", "Computer Science"],
     "9": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Islamiat", "Pakistan Studies"],
     "10": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Islamiat", "Pakistan Studies"],
-    "11": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Islamiat", "Economics"],
-    "12": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Pakistan Studies", "Economics"]
+    "11": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Islamiat", "Tarjuma-tul-Qur'an", "Economics"],
+    "12": ["Urdu", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Statistics", "Islamiat", "Tarjuma-tul-Qur'an", "Pakistan Studies", "Economics"]
   };
-  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats", "Physics": "physics", "Chemistry": "chemistry", "Biology": "biology", "Computer Science": "computer", "Computer": "computer", "English": "english", "Urdu": "urdu", "Islamiat": "islamiat", "Pakistan Studies": "pakstudies", "General Science": "science", "Social Studies": "social", "Economics": "economics" };
+  var BANK_FOR = { "Mathematics": "maths", "Statistics": "stats", "Physics": "physics", "Chemistry": "chemistry", "Biology": "biology", "Computer Science": "computer", "Computer": "computer", "English": "english", "Urdu": "urdu", "Islamiat": "islamiat", "Tarjuma-tul-Qur'an": "tarjuma", "Pakistan Studies": "pakstudies", "General Science": "science", "Social Studies": "social", "Economics": "economics" };
   var chosenGrade = null;
   function bankFor(grade, subjectName){
     var b = BANK_FOR[subjectName];
