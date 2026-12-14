@@ -118,7 +118,7 @@ function runAll() {
   ok(!!subjBtn("Statistics") && subjBtn("Statistics").querySelector(".badge").textContent === "Bank ready", "Grade 11 Statistics present, Bank ready");
   ok(!!subjBtn("Islamiat") && !subjBtn("Pakistan Studies"), "Grade 11 has Islamiat (not Pakistan Studies)");
   gradeBtn(12).click();
-  ok(!!subjBtn("Pakistan Studies") && !subjBtn("Islamiat"), "Grade 12 has Pakistan Studies (not Islamiat)");
+  ok(!!subjBtn("Pakistan Studies") && !!subjBtn("Islamiat") && !!subjBtn("Tarjuma-tul-Qur'an"), "Grade 12 has Pakistan Studies, Islamiat and Tarjuma-tul-Qur'an (Islamiat/Tarjuma added 2026-12-14)");
 
   /* ================= Maths 11: pattern step ================= */
   console.log("— Maths 11 pattern (BISE 100 marks) —");
